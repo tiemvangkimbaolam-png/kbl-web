@@ -1,8 +1,8 @@
 import {socialEnvironment} from './social-config';
 import { env } from 'cloudflare:workers';
 import * as S from './store';
-import { socialCredentials } from './social';
-import { advancePublication, providerRequest, publicationContent } from './publishing-core.mjs';
+import { socialCredentials,inspectFacebookConnection } from './social';
+import { advancePublication, providerRequest, publicationContent,recoverableFacebookDraft } from './publishing-core.mjs';
 
 type Variant='images'|'video';
 type PublicationInput={origin:string,videoId:string,headline:string,caption:string,legacyCaption?:string,imageIds?:string[],variant?:Variant,mediaType?:string};
@@ -29,6 +29,9 @@ export async function publishSocialStory(storyId:string,platform:string,connecti
  const lock=await S.sql().prepare("INSERT INTO records(kind,id,data,created_at,updated_at) VALUES('publishing-lock',?,?,?,?) ON CONFLICT(kind,id) DO UPDATE SET data=excluded.data,updated_at=excluded.updated_at WHERE CAST(records.data AS INTEGER)<? RETURNING id").bind(key,String(at+90000),at,at,at).first();if(!lock)return{waiting:true,status:'busy'};
  try{
   const saved=await S.get('publishing-outbox',key),state:any=saved?.state||{phase:'ready'};
+  // A held mutation needs reconciliation, not identical writes/provider checks
+  // every cron minute. Preserve its original checkpoint until explicit repair.
+  if(['attention','manual'].includes(state.phase))return{waiting:true,status:state.phase,reason:state.reason,variant};
   const modernFingerprint=await S.sha(JSON.stringify({storyId,platform,connectionId,videoId:input.videoId,headline:input.headline,caption:input.caption,imageIds:input.imageIds||[],mediaType:variant}));
   const legacyFingerprint=await S.sha(JSON.stringify({storyId,platform,connectionId,videoId:input.videoId,headline:input.headline,caption:input.legacyCaption??input.caption}));
   const resolved=publicationContent(saved,input as any,modernFingerprint,legacyFingerprint),fingerprint=resolved.fingerprint,formatVersion=resolved.formatVersion;input=resolved.input as PublicationInput;
@@ -55,3 +58,25 @@ export async function publishSocialStory(storyId:string,platform:string,connecti
  }finally{await S.sql().prepare("DELETE FROM records WHERE kind='publishing-lock' AND id=?").bind(key).run();}
 }
 export async function publishingStatus(){return(await S.list('publishing-outbox',100)).map((r:any)=>({id:r.id,storyId:r.storyId,platform:r.platform,connectionId:r.connectionId,variant:r.variant||r.state?.variant||'video',status:r.state?.phase,reason:r.state?.reason,externalId:r.state?.externalId,url:r.state?.url,updatedAt:r.updatedAt}));}
+export async function inspectPublication(id:string,recover=false){
+ if(!/^[a-f0-9]{64}$/.test(id))throw Error('Mã xuất bản không hợp lệ.');
+ const saved=await S.get('publishing-outbox',id);if(!saved)throw Error('Không tìm thấy lượt xuất bản.');
+ const story=await S.get('story',saved.storyId),eligible=recoverableFacebookDraft(saved,story),health=await inspectFacebookConnection(saved.connectionId,saved.state?.publishedId||saved.state?.externalId);
+ if(!recover||!eligible||!health.ok)return{...health,recovered:false,recoverableDraft:eligible,message:health.message+(saved.state?.phase==='published'?'':eligible?' Lượt cũ chỉ đến bước ảnh nháp; chưa gọi đăng công khai.':' Giữ nguyên lượt để đối soát, chưa gửi lại.')};
+ const at=Date.now(),lock=await S.sql().prepare("INSERT INTO records(kind,id,data,created_at,updated_at) VALUES('publishing-lock',?,?,?,?) ON CONFLICT(kind,id) DO UPDATE SET data=excluded.data,updated_at=excluded.updated_at WHERE CAST(records.data AS INTEGER)<? RETURNING id").bind(id,String(at+90000),at,at,at).first();
+ if(!lock)return{...health,recovered:false,message:'Lượt đang được xử lý, chưa thay đổi.'};
+ try{
+  const fresh=await S.get('publishing-outbox',id);if(!recoverableFacebookDraft(fresh,story))return{...health,recovered:false,message:'Trạng thái đã đổi; giữ lượt hiện tại.'};
+  // Refresh only the expired read grant, not the frozen asset or caption.
+  const image=await S.sql().prepare("SELECT result FROM jobs WHERE story_id=? AND stage='image' AND status='complete'").bind(saved.storyId).first<any>();
+  const assetId=JSON.parse(image?.result||'{}').rows?.[0]?.assetId;
+  const asset=assetId&&await S.sql().prepare("SELECT id FROM assets WHERE id=? AND story_id=? AND purpose='news-image' AND deleted_at IS NULL").bind(assetId,saved.storyId).first<any>();
+  if(!asset)throw Error('Không còn ảnh local đã chốt; giữ lượt cũ.');
+  const oldURL=new URL(fresh.imageUrls[0]),token=S.randomToken();if(oldURL.protocol!=='https:'||!oldURL.pathname.startsWith('/api/publishing-media/'))throw Error('Địa chỉ media cũ không hợp lệ.');
+  const previousGrant=await S.get('publishing-media',await S.sha(oldURL.pathname.split('/').at(-1)!));if(previousGrant?.assetId!==assetId||previousGrant.storyId!==saved.storyId)throw Error('Ảnh không trùng quyền đọc cũ; giữ lượt để đối soát.');
+  await S.put('publishing-media',await S.sha(token),{assetId,storyId:saved.storyId,expiresAt:at+259200000});
+  const prior={...fresh.state};await S.put('publishing-outbox',id,{...fresh,imageUrls:[oldURL.origin+'/api/publishing-media/'+token],state:{phase:'ready',photoIds:[],draftRecovery:{at,previous:prior,proof:'facebook-v2-single-unpublished-photo-before-feed',healthCheckedAt:health.checkedAt}}},fresh.version);
+  await S.event('publication-draft-recovered','Giữ bằng chứng ảnh nháp chưa rõ kết quả; xác nhận chưa đến bước đăng công khai, khôi phục ảnh local đã chốt.',saved.storyId);
+  return{...health,recovered:true,message:'Đã khôi phục bước ảnh nháp, giữ nguyên giá và thời gian cũ. Chờ biên nhận Facebook trước bản tiếp theo.'};
+ }finally{await S.sql().prepare("DELETE FROM records WHERE kind='publishing-lock' AND id=? AND data=?").bind(id,String(at+90000)).run();}
+}

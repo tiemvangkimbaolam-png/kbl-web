@@ -13,6 +13,19 @@ async function secret(row:any){return unseal(row.vault,(await socialEnvironment(
 async function saveSecret(row:any,value:any,version?:number){return S.put('social-connection',row.id,{...row,vault:await seal(value,(await socialEnvironment()).KBL_SOCIAL_ENCRYPTION_KEY,aad(row.id,row.platform))},version);}
 async function connection(id:string){const row=await S.get('social-connection',validId(id));if(!row||row.status==='disconnected')fail('Kết nối không còn hoạt động.',404);return row;}
 export async function socialStatus(){return(await S.list('social-connection',100)).map(publicConnection);}
+export async function inspectFacebookConnection(id:string,postId?:string){
+ const row=await connection(id);if(row.platform!=='facebook'||!row.targetId)fail('Cần kết nối Facebook Page đã chọn đích.',409);
+ const value=await secret(row),config=await socialEnvironment(),token=value.selected?.accessToken||value.tokens?.accessToken;
+ const response=await fetch('https://graph.facebook.com/'+config.KBL_META_GRAPH_VERSION+'/'+encodeURIComponent(row.targetId)+'?fields=id,name',{headers:{Authorization:'Bearer '+token},redirect:'manual',signal:AbortSignal.timeout(25000)});
+ let result:any;try{result=await response.json();}catch{}
+ const ok=response.ok&&String(result?.id)===String(row.targetId);
+ let post:any=null;
+ if(ok&&postId&&/^[0-9]+(?:_[0-9]+)?$/.test(postId)){
+  const r=await fetch('https://graph.facebook.com/'+config.KBL_META_GRAPH_VERSION+'/'+encodeURIComponent(postId)+'?fields=id,is_published,is_hidden,permalink_url',{headers:{Authorization:'Bearer '+token},redirect:'manual',signal:AbortSignal.timeout(25000)});let p:any;try{p=await r.json();}catch{}
+  post={checked:r.ok&&String(p?.id)===postId,status:r.status,isPublished:typeof p?.is_published==='boolean'?p.is_published:null,isHidden:typeof p?.is_hidden==='boolean'?p.is_hidden:null,code:Number.isInteger(p?.error?.code)?p.error.code:null};
+ }
+ return {ok,checkedAt:Date.now(),status:response.status,code:Number.isInteger(result?.error?.code)?result.error.code:null,subcode:Number.isInteger(result?.error?.error_subcode)?result.error.error_subcode:null,post,message:ok?(post?.checked?'Facebook xác nhận bài tồn tại; đã xuất bản: '+(post.isPublished===true?'có':post.isPublished===false?'không':'chưa rõ')+', bị ẩn: '+(post.isHidden===true?'có':post.isHidden===false?'không':'chưa rõ')+'. Cần phân biệt với quyền xem khi chưa đăng nhập.':'Facebook xác nhận đọc đúng Page.'):result?.error?.code===190?'Phiên cấp quyền Facebook không còn hợp lệ; cần kết nối lại.':'Facebook chưa xác nhận quyền đọc Page; kiểm tra quyền kết nối.'};
+}
 async function refreshConnection(row:any){
  const at=Date.now(),locked=await S.sql().prepare("INSERT INTO records(kind,id,data,created_at,updated_at) VALUES('social-lock',?, ?,?,?) ON CONFLICT(kind,id) DO UPDATE SET data=excluded.data,updated_at=excluded.updated_at WHERE CAST(records.data AS INTEGER)<? RETURNING id").bind(row.id,String(at+60000),at,at,at).first();
  if(!locked)fail('Kết nối đang được làm mới ở yêu cầu khác.',409);

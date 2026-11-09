@@ -44,6 +44,7 @@ export async function captureGoldSlot(at = Date.now()) {
     await sql().prepare("INSERT OR IGNORE INTO editions(id,kind,data,created_at) VALUES(?,'gold',?,?)").bind(slot, JSON.stringify({ status: 'awaiting-price', slot, message: 'Chờ giá thật POS được quan sát trong 5 phút; không điền giá lịch sử.' }), at).run();
     const existing = await sql().prepare('SELECT * FROM editions WHERE id=?').bind(slot).first<any>();
     if (existing.captured_at !== null) return { captured: true, duplicate: true, storyId: JSON.parse(existing.data).storyId, slot };
+    if((cfg as any).goldQueuePolicy==='latest-after-active'&&await oldestUnfinishedStoryId('gold'))return{waiting:true,reason:'awaiting-publication-receipts',slot};
     const snapshot = await currentSnapshot(at);
     if (!snapshot) return { waiting: true, reason: 'awaiting-fresh-pos-price', slot };
     return seedGoldEdition(slot,snapshot,at);
@@ -55,7 +56,7 @@ export async function captureGoldSlot(at = Date.now()) {
 export async function captureGoldFollowup(at=Date.now()) {
     const cfg=await settings();
     if(!cfg.teamEnabled||!cfg.publicationEnabled||await oldestUnfinishedStoryId('gold'))return {waiting:true,reason:'awaiting-publication-receipts'};
-    const row=await sql().prepare("SELECT id,data FROM records WHERE kind='story' AND json_extract(data,'$.kind')='gold' ORDER BY created_at DESC,id DESC LIMIT 1").first<any>();
+    const row=await sql().prepare("SELECT id,data FROM records WHERE kind='story' AND json_extract(data,'$.kind')='gold' AND COALESCE(json_extract(data,'$.status'),'')<>'superseded' ORDER BY created_at DESC,id DESC LIMIT 1").first<any>();
     if(!row)return {waiting:true,reason:'awaiting-first-scheduled-edition'};
     const previous=JSON.parse(row.data);
     if(previous.status!=='published'||!Array.isArray(previous.priceSnapshot?.rows))return {waiting:true,reason:'awaiting-gold-publication'};
@@ -86,9 +87,10 @@ async function seedGoldEdition(slot:string,snapshot:any,at:number,followupOf?:st
     const research = { items: [{ title, url: PRICE_URL, excerpt, publishedAt: new Date(snapshot.observedAt).toISOString() }], evidenceKind: 'pos-price-snapshot', sourceEvidence: [{ kind: 'pos-price-snapshot', verifiedBy: 'pos-import-contract', url: PRICE_URL, contentHash: await sha(JSON.stringify(snapshot)), ...snapshot }], priceSnapshot: snapshot, capturedAt: at };
     const edition = { status: 'captured', slot, storyId, captureMarker: marker, priceSnapshot: snapshot };
     const guard = "EXISTS(SELECT 1 FROM editions WHERE id=? AND json_extract(data,'$.captureMarker')=?)";
+    const policyGuard=" AND (NOT EXISTS(SELECT 1 FROM records WHERE kind='settings' AND id='main' AND json_extract(data,'$.goldQueuePolicy')='latest-after-active') OR NOT EXISTS(SELECT 1 FROM records s WHERE "+UNFINISHED_STORY_WHERE+" AND json_extract(s.data,'$.kind')='gold'))";
     const followupGuard=followupOf?" AND EXISTS(SELECT 1 FROM jobs WHERE story_id=? AND stage='publish' AND status='complete') AND EXISTS(SELECT 1 FROM receipts WHERE story_id=? AND platform='website' AND external_id<>'' AND url<>'') AND NOT EXISTS(SELECT 1 FROM records s WHERE "+UNFINISHED_STORY_WHERE+" AND json_extract(s.data,'$.kind')='gold')":'';
     const saved = await sql().batch([
-        sql().prepare("UPDATE editions SET captured_at=?,data=? WHERE id=? AND kind='gold' AND captured_at IS NULL AND NOT EXISTS(SELECT 1 FROM records WHERE kind='story' AND id=?) AND (SELECT COUNT(*) FROM records WHERE kind='story')<1000 AND EXISTS(SELECT 1 FROM records WHERE kind='pos-sync' AND id='price' AND json_extract(data,'$.revision')=? AND json_extract(data,'$.digest')=? AND json_extract(data,'$.receivedAt')=? AND json_extract(data,'$.workerId')=?) AND EXISTS(SELECT 1 FROM records WHERE kind='pos-binding' AND id='main' AND json_extract(data,'$.workerId')=?) AND EXISTS(SELECT 1 FROM records WHERE kind='settings' AND id='main' AND json_extract(data,'$.teamEnabled')=1)"+followupGuard).bind(at, JSON.stringify(edition), slot, storyId, snapshot.revision, snapshot.digest, snapshot.syncedAt, snapshot.workerId, snapshot.workerId,...(followupOf?[followupOf,followupOf]:[])),
+        sql().prepare("UPDATE editions SET captured_at=?,data=? WHERE id=? AND kind='gold' AND captured_at IS NULL AND NOT EXISTS(SELECT 1 FROM records WHERE kind='story' AND id=?) AND (SELECT COUNT(*) FROM records WHERE kind='story')<1000 AND EXISTS(SELECT 1 FROM records WHERE kind='pos-sync' AND id='price' AND json_extract(data,'$.revision')=? AND json_extract(data,'$.digest')=? AND json_extract(data,'$.receivedAt')=? AND json_extract(data,'$.workerId')=?) AND EXISTS(SELECT 1 FROM records WHERE kind='pos-binding' AND id='main' AND json_extract(data,'$.workerId')=?) AND EXISTS(SELECT 1 FROM records WHERE kind='settings' AND id='main' AND json_extract(data,'$.teamEnabled')=1)"+followupGuard+policyGuard).bind(at, JSON.stringify(edition), slot, storyId, snapshot.revision, snapshot.digest, snapshot.syncedAt, snapshot.workerId, snapshot.workerId,...(followupOf?[followupOf,followupOf]:[])),
         sql().prepare("INSERT INTO records(kind,id,data,created_at,updated_at) SELECT 'story',?,?,?,? WHERE " + guard).bind(storyId, JSON.stringify(story), at, at, slot, marker),
         sql().prepare("INSERT INTO jobs(id,story_id,stage,status,owner,result,result_hash,created_at,updated_at) SELECT ?,?,'research','complete','pos-readonly',?,?,?,? WHERE " + guard).bind(`KBL-${storyId}-research`, storyId, JSON.stringify(research), await sha(JSON.stringify(research)), at, at, slot, marker),
         sql().prepare("INSERT INTO jobs(id,story_id,stage,status,created_at,updated_at) SELECT ?,?,'write','queued',?,? WHERE " + guard).bind(`KBL-${storyId}-write`, storyId, at, at, slot, marker)
