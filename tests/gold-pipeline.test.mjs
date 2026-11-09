@@ -48,6 +48,17 @@ beforeEach(() => {
 });
 afterEach(() => { db.close(); Date.now = realNow; globalThis.fetch = realFetch; });
 
+test('fixed gold schedule captures only the due19:30 slot, stays idempotent after price change and does not pile behind a held story',async()=>{
+ db.prepare("UPDATE records SET data=json_set(data,'$.publicationCadence','scheduled-and-events-v1','$.goldSchedule',json('[\"08:00\",\"13:00\",\"19:30\"]')) WHERE kind='settings'").run();
+ const when=Date.parse('2026-10-27T12:30:00Z');Date.now=()=>when;
+ await price(value,when-1000,1);assert.equal((await G.captureGoldSlot(when-60000)).waiting,true);
+ const captured=await G.captureGoldSlot(when);assert.equal(captured.slot,'2026-10-27:19:30');assert.equal(captured.captured,true);
+ await price({...value,price_sell_610:6600001},when+1000,2);assert.equal((await G.captureGoldSlot(when+1000)).duplicate,true);
+ assert.equal((await G.captureGoldFollowup(when+1000)).reason,'scheduled-only');assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,1);
+ const next=Date.parse('2026-10-28T01:00:00Z');Date.now=()=>next;await price(value,next-1000,3);
+ assert.equal((await G.captureGoldSlot(next)).reason,'awaiting-publication-receipts');assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,1);
+});
+
 test('draft recovery verifies Page read access, preserves ambiguous evidence and frozen asset, and cannot replay public feed',async()=>{
  const id='1'.repeat(64),sid='2'.repeat(32),cid='3'.repeat(32),aid='4'.repeat(64),grant='5'.repeat(64),key='6'.repeat(64);
  env.KBL_SOCIAL_ENCRYPTION_KEY=key;env.KBL_META_GRAPH_VERSION='v26.0';

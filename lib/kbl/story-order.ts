@@ -5,7 +5,7 @@ export const UNFINISHED_STORY_WHERE = "s.kind='story' AND (json_extract(s.data,'
 // formats still await receipts. Existing leases and frozen quotes stay intact.
 export async function oldestUnfinishedStoryId(lane?: 'gold' | 'product' | 'editorial') {
     const scope = lane === 'gold' || lane === 'product' ? " AND json_extract(s.data,'$.kind')='"+lane+"'" : lane === 'editorial' ? " AND COALESCE(json_extract(s.data,'$.kind'),'news') NOT IN ('gold','product')" : '';
-    const row = await sql().prepare('SELECT s.id FROM records s WHERE '+UNFINISHED_STORY_WHERE+scope+' ORDER BY s.created_at,s.id LIMIT 1').first<any>();
+    const row = await sql().prepare('SELECT s.id FROM records s WHERE '+UNFINISHED_STORY_WHERE+scope+" ORDER BY CASE WHEN json_extract(s.data,'$.newsMode')='market-impact' THEN 0 WHEN json_extract(s.data,'$.newsMode')='daily-digest' THEN 1 ELSE 2 END,s.created_at,s.id LIMIT 1").first<any>();
     return row?.id || null;
 }
 export async function unfinishedPublicationHeads() {

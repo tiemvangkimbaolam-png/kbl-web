@@ -1,0 +1,138 @@
+{
+  "verifiedAt": "2026-11-09T14:29:59.134471+00:00",
+  "deployment": "8b96099f-e15e-4a05-b666-20981c1fcd25",
+  "tests": {
+    "passed": 435,
+    "failed": 0,
+    "skipped": 0
+  },
+  "types": "passed",
+  "cloudflareBuild": "passed",
+  "liveSettings": {
+    "cadence": "scheduled-and-events-v1",
+    "goldSchedule": "[\"08:00\",\"13:00\",\"19:30\"]",
+    "productCadence": "per-channel-daily",
+    "autoResearch": 1,
+    "autoOutlook": 0,
+    "autoProducts": 1,
+    "teamEnabled": 1,
+    "publicationEnabled": 1
+  },
+  "timezone": "Asia/Ho_Chi_Minh",
+  "goldSchedule": [
+    "08:00",
+    "13:00",
+    "19:30"
+  ],
+  "goldCaptureWindowMinutes": 15,
+  "goldQuoteChangeFollowups": false,
+  "newGoldAfterPolicyActivation": 0,
+  "preserveFrozenWork": true,
+  "productCadence": "per-channel-daily",
+  "productChoice": "recommended assumption stated after unanswered optional choice; reversible in Admin",
+  "productTimes": {
+    "facebook": "09:00",
+    "instagram": "10:00",
+    "threads": "11:00",
+    "youtube": "14:00",
+    "tiktok": "15:00",
+    "telegram": "16:00",
+    "zalo": "17:00"
+  },
+  "productBatchCount": 1,
+  "productOriginalPhotosPresentAndNotHeld": 0,
+  "newsDailyTime": "08:00",
+  "newsWatchIntervalMinutes": 5,
+  "newsFreshLeadMinutes": 30,
+  "newsUrgentCapPerHour": 3,
+  "newsLeadPublicationRequiresExistingSourceVerificationAndIndependentReview": true,
+  "newsWatchProduction": {
+    "status": "checked",
+    "checkedAt": 1794234158356,
+    "created": 0,
+    "feeds": [
+      {
+        "url": "https://vnexpress.net/rss/kinh-doanh.rss",
+        "items": 5,
+        "hash": "9b3a51d96053faf138a21253fd2fb95927482cfde0a0d32ae5c3506ad6a70456",
+        "error": null
+      },
+      {
+        "url": "https://vnexpress.net/rss/the-gioi.rss",
+        "items": 6,
+        "hash": "c5d4323f135332282a802e465533e39f1af47d74e65ada45b2249686b6425dfe",
+        "error": null
+      },
+      {
+        "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+        "items": 0,
+        "hash": "3b553d76f1a998137409833658f3bf1d4f07aaf4acd7e2087c8865c9e06a841a",
+        "error": null
+      },
+      {
+        "url": "https://www.bls.gov/feed/bls_latest.rss",
+        "items": 0,
+        "hash": "de7579454c9fb7e009189641489d0a53e00d711c9097355b4e1ce72d30a2cc9c",
+        "error": null
+      }
+    ]
+  },
+  "localFeedHTTPChecks": [
+    {
+      "url": "https://vnexpress.net/rss/kinh-doanh.rss",
+      "status": 200,
+      "contentType": "application/xml; charset=utf-8",
+      "bytes": 66684,
+      "datedRelevantItems": 5,
+      "items": 60
+    },
+    {
+      "url": "https://vnexpress.net/rss/the-gioi.rss",
+      "status": 200,
+      "contentType": "application/xml; charset=utf-8",
+      "bytes": 68533,
+      "datedRelevantItems": 6,
+      "items": 60
+    },
+    {
+      "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+      "status": 200,
+      "contentType": "text/xml",
+      "bytes": 9684,
+      "datedRelevantItems": 0,
+      "items": 15
+    },
+    {
+      "url": "https://www.bls.gov/feed/bls_latest.rss",
+      "status": 200,
+      "contentType": "application/rss+xml",
+      "bytes": 5331,
+      "datedRelevantItems": 0,
+      "items": 1
+    }
+  ],
+  "actualScheduledFutureSlotReceipts": "not_tested; next slots are future",
+  "actualNewEventNewsReceipt": false,
+  "tikTok": {
+    "accountConnected": true,
+    "ownerApprovedCurrentPublicPostAndMusicTerms": true,
+    "ownerConfirmedOwnBusinessPromotion": true,
+    "actionTimeReviewRefusalForPromotion": "resolved by direct owner confirmation; no bypass",
+    "attemptedCurrentPostResult": "preview expired; no upload or delivery queued",
+    "deliveryRecords": 0,
+    "unattendedPerPostConsentBypassed": false,
+    "guidelines": "https://developers.tiktok.com/docs/en/content-sharing-guidelines",
+    "publicAuditVerified": false
+  },
+  "unchanged": [
+    "POS formulas/data/runtime",
+    "worker runtime and its unknown ledgers/outboxes",
+    "Cloudflare bindings/vars/secrets/cron",
+    "existing held social results",
+    "other connected identities"
+  ],
+  "screenshot": {
+    "path": "C:\\Users\\84985\\Documents\\Codex\\2026-11-02\\xe\\outputs\\KBL_LICH_DANG_TU_DONG_20261109.png",
+    "sha256": "ee0737403d20475e413e51b8d995751dd32b62d43f6ba224df7cd6eae85e409d"
+  }
+}
