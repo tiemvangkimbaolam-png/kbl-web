@@ -8,7 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { webcrypto, createHash } from 'node:crypto';
 import {seal} from '../lib/kbl/social-core.mjs';
 const { build } = createRequire(fs.realpathSync('node_modules/wrangler/package.json'))('esbuild');
-let G, P, POS, PLAN, db;
+let G, P, POS, PLAN, PUB, GQ, db;
 const env = {}, realFetch = globalThis.fetch, realNow = Date.now;
 const at = Date.parse('2026-10-27T01:02:00Z'); // 08:02 in Vietnam; fixtures only.
 const value = { price_buy_9999: 10000001, price_sell_9999: 10200003,price_buy_980:9900001,price_sell_980:10100003,price_buy_610:6100001,price_sell_610:6500003, price_buy_750: 7500001, price_sell_750: 7800003 };
@@ -22,11 +22,11 @@ before(async () => {
     globalThis.crypto ||= webcrypto;
     globalThis.__KBL_GOLD_TEST_ENV = env;
     fs.mkdirSync('.sites-runtime', { recursive: true });
-    await build({ stdin: { contents: "export * as G from './lib/kbl/gold'; export * as P from './lib/kbl/pipeline'; export * as POS from './lib/kbl/pos'; export * as PLAN from './lib/kbl/publication-plan';", resolveDir: process.cwd(), loader: 'ts' }, outfile: '.sites-runtime/gold-pipeline.mjs', bundle: true, format: 'esm', platform: 'node', plugins: [{ name: 'test-env', setup(b) {
+    await build({ stdin: { contents: "export * as G from './lib/kbl/gold'; export * as P from './lib/kbl/pipeline'; export * as POS from './lib/kbl/pos'; export * as PLAN from './lib/kbl/publication-plan'; export * as PUB from './lib/kbl/publishing'; export * as GQ from './lib/kbl/gold-queue';", resolveDir: process.cwd(), loader: 'ts' }, outfile: '.sites-runtime/gold-pipeline.mjs', bundle: true, format: 'esm', platform: 'node', plugins: [{ name: 'test-env', setup(b) {
         b.onResolve({ filter: /^cloudflare:workers$/ }, () => ({ path: 'env', namespace: 'test-env' }));
         b.onLoad({ filter: /.*/, namespace: 'test-env' }, () => ({ contents: 'export const env=globalThis.__KBL_GOLD_TEST_ENV;', loader: 'js' }));
     } }] });
-    ({ G, P, POS, PLAN } = await import(pathToFileURL(path.resolve('.sites-runtime/gold-pipeline.mjs')).href + '?v=' + realNow()));
+    ({ G, P, POS, PLAN, PUB, GQ } = await import(pathToFileURL(path.resolve('.sites-runtime/gold-pipeline.mjs')).href + '?v=' + realNow()));
 });
 beforeEach(() => {
     Date.now = () => at;
@@ -47,6 +47,45 @@ beforeEach(() => {
     globalThis.fetch = async () => { throw Error('Gold POS snapshot must not fabricate an HTTP source retrieval'); };
 });
 afterEach(() => { db.close(); Date.now = realNow; globalThis.fetch = realFetch; });
+
+test('draft recovery verifies Page read access, preserves ambiguous evidence and frozen asset, and cannot replay public feed',async()=>{
+ const id='1'.repeat(64),sid='2'.repeat(32),cid='3'.repeat(32),aid='4'.repeat(64),grant='5'.repeat(64),key='6'.repeat(64);
+ env.KBL_SOCIAL_ENCRYPTION_KEY=key;env.KBL_META_GRAPH_VERSION='v26.0';
+ try{
+  record('social-connection',cid,{platform:'facebook',status:'connected',targetId:'page',vault:await seal({tokens:{accessToken:'FIXTURE'},selected:{accessToken:'PAGE_FIXTURE'}},key,'kbl-social:1:facebook:'+cid)});
+  record('story',sid,{kind:'gold',editionAt:at-3*86400000});
+  const original={storyId:sid,platform:'facebook',connectionId:cid,variant:'images',formatVersion:2,fingerprint:'frozen',imageUrls:['https://shop.test/api/publishing-media/'+grant],state:{phase:'attention',sendingAt:at-2*86400000,reason:'Chưa rõ nền tảng đã nhận. Không tự gửi lại.'}};
+  record('publishing-outbox',id,original);record('publishing-media',createHash('sha256').update(grant).digest('hex'),{assetId:aid,storyId:sid,expiresAt:at-1});
+  await P.ensureJob(sid,'image');db.prepare("UPDATE jobs SET status='complete',result=? WHERE story_id=? AND stage='image'").run(JSON.stringify({rows:[{assetId:aid}]}),sid);
+  db.prepare('INSERT INTO assets(id,story_id,mime,bytes,purpose,created_at) VALUES(?,?,?,?,?,?)').run(aid,sid,'image/jpeg',100,'news-image',at);
+  const calls=[];globalThis.fetch=async(url,opts)=>{calls.push(url);assert.equal(opts.method,undefined);assert.equal(opts.redirect,'manual');assert.equal(opts.headers.Authorization,'Bearer PAGE_FIXTURE');return Response.json({id:'page',name:'Fixture'});};
+  assert.equal((await PUB.inspectPublication(id)).recoverableDraft,true);assert.deepEqual(stored('publishing-outbox',id),original);
+  const recovered=await PUB.inspectPublication(id,true);assert.equal(recovered.recovered,true);
+  const next=stored('publishing-outbox',id);assert.equal(next.fingerprint,'frozen');assert.equal(next.state.phase,'ready');assert.deepEqual(next.state.draftRecovery.previous,original.state);assert.notEqual(next.imageUrls[0],original.imageUrls[0]);
+  assert.equal((await PUB.inspectPublication(id,true)).recovered,false);assert.equal(calls.length,3);assert.equal(db.prepare('SELECT COUNT(*) n FROM receipts').get().n,0);
+ }finally{delete env.KBL_SOCIAL_ENCRYPTION_KEY;delete env.KBL_META_GRAPH_VERSION;}
+});
+
+test('expired Facebook session exposes numeric diagnostics only and never changes a held outbox',async()=>{
+ const id='1'.repeat(64),sid='2'.repeat(32),cid='3'.repeat(32),key='6'.repeat(64);env.KBL_SOCIAL_ENCRYPTION_KEY=key;env.KBL_META_GRAPH_VERSION='v26.0';
+ try{
+  record('social-connection',cid,{platform:'facebook',status:'connected',targetId:'page',vault:await seal({tokens:{accessToken:'SECRET_FIXTURE'}},key,'kbl-social:1:facebook:'+cid)});
+  record('story',sid,{kind:'gold'});const original={storyId:sid,platform:'facebook',connectionId:cid,variant:'images',formatVersion:2,imageUrls:['https://shop.test/a'],state:{phase:'attention',sendingAt:at-2*86400000,reason:'Chưa rõ nền tảng đã nhận. Không tự gửi lại.'}};record('publishing-outbox',id,original);
+  globalThis.fetch=async()=>Response.json({error:{code:190,error_subcode:463,message:'SECRET_FIXTURE'}},{status:400});
+  const result=await PUB.inspectPublication(id,true);assert.equal(result.recovered,false);assert.equal(result.code,190);assert.equal(JSON.stringify(result).includes('SECRET_FIXTURE'),false);assert.deepEqual(stored('publishing-outbox',id),original);
+ }finally{delete env.KBL_SOCIAL_ENCRYPTION_KEY;delete env.KBL_META_GRAPH_VERSION;}
+});
+
+test('a receipt can be inspected for unpublished or hidden Facebook status without posting again',async()=>{
+ const id='1'.repeat(64),sid='2'.repeat(32),cid='3'.repeat(32),key='6'.repeat(64);env.KBL_SOCIAL_ENCRYPTION_KEY=key;env.KBL_META_GRAPH_VERSION='v26.0';
+ try{
+  record('social-connection',cid,{platform:'facebook',status:'connected',targetId:'123',vault:await seal({tokens:{accessToken:'PRIVATE_FIXTURE'}},key,'kbl-social:1:facebook:'+cid)});
+  record('story',sid,{kind:'gold'});const original={storyId:sid,platform:'facebook',connectionId:cid,state:{phase:'published',publishedId:'123_456'}};record('publishing-outbox',id,original);
+  const calls=[];globalThis.fetch=async(url,opts)=>{assert.equal(opts.method,undefined);calls.push(String(url));return Response.json(calls.length===1?{id:'123'}:{id:'123_456',is_published:true,is_hidden:true,permalink_url:'https://facebook.test/123_456'});};
+  const result=await PUB.inspectPublication(id);assert.equal(result.post.isPublished,true);assert.equal(result.post.isHidden,true);assert.equal(result.recovered,false);assert.equal(calls.length,2);assert.deepEqual(stored('publishing-outbox',id),original);
+  assert.equal(JSON.stringify(result).includes('PRIVATE_FIXTURE'),false);
+ }finally{delete env.KBL_SOCIAL_ENCRYPTION_KEY;delete env.KBL_META_GRAPH_VERSION;}
+});
 
 test('fresh real POS import atomically seeds immutable gold story, internal evidence and writing at all three slots', async () => {
     await price();
@@ -287,6 +326,36 @@ function finishGoldFixture(storyId){
  db.prepare("UPDATE jobs SET status='complete' WHERE story_id=?").run(storyId);
  db.prepare("INSERT INTO receipts(id,story_id,platform,variant,external_id,url,at) VALUES(?,?,'website','website',?,?,?)").run(storyId+':website',storyId,storyId,'/tin-tuc/'+storyId,Date.now());
 }
+
+test('owner latest-price recovery archives only never-started editions and next followup uses fresh POS rather than archived quotes',async()=>{
+ db.prepare("UPDATE records SET data=json_set(data,'$.publicationEnabled',json('true')) WHERE kind='settings'").run();
+ await price();const first=await G.captureGoldSlot(at),head=stored('story',first.storyId),oldEditions=[];const pending=[];
+ for(const offset of [5,11]){const later=at+offset*3600000;Date.now=()=>later;await price({...value,price_sell_9999:11000000+offset},later-10000,offset);const next=await G.captureGoldSlot(later);pending.push(next.storyId);oldEditions.push(db.prepare('SELECT data FROM editions WHERE id=?').get(next.slot).data);}
+ const originals=pending.map(id=>stored('story',id).priceSnapshot),result=await GQ.preferLatestGold();assert.equal(result.archived,2);assert.equal(result.retainedHead,first.storyId);
+ assert.deepEqual(stored('story',first.storyId).priceSnapshot,head.priceSnapshot);assert.equal(stored('story',first.storyId).status,'working');
+ for(let i=0;i<pending.length;i++){assert.equal(stored('story',pending[i]).status,'superseded');assert.deepEqual(stored('story',pending[i]).priceSnapshot,originals[i]);assert.equal(row('write',pending[i]).status,'cancelled');assert.equal(row('research',pending[i]).status,'complete');}
+ assert.deepEqual(db.prepare("SELECT data FROM editions WHERE id<>? ORDER BY created_at").all('2026-10-27-8').map(r=>r.data),oldEditions);
+ await P.ensureJob(first.storyId,'publish');finishGoldFixture(first.storyId);
+ const later=at+11*3600000+120000;Date.now=()=>later;await price({...value,price_sell_9999:12345678},later-1000,12);const next=await G.captureGoldFollowup(later);
+ assert.equal(next.captured,true);assert.equal(stored('story',next.storyId).followupOf,first.storyId);assert.equal(stored('story',next.storyId).priceSnapshot.rows[0].sell,12345678);
+});
+
+test('archive refuses started work, existing media and publishing checkpoints; no unrelated story is touched',async()=>{
+ await price();const first=await G.captureGoldSlot(at),ids=[];
+ for(let i=1;i<=3;i++){const sid='pending-'+i;record('story',sid,{kind:'gold',status:'working',priceSnapshot:{original:i}});await P.ensureJob(sid,'write');ids.push(sid);}
+ db.prepare("UPDATE jobs SET status='leased',owner='win',attempt=1,lease_hash='held' WHERE story_id=?").run(ids[0]);
+ db.prepare('INSERT INTO assets(id,story_id,mime,bytes,purpose,created_at) VALUES(?,?,?,?,?,?)').run('f'.repeat(64),ids[1],'image/jpeg',100,'news-image',at);
+ record('publishing-outbox','held',{storyId:ids[2],state:{phase:'sending'}});record('story','editorial',{kind:'news',status:'working'});await P.ensureJob('editorial','write');
+ const result=await GQ.preferLatestGold();assert.equal(result.archived,0);assert.equal(result.retainedHead,first.storyId);for(const sid of [...ids,'editorial'])assert.equal(stored('story',sid).status,'working');assert.equal(row('write',ids[0]).lease_hash,'held');
+});
+
+test('latest-after-active policy defers a scheduled quote until previous receipts, including atomic concurrent capture',async()=>{
+ await price();const first=await G.captureGoldSlot(at);await GQ.preferLatestGold();
+ const later=at+5*3600000;Date.now=()=>later;await price({...value,price_sell_9999:12345678},later-1000,2);
+ const blocked=await G.captureGoldSlot(later);assert.equal(blocked.reason,'awaiting-publication-receipts');assert.equal(edition('2026-10-27-13').captured_at,null);
+ await P.ensureJob(first.storyId,'publish');finishGoldFixture(first.storyId);
+ const results=await Promise.all([G.captureGoldSlot(later),G.captureGoldSlot(later)]);assert(results.every(r=>r.captured));assert.equal(results[0].storyId,results[1].storyId);assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,2);assert.equal(stored('story',results[0].storyId).priceSnapshot.rows[0].sell,12345678);
+});
 
 test('new gold plans route only YouTube/TikTok to video and all other selected channels to images, preserving legacy plans',async()=>{
  const selected=Object.fromEntries(['facebook','instagram','threads','telegram','youtube','tiktok'].map((p,i)=>[p,String(i+1).repeat(32)]));

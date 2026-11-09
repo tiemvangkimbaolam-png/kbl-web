@@ -14,13 +14,14 @@ import {DISPLAY_SECTIONS} from './product-placement.mjs';
 import { apiConsultReady, consultProvider } from './consult-provider';
 import { configureCloudPrice, pollCloudPrice, cloudPriceStatus, publicCloudPrices } from './cloud-price';
 import { handleInboxWebhook, handleInboxAdmin } from './inbox';
-import { servePublishingMedia, publishingStatus } from './publishing';
+import { servePublishingMedia, publishingStatus,inspectPublication } from './publishing';
 import { handleSocialAdmin } from './social';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod';
 import * as S from './store';
 import * as P from './pipeline';
 import {unfinishedPublicationHeads} from './story-order';
+import {preferLatestGold} from './gold-queue';
 import * as POS from './pos';
 import { admin, worker } from './auth';
 import { readVcbRate, readWorldMarket } from './market.mjs';
@@ -176,6 +177,7 @@ export async function handle(req: Request): Promise<Response> {
         }
         if (path[0] === 'admin') {
             const actor = await admin(req);
+            if(path[1]==='gold-queue'&&path[2]==='latest'&&method==='POST'){const v=await body(req);if(v.confirm!==true)fail('Cần chọn rõ giữ bản đang làm và lưu bản chưa xử lý.',409);return response(await preferLatestGold());}
             if(path[1]==='seo-status'&&method==='GET')return response(await trafficSummary());
             if(path[1]==='tv-image'&&method==='POST'){
                 const mime=(req.headers.get('content-type')||'').split(';')[0];if(!['image/png','image/jpeg','image/webp'].includes(mime))fail('Chỉ nhận ảnh PNG, JPG hoặc WebP.',415);
@@ -189,6 +191,7 @@ export async function handle(req: Request): Promise<Response> {
             if(path[1] === 'inbox') return await handleInboxAdmin(req,path.slice(2));
             if(path[1] === 'social') return await handleSocialAdmin(req, path.slice(2), actor);
             if(path[1] === 'publication-config') {
+                if(path[2]&&method==='POST'&&['inspect','recover-draft'].includes(path[3]))return response(await inspectPublication(path[2],path[3]==='recover-draft'));
                 if(method === 'GET') return response({connections:(await S.settings()).publicationConnections||{},outbox:await publishingStatus()});
                 if(method === 'POST') {
                     const input=z.record(z.enum(['facebook','instagram','threads','youtube','tiktok','telegram','zalo']),z.string().regex(/^[a-f0-9]{32}$/)).parse((await body(req)).connections);

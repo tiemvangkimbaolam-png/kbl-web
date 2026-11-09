@@ -196,7 +196,7 @@ async function tick() {
     syncing = true;
     try {
         refreshRenderTools();
-        const hv = hub.view(), accounts = hv.accounts.map(a => ({ id: a.id, status: a.online ? (a.blocked ? 'quota' : hv.runs.some(r => r.accountId === a.id && !['confirmed', 'expired'].includes(r.status)) ? 'working' : a.ready ? 'ready' : 'attention') : 'offline', paired: Boolean(a.extensionId), message: hv.runs.filter(r => r.accountId === a.id).at(-1)?.message || '' }));
+        const hv = hub.view(), accounts = hv.accounts.map(a => ({ id: a.id, status: require('./runtime/reopen-held.cjs').accountStatus(a,hv.runs), paired: Boolean(a.extensionId), message: hv.runs.filter(r => r.accountId === a.id).at(-1)?.message || '' }));
         const r = await bridge.request('/api/worker/heartbeat', 'POST', { version: '2.2.1', capabilities, renderStatus, posStatus: pos.view(), accounts, activeJobIds: [...hv.runs.filter(x => !['confirmed', 'expired'].includes(x.status)).map(x => x.jobId), ...(renderActive ? [renderActive.job.id] : [])] });
         bridge.setAccounts(r.accounts);
         hub.reconcile(r.accounts);
@@ -208,7 +208,14 @@ async function tick() {
         await hub.tick();
         if (r.settings.teamEnabled) {
             const all = hub.view().accounts, maps = ledger.get('profiles') || {}, attempted = ledger.get('profile-reopen') || {}, waiting = bridge.view().server.jobs.filter(j => j.status === 'waiting');
+            const held = require('./runtime/reopen-held.cjs').heldOwner({accounts:all,runs:hub.view().runs,profiles:maps,attempted,at:Date.now()});
+            if(held){
+                attempted[held.id]=Date.now();ledger.set('profile-reopen',attempted);
+                try{await openAccount(held,crypto.randomBytes(16).toString('hex'),true);}
+                catch(e){console.log('Khôi phục Chrome đang giữ việc: '+e.message);}
+            }
             for (const j of waiting) {
+                if(held)break;
                 if (all.some(a => a.online && !a.blocked && a.roles.includes(j.role) && a.id !== j.forbiddenAccount))
                     continue;
                 const candidate = all.find(a => !a.online && !a.blocked && a.extensionId && maps[a.id] && a.roles.includes(j.role) && a.id !== j.forbiddenAccount && Date.now() - (attempted[a.id] || 0) > 300000);

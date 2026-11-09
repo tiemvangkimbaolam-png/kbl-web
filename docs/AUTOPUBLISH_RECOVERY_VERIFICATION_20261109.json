@@ -1,0 +1,162 @@
+{
+  "at": "2026-11-09T05:16:34.470983+00:00",
+  "cloudflareVersion": "c309e037-3714-46ba-a99e-1cbf68d42489",
+  "rollbackVersion": "2560a14a-74bd-42af-add7-12870ead30f4",
+  "gold": {
+    "restored": true,
+    "initialStory": "1e98a751ec7e1f5b88b6fc5a7bd54737",
+    "receipts": [
+      {
+        "platform": "facebook",
+        "variant": "images",
+        "external_id": "1317299534797652_122126826045441128",
+        "url": "https://www.facebook.com/122116788465441128/posts/122126826045441128",
+        "at": 1794200378846
+      },
+      {
+        "platform": "website",
+        "variant": "website",
+        "external_id": "1e98a751ec7e1f5b88b6fc5a7bd54737",
+        "url": "/tin-tuc/1e98a751ec7e1f5b88b6fc5a7bd54737",
+        "at": 1793840504936
+      }
+    ],
+    "freshStory": "b019465c0ef52429b18b47e1ade9097e",
+    "freshEdition": "2026-11-09 12:12 Asia/Ho_Chi_Minh",
+    "freshReceipts": [
+      {
+        "id": "b019465c0ef52429b18b47e1ade9097e:facebook:images",
+        "platform": "facebook",
+        "variant": "images",
+        "external_id": "1317299534797652_122126828055441128",
+        "url": "https://www.facebook.com/122116788465441128/posts/122126828055441128",
+        "at": 1794201339899
+      },
+      {
+        "id": "b019465c0ef52429b18b47e1ade9097e:website",
+        "platform": "website",
+        "variant": "website",
+        "external_id": "b019465c0ef52429b18b47e1ade9097e",
+        "url": "/tin-tuc/b019465c0ef52429b18b47e1ade9097e",
+        "at": 1794201223170
+      }
+    ],
+    "queueRecovery": {
+      "id": "5259f10a695f4ff0862869874c7e44d4",
+      "retainedHead": "74888f4a03bc93a5fadaaf8be7240ed6",
+      "archived": 9
+    },
+    "archivedSnapshotsDeleted": false,
+    "policy": "latest-after-active",
+    "facebookInspection": {
+      "published": true,
+      "hidden": false,
+      "unauthenticatedBrowserVisibility": "not_verified: Facebook showed content-unavailable"
+    }
+  },
+  "editorial": {
+    "status": "open",
+    "storyId": "46b720c0febe67e4eb730a0dced02561",
+    "account": "gemini-832e87be",
+    "retainedImages": 1,
+    "pendingScene": 2,
+    "resubmitted": false,
+    "ownerChromeStatusRequested": true
+  },
+  "tests": {
+    "fullPassed": 402,
+    "failed": 0,
+    "webTypes": "pass",
+    "cloudflareBuild": "pass",
+    "realWindowsRestart": "pass",
+    "physicalWindowsBoot": "not_tested",
+    "newsPublicReceipt": "not_verified"
+  },
+  "workerInstallation": {
+    "at": "2026-11-09T05:07:15.9743174Z",
+    "files": [
+      {
+        "after": "5E828059C5C2A3B064D85671190F6FA1C363DE9589FFE5083673ED660B687D1C",
+        "file": "KBL_WINDOWS.cjs",
+        "before": "4964690A7891FDA8E49061E1400E284AF5CECF1E9E701CECAB01CE3B065B0085"
+      },
+      {
+        "after": "05CF4C646450856231DC05578755858EE13B78CCCCAD9ECED0DD4CE2A282B80C",
+        "file": "runtime\\reopen-held.cjs",
+        "before": "0DCDF0AAC5F115CE259210337026907DC8D84FF2BD64F8886DD07B08E97C3FD2"
+      }
+    ],
+    "oldWorkerPid": 1144,
+    "launcherPid": 8788
+  },
+  "posArchive": {
+    "sha256": "a283b192c2f14bf1e8150997c86a2a082d3268c677fd5b7d069b55f5b30b3aa9",
+    "unchanged": true
+  },
+  "protected": {
+    "POSBusinessDataWrites": false,
+    "POSFormulaChanges": false,
+    "publicWebsiteDesignChanges": false,
+    "DNSChanges": false,
+    "migrationsApplied": false,
+    "newSocialChannelsEnabled": false,
+    "paidServicesEnabled": false
+  },
+  "evidence": [
+    {
+      "name": "audit-safe.json",
+      "sha256": "a649392842cc04d6e60c5ad172d71773b06f9713a23a9117189acf23e788b830",
+      "bytes": 12298
+    },
+    {
+      "name": "remote-status.json",
+      "sha256": "016f1799fcaac4f917a9708636610e3fc7398d5e2632db2d654812e343bac7d8",
+      "bytes": 11846
+    },
+    {
+      "name": "verified-gold-receipt.json",
+      "sha256": "570826667096fecdc1f82acbf3aeeed26a6199808abbdd7b5ad2def893efb381",
+      "bytes": 2150
+    },
+    {
+      "name": "worker-installation-first.json",
+      "sha256": "2a16936f04637e889103a6bd6d6ffaac2f738b1da9762b8ba3a6f5a6d28c7794",
+      "bytes": 495
+    },
+    {
+      "name": "worker-installation.json",
+      "sha256": "318ed07964c84b820be1e10ffcf6553f7a486fa70e286cd7ce282e72ef0dc997",
+      "bytes": 557
+    },
+    {
+      "name": "coalesce-verified.json",
+      "sha256": "549a621151984b32a9b89ffe6756861e5d33c1140605d6918abe24835c90588e",
+      "bytes": 1399
+    },
+    {
+      "name": "fresh-price-receipt.json",
+      "sha256": "c66b918e1d308c60cb3d026de5fa784979d6a70e9c6b48130df8dcbf9af5a989",
+      "bytes": 3096
+    },
+    {
+      "name": "final-tests.log",
+      "sha256": "0f1290cab9339ab8e802f0fa59562f095aa8c1dcd4cf87c2b58c88f71dc6646f",
+      "bytes": 44493
+    },
+    {
+      "name": "coalesce-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "name": "coalesce-build.log",
+      "sha256": "dfb1ecbfbb3bd0bd975759aba99643dc4341d2b08255c089a38bb876fe9da18c",
+      "bytes": 1723
+    },
+    {
+      "name": "coalesce-deploy.log",
+      "sha256": "993711c0db59b6ba3c52ca2420c57468c042f246498f52a95467b0f1e887dbfc",
+      "bytes": 68636
+    }
+  ]
+}

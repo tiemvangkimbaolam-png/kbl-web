@@ -5,59 +5,54 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Only synchronize pawn-business identity in lost-ticket declaration, per referenced owner request. All other areas protected.",
+      "note": "Restore gold publishing and inspect editorial; owner selected latest-after-active with non-destructive archival.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "fd16c10a821b14d650c35512ff79dc6487dced3c015d84bed3031c8b4f7844b6",
-          "bytes": 12773
+          "sha256": "e7904402c811e3fb6a3b33ac881cf2a1a48d763a448ae04328933b3a2eeb5e9b",
+          "bytes": 14035
         }
       ],
-      "at": "2026-11-09T04:38:26.414861+00:00"
+      "at": "2026-11-09T05:16:36.461081+00:00"
     },
     "build": {
       "status": "done",
-      "note": "6 targeted and4 source checks pass; byte-identity outside target functions; installed/root variants patched independently.",
+      "note": "402 tests, web types and Cloudflare build pass; original unknown draft retained and no public-feed replay.",
       "evidence": [
         {
-          "path": "docs\\PAWN_LOST_BUSINESS_VERIFICATION_20261109.json",
-          "sha256": "13d54990d41184c38043839568a6390b33c7435ce743659f9c339a187b37950b",
-          "bytes": 2322
+          "path": "docs\\AUTOPUBLISH_RECOVERY_VERIFICATION_20261109.json",
+          "sha256": "917a7d2c8d6593aeaaaa248fcc18be7b33a23506c624e06c0ee0c996ad309498",
+          "bytes": 5271
         }
       ],
-      "at": "2026-11-09T04:38:26.531702+00:00"
+      "at": "2026-11-09T05:16:36.588601+00:00"
     },
     "demonstrate": {
-      "status": "done",
-      "note": "Actual candidate print functions rendered with synthetic data; correct household header and one A4;native print not tested.",
+      "status": "in_progress",
+      "note": "Real fresh gold website/Facebook receipts and nine unstarted snapshots archived; editorial scene2 still held pending owner Chrome status.",
       "evidence": [
         {
-          "path": "docs\\PAWN_LOST_BUSINESS_VERIFICATION_20261109.json",
-          "sha256": "13d54990d41184c38043839568a6390b33c7435ce743659f9c339a187b37950b",
-          "bytes": 2322
+          "path": "docs\\AUTOPUBLISH_RECOVERY_VERIFICATION_20261109.json",
+          "sha256": "917a7d2c8d6593aeaaaa248fcc18be7b33a23506c624e06c0ee0c996ad309498",
+          "bytes": 5271
         }
       ],
-      "at": "2026-11-09T04:38:26.631640+00:00"
+      "at": "2026-11-09T05:16:36.694505+00:00"
     },
     "integrate": {
-      "status": "done",
-      "note": "Installed while POS closed;only renderer entry and root renderer changed;47 other root files unchanged;rollback reconstruction verified.",
+      "status": "in_progress",
+      "note": "Gold deployed and local worker installed; editorial remains open, never marked complete.",
       "evidence": [
         {
-          "path": "docs\\PAWN_LOST_BUSINESS_VERIFICATION_20261109.json",
-          "sha256": "13d54990d41184c38043839568a6390b33c7435ce743659f9c339a187b37950b",
-          "bytes": 2322
-        },
-        {
-          "path": "docs\\PAWN_LOST_BUSINESS_20261109.md",
-          "sha256": "41c6cc44a0826e5dd5cf38c685ad6e17e22a25544359f79f750f36536c3d104e",
-          "bytes": 2925
+          "path": "docs\\AUTOPUBLISH_RECOVERY_20261109.md",
+          "sha256": "13e7632b0a1c3bf2a53ad59ed2c3e4f3d08606cd2fbc2f096b121593de6aaf5d",
+          "bytes": 4281
         }
       ],
-      "at": "2026-11-09T04:38:26.751135+00:00"
+      "at": "2026-11-09T05:16:36.794588+00:00"
     }
   },
-  "next_action": "Lost-ticket-only repair installed; owner may reopen POS.",
+  "next_action": "Inspect Gemini Bủn extension status supplied by owner, preserve scene1/nonce and do not resend unknown scene2.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -502,9 +497,33 @@
       "stage": "integrate",
       "status": "done",
       "note": "Installed while POS closed;only renderer entry and root renderer changed;47 other root files unchanged;rollback reconstruction verified."
+    },
+    {
+      "at": "2026-11-09T05:16:36.461081+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Restore gold publishing and inspect editorial; owner selected latest-after-active with non-destructive archival."
+    },
+    {
+      "at": "2026-11-09T05:16:36.588601+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "402 tests, web types and Cloudflare build pass; original unknown draft retained and no public-feed replay."
+    },
+    {
+      "at": "2026-11-09T05:16:36.694505+00:00",
+      "stage": "demonstrate",
+      "status": "in_progress",
+      "note": "Real fresh gold website/Facebook receipts and nine unstarted snapshots archived; editorial scene2 still held pending owner Chrome status."
+    },
+    {
+      "at": "2026-11-09T05:16:36.794588+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Gold deployed and local worker installed; editorial remains open, never marked complete."
     }
   ],
-  "updated_at": "2026-11-09T04:38:26.751135+00:00",
+  "updated_at": "2026-11-09T05:16:36.794588+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
@@ -660,5 +679,25 @@
     "websiteOrWorkerChanged": false,
     "focusedTests": 10,
     "physicalPrintingTested": false
+  },
+  "autopublishingRecovery": {
+    "status": "gold_restored_editorial_open",
+    "verification": "docs/AUTOPUBLISH_RECOVERY_VERIFICATION_20261109.json",
+    "report": "docs/AUTOPUBLISH_RECOVERY_20261109.md",
+    "goldPolicy": "latest-after-active",
+    "archivedUnstarted": 9,
+    "freshStory": "b019465c0ef52429b18b47e1ade9097e",
+    "editorial": {
+      "status": "open",
+      "storyId": "46b720c0febe67e4eb730a0dced02561",
+      "account": "gemini-832e87be",
+      "retainedImages": 1,
+      "pendingScene": 2,
+      "resubmitted": false,
+      "ownerChromeStatusRequested": true
+    },
+    "cloudflareVersion": "c309e037-3714-46ba-a99e-1cbf68d42489",
+    "tests": 402,
+    "next": "Verify fresh Facebook receipt and inspect owner-provided Gemini extension status; never resend unknown scene."
   }
 }
