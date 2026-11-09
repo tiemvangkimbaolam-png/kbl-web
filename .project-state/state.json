@@ -5,15 +5,15 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Continue product/editorial repairs within owner scope; no POS or unknown-job resets.",
+      "note": "Owner approved both channels and completed OAuth; validate real posts, preserve frozen editions and old connections.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "8eed3d32e6a759e8e1ac48c687dd39d9056cae08e3690d73cf9111d4bc50c863",
-          "bytes": 14774
+          "sha256": "f06bdedf2a5a193137a40518b61401a3ab4bc5388da560d8b100e816ee3f8271",
+          "bytes": 15394
         }
       ],
-      "at": "2026-11-09T08:55:00.062487+00:00"
+      "at": "2026-11-09T09:19:23.595116+00:00"
     },
     "build": {
       "status": "done",
@@ -41,12 +41,12 @@
     },
     "integrate": {
       "status": "in_progress",
-      "note": "Repair deployed and installed. Product input has only a mismatched photo; editorial retains scene1/scene2 lease. Native browser control stopped on URL-policy verification.",
+      "note": "Real Instagram/Threads gold receipts and completed publication confirmed; Admin labels repaired and visually verified. Do not conflate this with pending product/editorial receipts.",
       "evidence": [
         {
-          "path": "docs\\PRODUCT_EDITORIAL_RECOVERY_20261109.md",
-          "sha256": "69e50506730cb0392ad7f4457aca42e63e23310c60b3b0eaef4450c4ac633d20",
-          "bytes": 5063
+          "path": "docs\\THREADS_INSTAGRAM_VERIFICATION_20261109.json",
+          "sha256": "f599d325459add2b5118e4a5d033b2a3560f86f671bd51ea777cbf4a0f1a2381",
+          "bytes": 2750
         },
         {
           "path": "docs\\PRODUCT_EDITORIAL_RECOVERY_VERIFICATION_20261109.json",
@@ -54,10 +54,10 @@
           "bytes": 4267
         }
       ],
-      "at": "2026-11-09T08:55:00.287717+00:00"
+      "at": "2026-11-09T09:19:23.709600+00:00"
     }
   },
-  "next_action": "Owner must restore old Bủn conversation/login and add SKU-matched original photography. Reconcile before sending; obtain real receipts.",
+  "next_action": "Broader product/editorial acceptance still requires correct SKU photos and restoration/reconciliation of the retained Bủn conversation. No further channel authorization needed for Instagram/Threads.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -544,9 +544,21 @@
       "stage": "integrate",
       "status": "in_progress",
       "note": "Repair deployed and installed. Product input has only a mismatched photo; editorial retains scene1/scene2 lease. Native browser control stopped on URL-policy verification."
+    },
+    {
+      "at": "2026-11-09T09:19:23.595116+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner approved both channels and completed OAuth; validate real posts, preserve frozen editions and old connections."
+    },
+    {
+      "at": "2026-11-09T09:19:23.709600+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Real Instagram/Threads gold receipts and completed publication confirmed; Admin labels repaired and visually verified. Do not conflate this with pending product/editorial receipts."
     }
   ],
-  "updated_at": "2026-11-09T08:55:00.287717+00:00",
+  "updated_at": "2026-11-09T09:19:23.709600+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
@@ -733,5 +745,16 @@
     "heldPhotoSku": "KBL-KA96VM",
     "editorialStillHeld": true,
     "next": "Add original product photo matching SKU in POS; restore the retained Gemini Bủn conversation/login and reconcile scene2 before sending. Then verify actual receipts."
+  },
+  "socialChannelsRecovery": {
+    "status": "gold_posting_verified_on_instagram_and_threads",
+    "report": "docs/THREADS_INSTAGRAM_ACTIVATION_20261109.md",
+    "verification": "docs/THREADS_INSTAGRAM_VERIFICATION_20261109.json",
+    "cloudflareVersion": "466943d9-dd12-4da8-88cc-b30233271ff4",
+    "storyId": "40d94976434abbf5204d7d3899aed5f7",
+    "instagramUrl": "https://www.instagram.com/p/Dfg-_EeCkyd/",
+    "threadsUrl": "https://www.threads.com/@tiemvangkimbaolam.id.vn/post/Dfg_A1fiuEh",
+    "autoReceiveEnabled": true,
+    "productAndEditorialAcceptance": "still_open"
   }
 }
