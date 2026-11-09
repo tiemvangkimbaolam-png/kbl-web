@@ -143,3 +143,17 @@ test('saved POS folder resumes on restart without requesting another connection;
         const unpaired=memoryLedger();create({ledger:unpaired,config,bridge:{async request(){assert.fail('no consented folder');}}}).syncLocalSnapshot();assert.equal(unpaired.get('pos-relay-active'),null);
     }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+
+test('unchanged inventory renews a bounded validation receipt only after a successful local reread',async()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'kbl-stock-validation-'));
+ try{
+  fs.writeFileSync(path.join(root,'settings.json'),JSON.stringify({price_buy_9999:13000000,price_sell_9999:14000000,google_price_auto_enabled:false}));
+  const file=path.join(root,'inventory_db.json');fs.writeFileSync(file,JSON.stringify(inventory.inventory));
+  const ledger=memoryLedger(),calls=[];let at=1000;ledger.set('pos-data-dir',root);
+  const relay=create({ledger,config,now:()=>at,bridge:{async request(route,method,data){calls.push({route,data});return{success:true};}}});
+  relay.syncLocalSnapshot();await relay.flush();const stock=()=>calls.filter(c=>c.route.endsWith('pos-snapshot'));
+  at+=60000;relay.syncLocalSnapshot();await relay.flush();assert.equal(stock().length,1);
+  fs.writeFileSync(file,'invalid JSON');at+=180000;relay.syncLocalSnapshot();await relay.flush();assert.equal(stock().length,1,'No fresh receipt when the source cannot be read');
+  fs.writeFileSync(file,JSON.stringify(inventory.inventory));at+=60000;relay.syncLocalSnapshot();await relay.flush();assert.equal(stock().length,2);assert(stock()[1].data.revision>stock()[0].data.revision);assert.deepEqual(stock()[1].data.products,stock()[0].data.products);assert(!JSON.stringify(stock()).includes('NEVER-SEND'));
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});

@@ -22,6 +22,8 @@ import * as S from './store';
 import * as P from './pipeline';
 import {unfinishedPublicationHeads} from './story-order';
 import {preferLatestGold} from './gold-queue';
+import {holdProductPhoto} from './product-photo-hold';
+import {productPublicationStatus} from './product-schedule';
 import * as POS from './pos';
 import { admin, worker } from './auth';
 import { readVcbRate, readWorldMarket } from './market.mjs';
@@ -190,6 +192,8 @@ export async function handle(req: Request): Promise<Response> {
             if(path[1] === 'cloud-price') { if(method === 'GET') return response(await cloudPriceStatus()); if(method === 'POST' && path[2] === 'poll') { await rate(req,'cloud-price-poll',6); return response(await pollCloudPrice({force:true})); } }
             if(path[1] === 'inbox') return await handleInboxAdmin(req,path.slice(2));
             if(path[1] === 'social') return await handleSocialAdmin(req, path.slice(2), actor);
+            if(path[1]==='product-publication'&&method==='GET')return response(await productPublicationStatus());
+            if(path[1]==='product-photo-hold'&&method==='POST')return response(await holdProductPhoto(await body(req),actor.email));
             if(path[1] === 'publication-config') {
                 if(path[2]&&method==='POST'&&['inspect','recover-draft'].includes(path[3]))return response(await inspectPublication(path[2],path[3]==='recover-draft'));
                 if(method === 'GET') return response({connections:(await S.settings()).publicationConnections||{},outbox:await publishingStatus()});
@@ -360,6 +364,11 @@ export async function handle(req: Request): Promise<Response> {
         }
         if (path[0] === 'worker') {
             const wid = await worker(req);
+            if(path[1]==='product-publication'&&method==='GET')return response(await productPublicationStatus());
+            if(path[1]==='product-photo-hold'&&method==='POST'){
+                if((await S.get('pos-binding','main'))?.workerId!==wid)fail('Chỉ Windows đang ghép POS được giữ ảnh nguồn.',403);
+                return response(await holdProductPhoto(await body(req),wid));
+            }
             if (method === 'POST' && path[1] === 'pos-prices') return response(await POS.prices(wid, await body(req)));
             if (method === 'POST' && path[1] === 'pos-pawn') return response(await POS.pawns(wid, await body(req, 3000000)));
             if (method === 'POST' && path[1] === 'pos-warranty') return response(await POS.warranties(wid, await body(req), u.origin));

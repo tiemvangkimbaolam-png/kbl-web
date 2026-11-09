@@ -109,7 +109,11 @@ function create({ ledger, bridge, config, now = Date.now }) {
         const digest = hash(data), old = queue.find(x => x.key === key);
         if (old?.digest === digest) return old;
         const ack = acknowledgements[key];
-        if (!old && ack?.digest === digest && (key !== 'prices' || now() - ack.at < 60000)) return { ...ack, key, confirmed: true };
+        // A successful local reread of unchanged stock is still a real
+        // validation. Renew its existing server receipt at most every3min;
+        // the server's digest fast path does not rewrite all inventory rows.
+        const validationAge=key==='prices'?60000:key==='inventory'?180000:Infinity;
+        if (!old && ack?.digest === digest && now()-ack.at<validationAge) return { ...ack, key, confirmed: true };
         const seq = (ledger.get('pos-sequence') || 0) + 1;
         const item = { key, endpoint, digest, seq, data: { ...data, revision: seq }, queuedAt: now(), nextAt: 0 };
         const next = queue.filter(x => x.key !== key).concat(item);

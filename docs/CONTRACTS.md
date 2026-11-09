@@ -1,5 +1,11 @@
 # Hợp đồng dữ liệu và vận hành
 
+## Bổ sung luồng sản phẩm 09/11/2026
+
+Lượt mới mang `productBatchPolicy=available-1-to-3-v1`, chốt nguyên tử 1–3 SKU/ảnh riêng; hồ sơ cũ vẫn giữ số lượng ba món. Mọi bước copy/image/render/result dùng cùng số lượng đã chốt. Relay chỉ làm mới kho không đổi mỗi 3 phút sau khi đọc/kiểm tra nguồn thành công; giá vẫn mỗi phút, cấu hình giữ dedupe. Nhánh digest không đổi của API chỉ cập nhật marker xác minh, không ghi lại 433 dòng kho.
+
+`GET /api/admin/product-publication` và `GET /api/worker/product-publication` trả điều kiện đăng. `POST /api/admin/product-photo-hold` yêu cầu owner; biến thể `/api/worker/product-photo-hold` chỉ cho worker đang ghép POS. Body `{sku,assetId,reason}` chỉ giữ cặp SKU/hash ảnh gốc hiện thuộc món đó; không cấp quyền xác nhận ảnh đúng, sửa sản phẩm hay ghi ngược POS. Giữ lặp an toàn; ảnh thay thế có hash khác không bị giữ. Kiểm tra lại hold trước xuất bản. Không reset các lượt đăng đã có kết quả chưa rõ.
+
 ## Bảo mật
 
 Site mặc định riêng tư. API `/api/admin/*` yêu cầu identity do Sites cấp và email khớp OWNER_EMAIL. Mỗi Windows có token 64 ký tự, chỉ hash lưu server; worker phải thêm x-kbl-worker-token. Bản riêng tư còn có OAI-Sites-Authorization cấp từ Sites. Cấu hình tải về chỉ dành cho chủ.
