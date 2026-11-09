@@ -1,5 +1,6 @@
 import {socialEnvironment,saveSocialApplication} from './social-config';
 import * as S from './store';
+import {enrollPublicationConnection} from './publication-standby';
 import { SOCIAL_PROVIDERS, random, digest, seal, unseal, authorization, exchange, configFor, publicBase, adminBase, targetList, publicConnection, safeTargets, providerJSON, telegramJSON } from './social-core.mjs';
 const registry:any=SOCIAL_PROVIDERS;
 const reply=(value:any,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -74,7 +75,8 @@ export async function handleSocialAdmin(req:Request,path:string[],actor:{uid:str
    try{
     const tokens=await exchange(config,platform,{code,verifier:pending.verifier});step='đọc danh sách tài khoản nhận';const targets=await targetList(config,platform,tokens);
     const old=await S.get('social-connection',pending.id),target=targets.length===1?targets[0]:null;
-    await saveSecret({id:pending.id,platform,label:pending.label,inboxRequested:pending.inboxRequested===true,status:target?'connected':'choose-target',targetId:target?.id||null,targetLabel:target?.label||null,expiresAt:tokens.expiresAt,scope:tokens.scope,connectedAt:Date.now(),lastError:null},{tokens,targets,selected:target},old?.version);
+    const saved=await saveSecret({id:pending.id,platform,label:pending.label,inboxRequested:pending.inboxRequested===true,status:target?'connected':'choose-target',targetId:target?.id||null,targetLabel:target?.label||null,expiresAt:tokens.expiresAt,scope:tokens.scope,connectedAt:Date.now(),lastError:null},{tokens,targets,selected:target},old?.version);
+    await enrollPublicationConnection(saved);
     return Response.redirect(pending.origin+'/admin/ket-noi?social=connected&connection='+pending.id,303);
    }catch(error:any){await S.event('social-connect-failed',platform+' chưa hoàn tất bước '+step+'. '+(error?.status===502?error.message:'Kiểm tra lại quyền ứng dụng và cấu hình kết nối.'));return Response.redirect(pending.origin+'/admin/ket-noi?social=failed',303);}
   }
@@ -84,7 +86,7 @@ export async function handleSocialAdmin(req:Request,path:string[],actor:{uid:str
   if(method==='GET')return reply({connection:publicConnection(row),targets:safeTargets(value.targets||[])});
   if(method==='POST'){
    const body=await input(req),target=(value.targets||[]).find((x:any)=>x.id===body.targetId);if(!target)fail('Đích chưa được cấp quyền; kết nối lại để đọc danh sách mới.',409);
-   const saved=await saveSecret({...row,status:'connected',targetId:target.id,targetLabel:target.label,lastError:null},{...value,selected:target},row.version);return reply({connection:publicConnection(saved)});
+   const saved=await saveSecret({...row,status:'connected',targetId:target.id,targetLabel:target.label,lastError:null},{...value,selected:target},row.version);await enrollPublicationConnection(saved);return reply({connection:publicConnection(saved)});
   }
  }
  if(path[0]==='connections'&&path[1]){
@@ -92,6 +94,7 @@ export async function handleSocialAdmin(req:Request,path:string[],actor:{uid:str
   if(method==='POST'&&path[2]==='refresh')return reply({connection:await refreshConnection(row)});
   if(method==='DELETE'){
    await S.sql().prepare("DELETE FROM records WHERE kind='social-connection' AND id=? AND version=?").bind(row.id,row.version).run();
+   await S.sql().prepare("UPDATE records SET data=json_remove(data,?),version=version+1,updated_at=? WHERE kind='settings' AND id='main' AND json_extract(data,?)=?").bind('$.publicationConnections.'+row.platform,Date.now(),'$.publicationConnections.'+row.platform,row.id).run();
    return reply({success:true,localCredentialsRemoved:true,providerRevocationRequired:true,message:'Đã xóa khóa tại website. Gỡ quyền ứng dụng tại nền tảng nếu muốn thu hồi phía nhà cung cấp.'});
   }
  }
@@ -109,6 +112,7 @@ export async function handleSocialAdmin(req:Request,path:string[],actor:{uid:str
   }
   const id=S.id(),target={id:String(chat.result.id),label:chat.result.title||chat.result.username||'Telegram'};
   const saved=await saveSecret({id,platform:'telegram',label:label(body.label,target.label),status:'connected',targetId:target.id,targetLabel:target.label,connectedAt:Date.now(),scope:['bot-verified'],expiresAt:null,lastError:null},{tokens:{accessToken:token},targets:[target],selected:target});
+  await enrollPublicationConnection(saved);
   return reply({connection:publicConnection(saved)});
  }
  return reply({message:'Không có chức năng kết nối này.'},404);

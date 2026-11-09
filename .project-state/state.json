@@ -5,59 +5,54 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Owner approved both channels and completed OAuth; validate real posts, preserve frozen editions and old connections.",
+      "note": "Owner-authorized seven-channel standby with separate TikTok per-post consent and frozen queues.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "f06bdedf2a5a193137a40518b61401a3ab4bc5388da560d8b100e816ee3f8271",
-          "bytes": 15394
+          "sha256": "d7c62f296ad4d915581047384ab3a0228ac7149cc7745f33661e8da92df4ee45",
+          "bytes": 16692
         }
       ],
-      "at": "2026-11-09T09:19:23.595116+00:00"
+      "at": "2026-11-09T09:54:45.915006+00:00"
     },
     "build": {
       "status": "done",
-      "note": "410 tests, web types, build, installed worker and actual deployed APIs/download pass. No new editorial/product receipt claimed.",
+      "note": "422 tests pass, web types/build pass. Implemented independent TikTok consent/delivery and verified Zalo provider state machine in fixtures.",
       "evidence": [
         {
-          "path": "docs\\PRODUCT_EDITORIAL_RECOVERY_VERIFICATION_20261109.json",
-          "sha256": "ed4824dc18a6080111626efc5e5d840ab88492c7a2ba0fb55d64e6921d1ff60e",
-          "bytes": 4267
+          "path": "docs\\ALL_CHANNEL_AUTOMATION_VERIFICATION_20261109.json",
+          "sha256": "73650e6b7f74a02405da6b260d729827270b7045131deb29b3a3f274e5288152",
+          "bytes": 6159
         }
       ],
-      "at": "2026-11-09T08:55:00.180344+00:00"
+      "at": "2026-11-09T09:54:46.018737+00:00"
     },
     "demonstrate": {
       "status": "in_progress",
-      "note": "Real fresh gold website/Facebook receipts and nine unstarted snapshots archived; editorial scene2 still held pending owner Chrome status.",
+      "note": "Gold preparation request verified on live worker: real 40-second vertical video, bounded retained assets, active FB/IG/Threads receipts and readable seven-channel Admin status. Broader product/editorial/remaining-account live acceptance remains open.",
       "evidence": [
         {
-          "path": "docs\\AUTOPUBLISH_RECOVERY_VERIFICATION_20261109.json",
-          "sha256": "917a7d2c8d6593aeaaaa248fcc18be7b33a23506c624e06c0ee0c996ad309498",
-          "bytes": 5271
+          "path": "docs\\ALL_CHANNEL_AUTOMATION_VERIFICATION_20261109.json",
+          "sha256": "73650e6b7f74a02405da6b260d729827270b7045131deb29b3a3f274e5288152",
+          "bytes": 6159
         }
       ],
-      "at": "2026-11-09T05:16:36.694505+00:00"
+      "at": "2026-11-09T09:54:46.119908+00:00"
     },
     "integrate": {
       "status": "in_progress",
-      "note": "Real Instagram/Threads gold receipts and completed publication confirmed; Admin labels repaired and visually verified. Do not conflate this with pending product/editorial receipts.",
+      "note": "Current request deployed and standby enabled at b9dcff73-c4fd-4e0c-9686-e683a950578c. TikTok per-post UI/queue implemented; no real TikTok account or posting claim. Broad product/editorial inputs still open; POS unchanged.",
       "evidence": [
         {
-          "path": "docs\\THREADS_INSTAGRAM_VERIFICATION_20261109.json",
-          "sha256": "f599d325459add2b5118e4a5d033b2a3560f86f671bd51ea777cbf4a0f1a2381",
-          "bytes": 2750
-        },
-        {
-          "path": "docs\\PRODUCT_EDITORIAL_RECOVERY_VERIFICATION_20261109.json",
-          "sha256": "ed4824dc18a6080111626efc5e5d840ab88492c7a2ba0fb55d64e6921d1ff60e",
-          "bytes": 4267
+          "path": "docs\\ALL_CHANNEL_AUTOMATION_VERIFICATION_20261109.json",
+          "sha256": "73650e6b7f74a02405da6b260d729827270b7045131deb29b3a3f274e5288152",
+          "bytes": 6159
         }
       ],
-      "at": "2026-11-09T09:19:23.709600+00:00"
+      "at": "2026-11-09T09:54:46.238858+00:00"
     }
   },
-  "next_action": "Broader product/editorial acceptance still requires correct SKU photos and restoration/reconciliation of the retained Bủn conversation. No further channel authorization needed for Instagram/Threads.",
+  "next_action": "Connect remaining accounts; preserve all held product/editorial work. No public GitHub push.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -556,9 +551,57 @@
       "stage": "integrate",
       "status": "in_progress",
       "note": "Real Instagram/Threads gold receipts and completed publication confirmed; Admin labels repaired and visually verified. Do not conflate this with pending product/editorial receipts."
+    },
+    {
+      "at": "2026-11-09T09:42:44.202162+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner authorizes all-channel standby; retain existing targets, frozen stories and receipts; TikTok per-post consent remains required."
+    },
+    {
+      "at": "2026-11-09T09:42:44.325024+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "418 tests pass, web types and Cloudflare build pass; bounded preparation, auto-enrollment and Zalo adapter verified in fixtures."
+    },
+    {
+      "at": "2026-11-09T09:42:44.433502+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual gold edition c62516542d12807c4c8edfdaea56cfc0 has website/FB/IG/Threads receipts and complete publish job; real 1080x1920 40-second video and Admin standby states verified. Other channels not connected."
+    },
+    {
+      "at": "2026-11-09T09:42:44.535374+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Deployed version43316c66-a043-4651-8e6e-e74355c4950c; owner-requested seven-channel standby enabled, existing connections preserved. No POS or Windows runtime edits."
+    },
+    {
+      "at": "2026-11-09T09:54:45.915006+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner-authorized seven-channel standby with separate TikTok per-post consent and frozen queues."
+    },
+    {
+      "at": "2026-11-09T09:54:46.018737+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "422 tests pass, web types/build pass. Implemented independent TikTok consent/delivery and verified Zalo provider state machine in fixtures."
+    },
+    {
+      "at": "2026-11-09T09:54:46.119908+00:00",
+      "stage": "demonstrate",
+      "status": "in_progress",
+      "note": "Gold preparation request verified on live worker: real 40-second vertical video, bounded retained assets, active FB/IG/Threads receipts and readable seven-channel Admin status. Broader product/editorial/remaining-account live acceptance remains open."
+    },
+    {
+      "at": "2026-11-09T09:54:46.238858+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Current request deployed and standby enabled at b9dcff73-c4fd-4e0c-9686-e683a950578c. TikTok per-post UI/queue implemented; no real TikTok account or posting claim. Broad product/editorial inputs still open; POS unchanged."
     }
   ],
-  "updated_at": "2026-11-09T09:19:23.709600+00:00",
+  "updated_at": "2026-11-09T09:54:46.238858+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
@@ -756,5 +799,33 @@
     "threadsUrl": "https://www.threads.com/@tiemvangkimbaolam.id.vn/post/Dfg_A1fiuEh",
     "autoReceiveEnabled": true,
     "productAndEditorialAcceptance": "still_open"
+  },
+  "allChannelAutomation": {
+    "status": "enabled_and_gold_preparation_verified",
+    "deployment": "b9dcff73-c4fd-4e0c-9686-e683a950578c",
+    "report": "docs/ALL_CHANNEL_AUTOMATION_20261109.md",
+    "verification": "docs/ALL_CHANNEL_AUTOMATION_VERIFICATION_20261109.json",
+    "actualGoldStoryId": "c62516542d12807c4c8edfdaea56cfc0",
+    "activeChannels": [
+      "facebook",
+      "instagram",
+      "threads"
+    ],
+    "waitingConnection": [
+      "youtube",
+      "tiktok",
+      "telegram",
+      "zalo"
+    ],
+    "standbyVideoHash": "e71162f318e152677b1c3059ef9c761e3bed6cb221f11eca66dd3e64f9d65d3a",
+    "remainingInputs": [
+      "YouTube/TikTok app configuration and authorized accounts",
+      "Telegram bot and permitted destination",
+      "Zalo application/OA with content rights",
+      "Correct original product photography for SKU",
+      "Retained Gemini editorial conversation or owner sign-in recovery",
+      "TikTok app audit/intended-use approval and media-domain verification; per-post owner confirmation"
+    ],
+    "tikTokConsentFlow": "implemented; actual account unavailable"
   }
 }

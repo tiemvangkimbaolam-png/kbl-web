@@ -189,3 +189,21 @@ test('compact queue exposes separate gold and editorial heads without releasing 
  const ids=r.data.jobs.map(j=>j.id);assert.ok(ids.includes('lane-news-write'));assert.ok(ids.includes('lane-gold-write'));assert.ok(!ids.includes('lane-news-later-write'));assert.ok(!ids.includes('lane-gold-later-write'));
  assert.equal(db.prepare("SELECT lease_hash FROM jobs WHERE id='lane-news-write'").get().lease_hash,'keep-original');
 });
+
+
+test('all-channel enable is owner-only, readiness is truthful, and publication opt-out persists against automatic enrollment',async()=>{
+ assert.equal((await call('admin/publication-automation',{enableAll:true},{'Content-Type':'application/json'})).status,401);
+ assert.equal((await call('admin/publication-automation',{})).status,422);
+ const result=await call('admin/publication-automation',{enableAll:true});assert.equal(result.status,200);assert.equal(result.data.enabled,true);assert.equal(result.data.channels.length,7);
+ assert.equal(result.data.channels.find(c=>c.platform==='youtube').status,'waiting-connection');
+ const id='a'.repeat(32),time=Date.now();db.prepare("INSERT INTO records(kind,id,data,created_at,updated_at) VALUES('social-connection',?,?,?,?)").run(id,JSON.stringify({platform:'youtube',status:'connected',targetId:'fixture'}),time,time);
+ assert.equal((await call('admin/publication-config',{connections:{youtube:id}})).status,200);
+ assert.equal((await call('admin/publication-config',{connections:{}})).status,200);
+ const config=JSON.parse(db.prepare("SELECT data FROM records WHERE kind='settings' AND id='main'").get().data);assert.equal(config.publicationAutomation.youtube,false);
+ const status=await call('admin/publication-automation');assert.equal(status.data.channels.find(c=>c.platform==='youtube').status,'paused');
+});
+
+
+test('TikTok preview and consent endpoints refuse unauthenticated requests',async()=>{
+ for(const action of ['preview','approve'])assert.equal((await call('admin/publication-tiktok/'+action,{kind:'gold',consent:true},{'Content-Type':'application/json'})).status,401);
+});

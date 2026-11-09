@@ -7,6 +7,8 @@ export const PUBLICATION_FORMATS:Record<string,PublicationVariant[]>={facebook:[
 export const DEFAULT_PUBLICATION_SPACING_MINUTES=120;
 export function spacingMinutes(value:any){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(1440,Math.round(n))):DEFAULT_PUBLICATION_SPACING_MINUTES;}
 export const GOLD_PUBLICATION_POLICY='gold-platform-v1';
+export const PUBLICATION_PLATFORMS=Object.keys(PUBLICATION_FORMATS);
+export function desiredPublicationChannels(cfg:any){return Object.fromEntries(PUBLICATION_PLATFORMS.map(p=>[p,cfg.publicationAutomation?.[p]===true]));}
 export function publicationVariants(story:any,platform:string):PublicationVariant[]{
  if(platform==='youtube'||platform==='tiktok')return ['video'];
  if(platform==='zalo')return ['images'];
@@ -15,10 +17,14 @@ export function publicationVariants(story:any,platform:string):PublicationVarian
 }
 export function selectedPublicationConnections(cfg:any){
  const map:Record<string,string>={};
- for(const [platform,id] of Object.entries(cfg.publicationConnections||{}))if(['facebook','instagram','threads','youtube','telegram','tiktok'].includes(platform)&&typeof id==='string'&&/^[a-f0-9]{32}$/.test(id))map[platform]=id;
+ for(const [platform,id] of Object.entries(cfg.publicationConnections||{}))if(PUBLICATION_PLATFORMS.includes(platform)&&typeof id==='string'&&/^[a-f0-9]{32}$/.test(id))map[platform]=id;
  return map;
 }
 export async function publicationPlan(kind?:string){
- const cfg=await settings(),map=selectedPublicationConnections(cfg),platforms=Object.keys(map);
- return {platforms:['website',...platforms],publicationConnections:map,publicationFormats:Object.fromEntries(platforms.map(p=>[p,kind==='gold'?(p==='youtube'||p==='tiktok'?['video']:['images']):(PUBLICATION_FORMATS[p]||['video'])])),publicationSpacingMinutes:spacingMinutes(cfg.publicationSpacingMinutes),...(kind==='gold'?{publicationPolicy:GOLD_PUBLICATION_POLICY}:{})};
+ const cfg=await settings(),map=selectedPublicationConnections(cfg),preparationConnections={...map};
+ // TikTok is prepared separately until the owner has approved the individual
+ // post. Connecting OAuth must never silently consent to an upload.
+ if(cfg.publicationStandbyEnabledAt)delete map.tiktok;
+ const platforms=Object.keys(map);
+ return {platforms:['website',...platforms],publicationConnections:map,publicationFormats:Object.fromEntries(platforms.map(p=>[p,kind==='gold'?(p==='youtube'||p==='tiktok'?['video']:['images']):(PUBLICATION_FORMATS[p]||['video'])])),publicationSpacingMinutes:spacingMinutes(cfg.publicationSpacingMinutes),...(cfg.publicationStandbyEnabledAt?{preparationPolicy:'all-platforms-v1',preparationEpoch:cfg.publicationStandbyEnabledAt,preparationConnections}:{}),...(kind==='gold'?{publicationPolicy:GOLD_PUBLICATION_POLICY}:{})};
 }

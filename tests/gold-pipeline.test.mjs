@@ -8,7 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { webcrypto, createHash } from 'node:crypto';
 import {seal} from '../lib/kbl/social-core.mjs';
 const { build } = createRequire(fs.realpathSync('node_modules/wrangler/package.json'))('esbuild');
-let G, P, POS, PLAN, PUB, GQ, db;
+let G, P, POS, PLAN, PUB, GQ, STANDBY, TIKTOK, db;
 const env = {}, realFetch = globalThis.fetch, realNow = Date.now;
 const at = Date.parse('2026-10-27T01:02:00Z'); // 08:02 in Vietnam; fixtures only.
 const value = { price_buy_9999: 10000001, price_sell_9999: 10200003,price_buy_980:9900001,price_sell_980:10100003,price_buy_610:6100001,price_sell_610:6500003, price_buy_750: 7500001, price_sell_750: 7800003 };
@@ -22,11 +22,11 @@ before(async () => {
     globalThis.crypto ||= webcrypto;
     globalThis.__KBL_GOLD_TEST_ENV = env;
     fs.mkdirSync('.sites-runtime', { recursive: true });
-    await build({ stdin: { contents: "export * as G from './lib/kbl/gold'; export * as P from './lib/kbl/pipeline'; export * as POS from './lib/kbl/pos'; export * as PLAN from './lib/kbl/publication-plan'; export * as PUB from './lib/kbl/publishing'; export * as GQ from './lib/kbl/gold-queue';", resolveDir: process.cwd(), loader: 'ts' }, outfile: '.sites-runtime/gold-pipeline.mjs', bundle: true, format: 'esm', platform: 'node', plugins: [{ name: 'test-env', setup(b) {
+    await build({ stdin: { contents: "export * as G from './lib/kbl/gold'; export * as P from './lib/kbl/pipeline'; export * as POS from './lib/kbl/pos'; export * as PLAN from './lib/kbl/publication-plan'; export * as PUB from './lib/kbl/publishing'; export * as GQ from './lib/kbl/gold-queue'; export * as STANDBY from './lib/kbl/publication-standby'; export * as TIKTOK from './lib/kbl/tiktok-delivery';", resolveDir: process.cwd(), loader: 'ts' }, outfile: '.sites-runtime/gold-pipeline.mjs', bundle: true, format: 'esm', platform: 'node', plugins: [{ name: 'test-env', setup(b) {
         b.onResolve({ filter: /^cloudflare:workers$/ }, () => ({ path: 'env', namespace: 'test-env' }));
         b.onLoad({ filter: /.*/, namespace: 'test-env' }, () => ({ contents: 'export const env=globalThis.__KBL_GOLD_TEST_ENV;', loader: 'js' }));
     } }] });
-    ({ G, P, POS, PLAN, PUB, GQ } = await import(pathToFileURL(path.resolve('.sites-runtime/gold-pipeline.mjs')).href + '?v=' + realNow()));
+    ({ G, P, POS, PLAN, PUB, GQ, STANDBY, TIKTOK } = await import(pathToFileURL(path.resolve('.sites-runtime/gold-pipeline.mjs')).href + '?v=' + realNow()));
 });
 beforeEach(() => {
     Date.now = () => at;
@@ -377,6 +377,7 @@ test('a validated gold photo publishes with frozen caption/hashtags while narrat
  const vault=await seal({tokens:{accessToken:'FIXTURE-NOT-REAL'}},key,'kbl-social:1:telegram:'+connection);
  record('social-connection',connection,{platform:'telegram',status:'connected',targetId:'-100123',vault});
  db.prepare("UPDATE records SET data=json_set(data,'$.publicationEnabled',json('true'),'$.publicationConnections',json(?)) WHERE kind='settings'").run(JSON.stringify({telegram:connection}));
+ await STANDBY.enablePublicationStandby();
  await price();const {storyId}=await G.captureGoldSlot(at),snapshot=stored('story',storyId).priceSnapshot;
  await P.tick({housekeeping:false});
  const ids=['a'.repeat(64),'b'.repeat(64)];
@@ -406,6 +407,8 @@ test('a validated gold photo publishes with frozen caption/hashtags while narrat
   await P.tick({housekeeping:false});
   assert.equal(row('publish',storyId).status,'complete');assert.equal(calls,1);
   assert.deepEqual(stored('story',storyId).priceSnapshot,snapshot);
+  assert.equal(db.prepare('SELECT deleted_at FROM assets WHERE id=?').get(videoId).deleted_at,null);
+  assert.equal(stored('publication-prepared','gold:video').storyId,storyId);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM receipts WHERE platform='telegram' AND variant='video'").get().n,0);
  }finally{delete env.KBL_SOCIAL_ENCRYPTION_KEY;}
 });
@@ -532,4 +535,128 @@ test('local fill refuses altered snapshot and never replaces an already leased C
  db.prepare("UPDATE jobs SET status='queued',owner=NULL,lease_hash=NULL WHERE story_id=? AND stage='write'").run(s.storyId);
  db.prepare("UPDATE records SET data=json_set(data,'$.priceSnapshot.rows[0].sell',77777777) WHERE kind='story' AND id=?").run(s.storyId);
  await P.tick({housekeeping:false});assert.equal(row('write',s.storyId).status,'queued');assert.equal(row('review',s.storyId),undefined);
+});
+
+
+test('all-channel standby never makes unconnected channels required and does not overwrite selected duplicate identities',async()=>{
+ const fb='1'.repeat(32),ig='2'.repeat(32),duplicate='3'.repeat(32);
+ for(const [id,platform] of [[fb,'facebook'],[ig,'instagram'],[duplicate,'instagram']])record('social-connection',id,{platform,status:'connected',targetId:id,targetLabel:'Fixture'});
+ db.prepare("UPDATE records SET data=json_set(data,'$.publicationConnections',json(?)) WHERE kind='settings'").run(JSON.stringify({instagram:ig}));
+ const enabled=await STANDBY.enablePublicationStandby();assert.equal(enabled.channels.length,7);
+ assert.equal(stored('settings','main').publicationConnections.instagram,ig);assert.equal(stored('settings','main').publicationConnections.facebook,fb);
+ const plan=await PLAN.publicationPlan('gold');assert.deepEqual(plan.platforms,['website','instagram','facebook']);
+ assert.equal(plan.preparationPolicy,'all-platforms-v1');assert(!plan.platforms.includes('youtube'));
+ assert.equal(enabled.channels.find(c=>c.platform==='youtube').status,'waiting-connection');
+});
+
+test('auto-enrollment requires a verified target, respects pause and never replaces an existing connection',async()=>{
+ await STANDBY.enablePublicationStandby();const id='4'.repeat(32),row={id,platform:'youtube',status:'choose-target',targetId:null};record('social-connection',id,row);
+ assert.equal(await STANDBY.enrollPublicationConnection(row),false);
+ row.status='connected';row.targetId='channel';db.prepare("UPDATE records SET data=? WHERE kind='social-connection' AND id=?").run(JSON.stringify(row),id);
+ db.prepare("UPDATE records SET data=json_set(data,'$.publicationAutomation.youtube',json('false')) WHERE kind='settings'").run();
+ assert.equal(await STANDBY.enrollPublicationConnection(row),false);
+ db.prepare("UPDATE records SET data=json_set(data,'$.publicationAutomation.youtube',json('true')) WHERE kind='settings'").run();
+ const results=await Promise.all([STANDBY.enrollPublicationConnection(row),STANDBY.enrollPublicationConnection(row)]);assert.equal(results.filter(Boolean).length,1);
+ const other={...row,id:'5'.repeat(32)};record('social-connection',other.id,other);assert.equal(await STANDBY.enrollPublicationConnection(other),false);
+ assert.equal(stored('settings','main').publicationConnections.youtube,id);
+});
+
+test('standby starts one fresh gold edition then stays idle with unchanged quotes, including a connected consent-gated TikTok',async()=>{
+ db.prepare("UPDATE records SET data=json_set(data,'$.publicationEnabled',json('true')) WHERE kind='settings'").run();
+ await price();const first=await G.captureGoldSlot(at),frozen=stored('story',first.storyId);await P.ensureJob(first.storyId,'publish');finishGoldFixture(first.storyId);
+ Date.now=()=>at+1000;await STANDBY.enablePublicationStandby();await price(value,at+1000,2);
+ const next=await G.captureGoldFollowup(at+1000);assert.equal(next.captured,true);const st=stored('story',next.storyId);assert.equal(st.preparationEpoch,at+1000);assert.deepEqual(st.platforms,['website']);
+ assert.deepEqual(stored('story',first.storyId).priceSnapshot,frozen.priceSnapshot);
+ await P.ensureJob(next.storyId,'publish');finishGoldFixture(next.storyId);
+ const tt={id:'6'.repeat(32),platform:'tiktok',status:'connected',targetId:'creator'};record('social-connection',tt.id,tt);await STANDBY.enrollPublicationConnection(tt);
+ assert.equal((await PLAN.publicationPlan('gold')).platforms.includes('tiktok'),false);
+ const ttEdition=await G.captureGoldFollowup(at+1000);assert.equal(ttEdition.captured,true);await P.ensureJob(ttEdition.storyId,'publish');finishGoldFixture(ttEdition.storyId);
+ assert.equal(stored('story',ttEdition.storyId).preparationConnections.tiktok,tt.id);
+ assert.equal((await G.captureGoldFollowup(at+1000)).reason,'quote-unchanged');
+ assert.equal((await STANDBY.publicationStandbyStatus()).channels.find(c=>c.platform==='tiktok').status,'waiting-post-consent');
+});
+
+test('bounded prepared videos survive cleanup; replacing with a newer complete edition releases only the older settled files',async()=>{
+ await STANDBY.enablePublicationStandby();
+ const prepare=async(sid,time,offset)=>{
+  const story={id:sid,kind:'gold',status:'published',editionAt:time,priceSnapshot:{rows:[]},platforms:['website'],publicationPolicy:'gold-platform-v1'};
+  record('story',sid,story);await P.ensureJob(sid,'render');db.prepare("UPDATE jobs SET status='complete' WHERE story_id=? AND stage='render'").run(sid);
+  db.prepare('INSERT INTO receipts(id,story_id,platform,external_id,url,at) VALUES(?,?,?,?,?,?)').run(sid+':website',sid,'website',sid,'/tin-tuc/'+sid,time);
+  const image=String(offset).repeat(64),video=String(offset+1).repeat(64);
+  for(const [id,mime,purpose] of [[image,'image/jpeg','news-image'],[video,'video/mp4','video-temp']])db.prepare('INSERT INTO assets(id,story_id,mime,bytes,purpose,created_at) VALUES(?,?,?,?,?,?)').run(id,sid,mime,100,purpose,time);
+  await STANDBY.preparePublicationStandby(story,{headline:'Fixture'},[image],video);return {story,image,video};
+ };
+ const first=await prepare('first',at,1);assert.equal((await P.cleanup()).deleted,0);
+ const second=await prepare('second',at+1,3);assert.equal((await P.cleanup()).deleted,1);
+ assert.notEqual(db.prepare('SELECT deleted_at FROM assets WHERE id=?').get(first.video).deleted_at,null);
+ assert.equal(db.prepare('SELECT deleted_at FROM assets WHERE id=?').get(second.video).deleted_at,null);
+ assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='publication-prepared'").get().n,2);
+ await STANDBY.preparePublicationStandby(first.story,{headline:'Fixture'},[first.image],first.video);assert.equal(stored('publication-prepared','gold:video').storyId,'second');
+ const before=db.prepare("SELECT version FROM records WHERE kind='publication-prepared' AND id='gold:video'").get().version;
+ Date.now=()=>at+5000;await STANDBY.preparePublicationStandby(second.story,{headline:'Fixture'},[second.image],second.video);
+ assert.equal(db.prepare("SELECT version FROM records WHERE kind='publication-prepared' AND id='gold:video'").get().version,before);
+ const ready=await STANDBY.publicationStandbyStatus();assert(ready.channels.find(c=>c.platform==='youtube').prepared.some(p=>p.variant==='video'));
+ assert.equal(db.prepare('SELECT COUNT(*) n FROM receipts WHERE platform<>?').get('website').n,0);
+});
+
+
+async function tikTokFixture(){
+ const connection='7'.repeat(32),sid='8'.repeat(32),videoId='9'.repeat(64),key='a'.repeat(64);
+ env.KBL_SOCIAL_ENCRYPTION_KEY=key;
+ record('social-connection',connection,{platform:'tiktok',status:'connected',targetId:'creator-openid',vault:await seal({tokens:{accessToken:'TIKTOK_PRIVATE'}},key,'kbl-social:1:tiktok:'+connection)});
+ await STANDBY.enablePublicationStandby();
+ const story={id:sid,kind:'gold',status:'published',editionAt:at,priceSnapshot:{rows:[]},platforms:['website'],preparationPolicy:'all-platforms-v1'};record('story',sid,story);
+ db.prepare('INSERT INTO assets(id,story_id,mime,bytes,purpose,created_at) VALUES(?,?,?,?,?,?)').run(videoId,sid,'video/mp4',100,'video-temp',at);
+ for(const stage of ['render','review','image-review']){await P.ensureJob(sid,stage);db.prepare("UPDATE jobs SET status='complete',result=? WHERE story_id=? AND stage=?").run(JSON.stringify(stage==='render'?{videoId,duration:40}:{approved:true}),sid,stage);}
+ db.prepare('INSERT INTO receipts(id,story_id,platform,external_id,url,at) VALUES(?,?,?,?,?,?)').run(sid+':website',sid,'website',sid,'/tin-tuc/'+sid,at);
+ await STANDBY.preparePublicationStandby(story,{headline:'Giá fixture'},[],videoId);
+ const info={error:{code:'ok'},data:{creator_username:'fixture',creator_nickname:'Fixture',privacy_level_options:['PUBLIC_TO_EVERYONE','SELF_ONLY'],comment_disabled:true,duet_disabled:false,stitch_disabled:true,max_video_post_duration_sec:60}};
+ return {connection,sid,videoId,info,key:await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sid+':tiktok:'+connection)).then(b=>Buffer.from(b).toString('hex'))};
+}
+test('TikTok preview requires per-post owner consent, respects creator privacy/settings and publishes independently of frozen platform plans',async()=>{
+ const f=await tikTokFixture(),calls=[];
+ globalThis.fetch=async(url,opts)=>{calls.push({url:String(url),opts});if(String(url).includes('creator_info'))return Response.json(f.info);if(String(url).endsWith('/video/init/')){const body=JSON.parse(opts.body);assert.equal(body.source_info.source,'PULL_FROM_URL');assert.match(body.source_info.video_url,/publishing-media/);assert.equal(body.post_info.privacy_level,'PUBLIC_TO_EVERYONE');assert.equal(body.post_info.disable_comment,true);assert.equal(body.post_info.title,'Caption ông đã sửa #KimBaoLam');return Response.json({error:{code:'ok'},data:{publish_id:'fixture-publish'}});}return Response.json({data:{status:'PUBLISH_COMPLETE',publicaly_available_post_id:['123']}});};
+ try{
+  const preview=await TIKTOK.previewTikTok('gold','owner');assert.deepEqual(preview.creator.privacy,['PUBLIC_TO_EVERYONE','SELF_ONLY']);assert.equal(JSON.stringify(preview).includes('TIKTOK_PRIVATE'),false);
+  await assert.rejects(()=>TIKTOK.approveTikTok({token:preview.token,privacy:'PUBLIC_TO_EVERYONE',caption:'x'},'owner'),/xác nhận/);
+  await assert.rejects(()=>TIKTOK.approveTikTok({token:preview.token,consent:true,privacy:'PUBLIC_TO_EVERYONE',caption:'x'},'other'),/không thuộc/);
+  await assert.rejects(()=>TIKTOK.approveTikTok({token:preview.token,consent:true,privacy:'NOT_GRANTED',caption:'x'},'owner'),/riêng tư/);
+  assert.equal(calls.length,1,'No upload before explicit valid consent');
+  await TIKTOK.approveTikTok({token:preview.token,consent:true,privacy:'PUBLIC_TO_EVERYONE',caption:'Caption ông đã sửa #KimBaoLam',allowComment:true},'owner');
+  assert.equal((await P.cleanup()).deleted,0);
+  await TIKTOK.processTikTokDeliveries('https://shop.test');await TIKTOK.processTikTokDeliveries('https://shop.test');await TIKTOK.processTikTokDeliveries('https://shop.test');
+  assert.equal(stored('tiktok-delivery',f.key).status,'complete');assert.equal(stored('tiktok-delivery',f.key).url,'https://www.tiktok.com/@fixture/video/123');
+  assert.deepEqual(stored('story',f.sid).platforms,['website']);assert.equal(calls.filter(c=>c.url.endsWith('/video/init/')).length,1);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM receipts WHERE platform='tiktok'").get().n,1);
+ }finally{delete env.KBL_SOCIAL_ENCRYPTION_KEY;}
+});
+test('TikTok ambiguous accepted uploads stay held without automatic reposting',async()=>{
+ const f=await tikTokFixture();let init=0;
+ globalThis.fetch=async(url)=>{if(String(url).includes('creator_info'))return Response.json(f.info);init++;throw Error('unknown TIKTOK_PRIVATE');};
+ try{
+  const p=await TIKTOK.previewTikTok('gold','owner');await TIKTOK.approveTikTok({token:p.token,consent:true,privacy:'SELF_ONLY',caption:'Fixture'},'owner');
+  await TIKTOK.processTikTokDeliveries('https://shop.test');await TIKTOK.processTikTokDeliveries('https://shop.test');assert.equal(init,1);assert.equal(stored('tiktok-delivery',f.key).status,'attention');
+  assert.equal(JSON.stringify(stored('tiktok-delivery',f.key)).includes('TIKTOK_PRIVATE'),false);
+  db.prepare("UPDATE records SET data=json_set(data,'$.storyId','another') WHERE kind='publication-prepared'").run();
+  Date.now=()=>at+300001;
+  await assert.rejects(()=>TIKTOK.previewTikTok('gold','owner'),/Video chưa đủ/);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM receipts WHERE platform='tiktok'").get().n,0);
+  assert.equal((await P.cleanup()).deleted,0);
+ }finally{delete env.KBL_SOCIAL_ENCRYPTION_KEY;}
+});
+
+
+test('TikTok expired previews and consents cannot start uploads, and stale gold requires a fresh prepared snapshot',async()=>{
+ await tikTokFixture();let calls=0;
+ const info={error:{code:'ok'},data:{creator_username:'fixture',privacy_level_options:['SELF_ONLY'],max_video_post_duration_sec:60}};
+ globalThis.fetch=async()=>{calls++;return Response.json(info);};
+ try{
+  const p=await TIKTOK.previewTikTok('gold','owner');Date.now=()=>at+300001;
+  await assert.rejects(()=>TIKTOK.approveTikTok({token:p.token,consent:true,privacy:'SELF_ONLY',caption:'Fixture'},'owner'),/hết hạn/);
+  await assert.rejects(()=>TIKTOK.previewTikTok('gold','owner'),/quá 5 phút/);assert.equal(calls,1);
+  Date.now=()=>at;const p2=await TIKTOK.previewTikTok('gold','owner');await TIKTOK.approveTikTok({token:p2.token,consent:true,privacy:'SELF_ONLY',caption:'Fixture'},'owner');
+  Date.now=()=>at+300001;await TIKTOK.processTikTokDeliveries('https://shop.test');assert.equal(calls,2);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM receipts WHERE platform='tiktok'").get().n,0);
+  const d=JSON.parse(db.prepare("SELECT data FROM records WHERE kind='tiktok-delivery'").get().data);assert.equal(d.status,'manual');
+ }finally{delete env.KBL_SOCIAL_ENCRYPTION_KEY;}
 });

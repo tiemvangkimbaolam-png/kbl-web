@@ -122,3 +122,20 @@ test('the callback host rejects a state created on a foreign origin',async()=>{
  }finally{delete globalThis.__KBL_SOCIAL_TEST_ENV.KBL_ADMIN_ORIGIN;}
 });
 test('cancelled provider authorization returns to the connections screen without exchanging a token',async()=>{const first=await(await call('oauth/threads/start',{})).json(),state=new URL(first.authorizeUrl).searchParams.get('state');const cancelled=await call('oauth/threads/callback?state='+state+'&error=access_denied');assert.equal(cancelled.status,303);const url=new URL(cancelled.headers.get('location'));assert.equal(url.pathname,'/admin/ket-noi');assert.equal(url.searchParams.get('social'),'cancelled');await assert.rejects(()=>call('oauth/threads/callback?state='+state+'&code=fixture'),/đã dùng/);});
+
+
+test('authorized standby enrolls only after actual OAuth target selection and preserves a later explicit pause',async()=>{
+ const time=Date.now(),config={publicationAutomation:{youtube:true},publicationConnections:{}};
+ db.prepare("INSERT INTO records(kind,id,data,created_at,updated_at) VALUES('settings','main',?,?,?) ON CONFLICT(kind,id) DO UPDATE SET data=excluded.data").run(JSON.stringify(config),time,time);
+ const first=await(await call('oauth/youtube/start',{label:'Standby fixture'})).json(),state=new URL(first.authorizeUrl).searchParams.get('state'),original=globalThis.fetch;
+ globalThis.fetch=async url=>String(url).includes('oauth2.googleapis.com')?json({access_token:'PRIVATE-STANDBY',expires_in:3600}):json({items:[{id:'one',snippet:{title:'One'}},{id:'two',snippet:{title:'Two'}}]});
+ try{
+  await call('oauth/youtube/callback?state='+state+'&code=FIXTURE');
+  const current=()=>JSON.parse(db.prepare("SELECT data FROM records WHERE kind='settings' AND id='main'").get().data);
+  assert.equal(current().publicationConnections.youtube,undefined);
+  await call('targets/'+first.connectionId,{targetId:'two'});assert.equal(current().publicationConnections.youtube,first.connectionId);
+  db.prepare("UPDATE records SET data=json_remove(json_set(data,'$.publicationAutomation.youtube',json('false')),'$.publicationConnections.youtube') WHERE kind='settings' AND id='main'").run();
+  await call('targets/'+first.connectionId,{targetId:'one'});assert.equal(current().publicationConnections.youtube,undefined);
+  const status=await(await call('status')).json();assert.equal(JSON.stringify(status).includes('PRIVATE-STANDBY'),false);
+ }finally{globalThis.fetch=original;}
+});
