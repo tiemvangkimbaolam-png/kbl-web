@@ -16,6 +16,8 @@ import { configureCloudPrice, pollCloudPrice, cloudPriceStatus, publicCloudPrice
 import { handleInboxWebhook, handleInboxAdmin } from './inbox';
 import { servePublishingMedia, publishingStatus,inspectPublication } from './publishing';
 import { handleSocialAdmin } from './social';
+import {publicationStandbyStatus,enablePublicationStandby} from './publication-standby';
+import {previewTikTok,approveTikTok} from './tiktok-delivery';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod';
 import * as S from './store';
@@ -192,6 +194,16 @@ export async function handle(req: Request): Promise<Response> {
             if(path[1] === 'cloud-price') { if(method === 'GET') return response(await cloudPriceStatus()); if(method === 'POST' && path[2] === 'poll') { await rate(req,'cloud-price-poll',6); return response(await pollCloudPrice({force:true})); } }
             if(path[1] === 'inbox') return await handleInboxAdmin(req,path.slice(2));
             if(path[1] === 'social') return await handleSocialAdmin(req, path.slice(2), actor);
+            if(path[1]==='publication-automation'){
+                if(method==='GET')return response(await publicationStandbyStatus());
+                if(method==='POST'){if((await body(req)).enableAll!==true)fail('Cần xác nhận bật chờ kết nối cho mọi kênh.');return response(await enablePublicationStandby());}
+            }
+            if(path[1]==='publication-tiktok'&&method==='POST'){
+                await rate(req,'tiktok-review',30);
+                const v=await body(req,12000);
+                if(path[2]==='preview')return response(await previewTikTok(v.kind,actor.uid));
+                if(path[2]==='approve')return response(await approveTikTok(v,actor.uid));
+            }
             if(path[1]==='product-publication'&&method==='GET')return response(await productPublicationStatus());
             if(path[1]==='product-photo-hold'&&method==='POST')return response(await holdProductPhoto(await body(req),actor.email));
             if(path[1] === 'publication-config') {
@@ -200,7 +212,10 @@ export async function handle(req: Request): Promise<Response> {
                 if(method === 'POST') {
                     const input=z.record(z.enum(['facebook','instagram','threads','youtube','tiktok','telegram','zalo']),z.string().regex(/^[a-f0-9]{32}$/)).parse((await body(req)).connections);
                     for(const [platform,id] of Object.entries(input)){const row=await S.get('social-connection',id);if(row?.platform!==platform||row?.status!=='connected'||!row?.targetId)fail('Kết nối chưa sẵn sàng hoặc chưa chọn đích.');}
-                    await S.put('settings','main',{...await S.settings(),publicationConnections:input});return response({ok:true});
+                    const cfg=await S.settings(),automation={...cfg.publicationAutomation};
+                    for(const p of Object.keys(cfg.publicationConnections||{}))if(!Object.hasOwn(input,p))automation[p]=false;
+                    for(const p of Object.keys(input))automation[p]=true;
+                    await S.put('settings','main',{...cfg,publicationConnections:input,publicationAutomation:automation},cfg.version);return response({ok:true});
                 }
             }
             if (method === 'GET' && path[1] === 'state') {

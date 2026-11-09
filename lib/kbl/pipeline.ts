@@ -7,6 +7,8 @@ import {captureProductSlot,productImages} from './product-schedule';
 import {productImageCount,productPhotoHoldKey} from './product-batch.mjs';
 import { publicationPlan,publicationVariants,GOLD_PUBLICATION_POLICY,spacingMinutes } from './publication-plan';
 import { publishSocialStory } from './publishing';
+import {preparePublicationStandby} from './publication-standby';
+import {processTikTokDeliveries} from './tiktok-delivery';
 import { publicBase } from './social-core.mjs';
 import { env } from 'cloudflare:workers';
 import { sql, get, list, put, event, settings, sha, id, randomToken } from './store';
@@ -358,7 +360,8 @@ export async function publishWebsite(storyId: string) {
         if (story.kind === 'product') await sql().prepare("UPDATE records SET data=json_set(data,'$.status','published','$.publishedAt',?) WHERE kind='product-used' AND json_extract(data,'$.storyId')=?").bind(now(), storyId).run();
         await event('published', 'Đã xuất bản lên website.', storyId);
     }
-    const platforms: string[] = (Array.isArray(story.platforms) ? story.platforms : []).filter((p: string) => p !== 'website' && p !== 'zalo');
+    await preparePublicationStandby(story,write,imageIds,renderReady?outputs.videoId:undefined);
+    const platforms: string[] = (Array.isArray(story.platforms) ? story.platforms : []).filter((p: string) => p !== 'website' && (p !== 'zalo'||story.preparationPolicy==='all-platforms-v1'));
     for (const platform of platforms) {
         const connectionId = story.publicationConnections?.[platform];
         if (!connectionId) { allPending = true; reasons.push('Chưa chọn tài khoản nhận bài ' + platform); continue; }
@@ -470,9 +473,10 @@ export async function tick({housekeeping=true}={}) {
         try{if(await prepareLocalContent(st)){const review=await sql().prepare("SELECT * FROM jobs WHERE story_id=? AND stage='review' AND status='complete'").bind(sid).first<any>();if(review)await advance(review);}}
         catch(e:any){await event('local-template-waiting',String(e.message||'Chưa đủ dữ liệu local.').slice(0,300),sid);}
     }
+    try{await processTikTokDeliveries(publicBase(env));}catch{}
     if(housekeeping){await pruneCounters(at);await cleanup().catch(() => {});}
 }
-export async function cleanup() { const cfg = await settings(), rows = (await sql().prepare('SELECT a.* FROM assets a JOIN records s ON s.kind=\'story\' AND s.id=a.story_id WHERE a.purpose IN (\'video-temp\',\'audio\',\'captions\') AND a.deleted_at IS NULL AND (COALESCE(json_extract(s.data,\'$.publicationPolicy\'),\'\')<>\'gold-platform-v1\' OR EXISTS(SELECT 1 FROM jobs j WHERE j.story_id=a.story_id AND j.stage=\'render\' AND j.status=\'complete\')) AND json_array_length(json_extract(s.data,\'$.platforms\'))>0 AND NOT EXISTS(SELECT 1 FROM json_each(json_extract(s.data,\'$.platforms\')) p WHERE NOT EXISTS(SELECT 1 FROM receipts r WHERE r.story_id=a.story_id AND r.platform=p.value AND r.external_id<>\'\' AND r.url<>\'\')) LIMIT 5').all<any>()).results; let count = 0; for (const a of rows) {
+export async function cleanup() { const cfg = await settings(), rows = (await sql().prepare('SELECT a.* FROM assets a JOIN records s ON s.kind=\'story\' AND s.id=a.story_id WHERE a.purpose IN (\'video-temp\',\'audio\',\'captions\') AND a.deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM records d WHERE d.kind=\'tiktok-delivery\' AND json_extract(d.data,\'$.storyId\')=a.story_id AND json_extract(d.data,\'$.status\')<>\'complete\') AND NOT EXISTS(SELECT 1 FROM records prep WHERE prep.kind=\'publication-prepared\' AND json_extract(prep.data,\'$.variant\')=\'video\' AND json_extract(prep.data,\'$.storyId\')=a.story_id) AND (COALESCE(json_extract(s.data,\'$.publicationPolicy\'),\'\')<>\'gold-platform-v1\' OR EXISTS(SELECT 1 FROM jobs j WHERE j.story_id=a.story_id AND j.stage=\'render\' AND j.status=\'complete\')) AND json_array_length(json_extract(s.data,\'$.platforms\'))>0 AND NOT EXISTS(SELECT 1 FROM json_each(json_extract(s.data,\'$.platforms\')) p WHERE NOT EXISTS(SELECT 1 FROM receipts r WHERE r.story_id=a.story_id AND r.platform=p.value AND r.external_id<>\'\' AND r.url<>\'\')) LIMIT 5').all<any>()).results; let count = 0; for (const a of rows) {
     const receipt = (await sql().prepare('SELECT id,platform,variant,external_id,url FROM receipts WHERE story_id=?').bind(a.story_id).all<any>()).results;
     const story = await get('story', a.story_id), required = (story?.platforms || cfg.requiredPlatforms).filter((p: string) => p !== 'zalo');
     const needsVideo = (p: string) => {

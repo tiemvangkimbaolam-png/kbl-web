@@ -1,0 +1,181 @@
+{
+  "verifiedAt": "2026-11-09T09:54:45.808019+00:00",
+  "deployment": "b9dcff73-c4fd-4e0c-9686-e683a950578c",
+  "tests": {
+    "passed": 422,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Application code with SQLite, mocked providers; actual FFmpeg fixture MP4"
+  },
+  "webTypes": "passed",
+  "cloudflareBuild": "passed",
+  "configuration": {
+    "enabled": 1,
+    "standby_at": 1794217011469,
+    "desired": "{\"facebook\":true,\"instagram\":true,\"threads\":true,\"telegram\":true,\"youtube\":true,\"tiktok\":true,\"zalo\":true}",
+    "connections": "{\"facebook\":\"6b2fec3fb1a94b00aab124b304f2b7ed\",\"instagram\":\"14a64a54bd604b35bf630ec5f1566866\",\"threads\":\"124d08e6653445329e6d39d9f119b282\"}"
+  },
+  "prepared": [
+    {
+      "id": "gold:images",
+      "story_id": "c62516542d12807c4c8edfdaea56cfc0",
+      "variant": "images",
+      "asset_ids": "[\"f0d96b0b5b632e8cd55d2c7dfb114a10d2fc69ab01bc8777881e341d22bf6dae\"]",
+      "prepared_at": 1794217124973
+    },
+    {
+      "id": "gold:video",
+      "story_id": "c62516542d12807c4c8edfdaea56cfc0",
+      "variant": "video",
+      "asset_ids": "[\"e71162f318e152677b1c3059ef9c761e3bed6cb221f11eca66dd3e64f9d65d3a\"]",
+      "prepared_at": 1794217125351
+    }
+  ],
+  "storyId": "c62516542d12807c4c8edfdaea56cfc0",
+  "frozenQuoteAt": "2026-11-09T16:37:33+07:00",
+  "publishJob": "complete",
+  "actualProviderReceipts": [
+    {
+      "platform": "threads",
+      "story_id": "c62516542d12807c4c8edfdaea56cfc0",
+      "variant": "images",
+      "external_id": "17918558313467764",
+      "url": "https://www.threads.com/@tiemvangkimbaolam.id.vn/post/DfhB3OLjjBL",
+      "at": 1794217257301
+    },
+    {
+      "platform": "instagram",
+      "story_id": "c62516542d12807c4c8edfdaea56cfc0",
+      "variant": "images",
+      "external_id": "17930764977182282",
+      "url": "https://www.instagram.com/p/DfhB2BDoGdc/",
+      "at": 1794217252265
+    },
+    {
+      "platform": "facebook",
+      "story_id": "c62516542d12807c4c8edfdaea56cfc0",
+      "variant": "images",
+      "external_id": "1317299534797652_122126863137441128",
+      "url": "https://www.facebook.com/122116788465441128/posts/122126863137441128",
+      "at": 1794217247276
+    },
+    {
+      "platform": "website",
+      "story_id": "c62516542d12807c4c8edfdaea56cfc0",
+      "variant": "website",
+      "external_id": "c62516542d12807c4c8edfdaea56cfc0",
+      "url": "/tin-tuc/c62516542d12807c4c8edfdaea56cfc0",
+      "at": 1794217123837
+    }
+  ],
+  "liveAssets": [
+    {
+      "id": "e666bd6300b6f696c5424ed47c4b94fa610bce825357ef53db1f6dade424b648",
+      "mime": "application/x-subrip",
+      "bytes": 812,
+      "purpose": "captions",
+      "deleted_at": null
+    },
+    {
+      "id": "62cd65ccbb7c51239270a1da68d2ab1a0fb8ec08681229b1c6a63d9b3aad3a4f",
+      "mime": "audio/mpeg",
+      "bytes": 470880,
+      "purpose": "audio",
+      "deleted_at": null
+    },
+    {
+      "id": "e71162f318e152677b1c3059ef9c761e3bed6cb221f11eca66dd3e64f9d65d3a",
+      "mime": "video/mp4",
+      "bytes": 886575,
+      "purpose": "video-temp",
+      "deleted_at": null
+    },
+    {
+      "id": "0d2b882b2467079bae8a2217568d92af2564b780e64ac8e18f803bb1777ca125",
+      "mime": "image/jpeg",
+      "bytes": 149042,
+      "purpose": "news-image",
+      "deleted_at": null
+    },
+    {
+      "id": "f0d96b0b5b632e8cd55d2c7dfb114a10d2fc69ab01bc8777881e341d22bf6dae",
+      "mime": "image/jpeg",
+      "bytes": 150430,
+      "purpose": "news-image",
+      "deleted_at": null
+    }
+  ],
+  "video": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio"
+      }
+    ],
+    "format": {
+      "duration": "40.000000",
+      "size": "886575"
+    },
+    "sha256": "e71162f318e152677b1c3059ef9c761e3bed6cb221f11eca66dd3e64f9d65d3a",
+    "path": "C:\\Users\\84985\\Documents\\Codex\\2026-11-02\\xe\\outputs\\KBL_VIDEO_CHO_LIEN_KET_20261109.mp4",
+    "frameVisuallyInspected": true,
+    "audioPronunciationManuallyListened": false
+  },
+  "adminProof": {
+    "path": "C:\\Users\\84985\\Documents\\Codex\\2026-11-02\\xe\\outputs\\KBL_TAT_CA_KENH_CHO_LIEN_KET_20261109.png",
+    "sha256": "82569ab9bc7d9128f8bc52c61a3cb830f5f0f7f38bb6e2a9ad0988b6d720dea1",
+    "dimensions": [
+      768,
+      869
+    ]
+  },
+  "activeChannels": [
+    "facebook",
+    "instagram",
+    "threads"
+  ],
+  "waitingConnection": [
+    "youtube",
+    "tiktok",
+    "telegram",
+    "zalo"
+  ],
+  "frozenOldPlansModified": false,
+  "posModified": false,
+  "workerRuntimeModified": false,
+  "unverifiedActualPosting": [
+    "youtube",
+    "tiktok",
+    "telegram",
+    "zalo"
+  ],
+  "openInputs": [
+    "YouTube/TikTok app configuration and authorized accounts",
+    "Telegram bot and permitted destination",
+    "Zalo application/OA with content rights",
+    "Correct original product photography for SKU",
+    "Retained Gemini editorial conversation or owner sign-in recovery",
+    "TikTok app audit/intended-use approval and media-domain verification; per-post owner confirmation"
+  ],
+  "tikTokReadiness": {
+    "previewAndConsentUI": "implemented; visible after valid target connection",
+    "creatorInfo": "queried per preview and before new upload",
+    "privacy": "explicit selection from provider choices",
+    "caption": "owner editable",
+    "commercialDisclosure": "default off; explicit options and policy links",
+    "consent": "owner-bound nonce, five-minute expiry, same target/story/media required",
+    "queue": "independent, at most 10 unsettled deliveries",
+    "hostedMedia": "PULL_FROM_URL; verified domain required",
+    "unknownResults": "held; never automatically reposted",
+    "actualTikTokPreviewOrPost": "not_tested; no connection",
+    "fixtures": "owner-only endpoints, privacy/settings, stale snapshot, expired consent, lost upload result and receipt idempotency passed"
+  }
+}
