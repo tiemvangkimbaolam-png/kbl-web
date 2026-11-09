@@ -5,15 +5,15 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Owner refinement preserves reference price board, footer, market/USD, floating actions and sticky categories.",
+      "note": "Owner approved production publication and completed Cloudflare connection on2026-11-09.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "100e5dd1ae172e8cb8e755fb80d21f3761e2d507b10609848aeca8d168cce787",
-          "bytes": 11887
+          "sha256": "06be2ed795354f1932f09a320821788cc4b8884debf00cb88773722344a6236a",
+          "bytes": 12372
         }
       ],
-      "at": "2026-11-09T04:07:08.180055+00:00"
+      "at": "2026-11-09T04:23:51.151461+00:00"
     },
     "build": {
       "status": "done",
@@ -29,30 +29,35 @@
     },
     "demonstrate": {
       "status": "done",
-      "note": "Browser checks at six widths, one-line XAU, sticky categories, AI, history and screenshots;physical phone not tested.",
+      "note": "Production domain verified in browser; mobile/desktop Lighthouse measured; screenshots saved. Physical phone not tested.",
       "evidence": [
         {
-          "path": "docs\\WEBSITE_REFINEMENT_VERIFICATION_20261109.json",
-          "sha256": "93ec9affa03ad42925beae4ae7a1b67a037961f90c44075bc416b0679822baa8",
-          "bytes": 10328
+          "path": "docs\\WEBSITE_RELEASE_VERIFICATION_20261109.json",
+          "sha256": "ccd096c2e7aa6c36bf79bc95224925fab1ee245efe09b7e8f558b065ea1b6b1d",
+          "bytes": 3861
         }
       ],
-      "at": "2026-11-09T04:07:08.407360+00:00"
+      "at": "2026-11-09T04:23:51.268709+00:00"
     },
     "integrate": {
-      "status": "pending",
-      "note": "Local source integration and ZIP handoff;production remains pending owner phone review per approved plan.",
+      "status": "done",
+      "note": "Published approved Worker at100%, prior version recorded, bindings and secret names preserved, no migrations/DNS/job reset. Product photos outstanding.",
       "evidence": [
         {
-          "path": "docs\\WEBSITE_REFINEMENT_20261109.md",
-          "sha256": "0af8c6bb1c2d722f3974323c246e462ef72f99695941df996c7f2932503aa0c9",
-          "bytes": 4333
+          "path": "docs\\WEBSITE_RELEASE_VERIFICATION_20261109.json",
+          "sha256": "ccd096c2e7aa6c36bf79bc95224925fab1ee245efe09b7e8f558b065ea1b6b1d",
+          "bytes": 3861
+        },
+        {
+          "path": "docs\\WEBSITE_RELEASE_20261109.md",
+          "sha256": "0a1061a204eb62dd26e048d6a960c87313ba617885af0581546d099826d5a49b",
+          "bytes": 4131
         }
       ],
-      "at": "2026-11-09T04:07:08.521040+00:00"
+      "at": "2026-11-09T04:23:51.378668+00:00"
     }
   },
-  "next_action": "Owner phone review before production publication.",
+  "next_action": "Release complete; verified product photography remains separate input.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -455,9 +460,27 @@
       "stage": "integrate",
       "status": "pending",
       "note": "Local source integration and ZIP handoff;production remains pending owner phone review per approved plan."
+    },
+    {
+      "at": "2026-11-09T04:23:51.151461+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner approved production publication and completed Cloudflare connection on2026-11-09."
+    },
+    {
+      "at": "2026-11-09T04:23:51.268709+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Production domain verified in browser; mobile/desktop Lighthouse measured; screenshots saved. Physical phone not tested."
+    },
+    {
+      "at": "2026-11-09T04:23:51.378668+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Published approved Worker at100%, prior version recorded, bindings and secret names preserved, no migrations/DNS/job reset. Product photos outstanding."
     }
   ],
-  "updated_at": "2026-11-09T04:07:08.521040+00:00",
+  "updated_at": "2026-11-09T04:23:51.378668+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
@@ -556,19 +579,18 @@
     "browserFixtureVerified": true
   },
   "websiteRebuild": {
-    "status": "preview_ready_owner_phone_review_pending",
-    "source": "docs/WEBSITE_REFINEMENT_20261109.md",
-    "verification": "docs/WEBSITE_REFINEMENT_VERIFICATION_20261109.json",
-    "productionDeployed": false,
+    "status": "published",
+    "source": "docs/WEBSITE_RELEASE_20261109.md",
+    "verification": "docs/WEBSITE_RELEASE_VERIFICATION_20261109.json",
+    "productionDeployed": true,
     "protectedCodeUnchanged": true,
     "physicalPhoneTested": false,
     "tests": 383,
-    "lighthouseLocalOnly": true,
+    "lighthouseLocalOnly": false,
     "phonePreview": "http://192.168.1.9:18747/",
     "pending": [
-      "Owner reviews on physical phone before publication",
-      "Correct ring photo for SKU KBL-KA96VM;chain photo excluded from featured display",
-      "Public GitHub source push still lacks explicit approval"
+      "Correct product photos linked to SKU and selected for featured display",
+      "Public GitHub source push requires separate explicit permission"
     ],
     "localPerformanceScores": {
       "mobile": 100,
@@ -578,6 +600,22 @@
       "mobile": 100,
       "desktop": 100
     },
-    "reviewDate": "2026-11-09"
+    "reviewDate": "2026-11-09",
+    "ownerReleaseApproved": true,
+    "productionVersion": "2560a14a-74bd-42af-add7-12870ead30f4",
+    "previousProductionVersion": "38dbaf55-0975-420c-9da3-474a70f40e87",
+    "productionUrl": "https://tiemvangkimbaolam.id.vn/",
+    "productionPerformanceScores": {
+      "mobile": [
+        98,
+        100
+      ],
+      "desktop": [
+        95,
+        96
+      ]
+    },
+    "productionAccessibilityScore": 100,
+    "nextAction": "Website release is complete. Add verified product photos when owner provides them."
   }
 }
