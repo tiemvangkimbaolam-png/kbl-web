@@ -1,0 +1,34 @@
+{
+  "verifiedAt": "2026-11-09T13:40:06.247765+00:00",
+  "deployment": "c6e73966-45e5-4a77-96fd-90a5196bc5ce",
+  "tests": {
+    "passed": 426,
+    "failed": 0,
+    "skipped": 0
+  },
+  "types": "passed",
+  "build": "passed",
+  "appId": "7681206935328278549",
+  "appName": "Tiệm Vàng Kim Bảo Lâm",
+  "appStatus": "Production Live",
+  "registeredCallback": "https://tiemvangkimbaolam.id.vn/api/admin/publisher/oauth/callback/tiktok",
+  "callbackMode": "legacy-publisher",
+  "domainVerified": "tiemvangkimbaolam.id.vn",
+  "directPostProductConfigured": true,
+  "directPostPublicAuditVerified": false,
+  "ownerSecretTransferConsent": true,
+  "credentialsSavedEncrypted": true,
+  "secretInputCleared": true,
+  "temporaryCredentialBindingsCleared": true,
+  "oauthOpenedFromKBL": true,
+  "actualTikTokAccountConnected": false,
+  "actualVideoReceipt": false,
+  "nextAction": "Owner completes TikTok account login and OAuth consent in existing login tab; verify callback/target then creator preview. Restart owner start route if ten-minute OAuth state expires, never fabricate connection.",
+  "domainProof": {
+    "path": "C:\\Users\\84985\\Documents\\Codex\\2026-11-02\\xe\\outputs\\KBL_TIKTOK_MIEN_DA_XAC_MINH_20261109.png",
+    "sha256": "b67ca7bd482533c7ddca8a42c6fc91bc3119852e6224f5ba7af35026284c8a11"
+  },
+  "posChanged": false,
+  "otherConnectionsChanged": false,
+  "tikTokAppRevisionChanged": false
+}

@@ -139,3 +139,27 @@ test('authorized standby enrolls only after actual OAuth target selection and pr
   const status=await(await call('status')).json();assert.equal(JSON.stringify(status).includes('PRIVATE-STANDBY'),false);
  }finally{globalThis.fetch=original;}
 });
+
+
+test('approved TikTok legacy callback is identical in authorization and token exchange, with no arbitrary redirects',async()=>{
+ const cfg={...env,KBL_TIKTOK_CALLBACK_MODE:'legacy-publisher'},legacy='https://kbl.test/api/admin/publisher/oauth/callback/tiktok';
+ assert.equal(new URL(await authorization(cfg,'tiktok','fixture','verifier')).searchParams.get('redirect_uri'),legacy);
+ const calls=[];await exchange(cfg,'tiktok',{code:'CODE'},async(url,options)=>{calls.push(options);return json({access_token:'PRIVATE_FIXTURE',expires_in:3600});});
+ assert.equal(new URLSearchParams(calls[0].body).get('redirect_uri'),legacy);
+ await assert.rejects(()=>authorization({...cfg,KBL_TIKTOK_CALLBACK_MODE:'https://foreign.test/'},'tiktok','fixture','v'),/callback/);
+ assert.equal(new URL(await authorization(cfg,'youtube','fixture','v')).searchParams.get('redirect_uri'),'https://kbl.test/api/admin/social/oauth/youtube/callback');
+});
+
+test('legacy TikTok callback is owner-bound, route-bound, one-use and preserves scopes while selecting the verified account',async()=>{
+ globalThis.__KBL_SOCIAL_TEST_ENV.KBL_TIKTOK_CALLBACK_MODE='legacy-publisher';const original=globalThis.fetch,calls=[];
+ globalThis.fetch=async(url,opts)=>{calls.push(String(url));return String(url).includes('/oauth/token/')?json({access_token:'PRIVATE_TT_TOKEN',expires_in:3600,scope:'user.info.basic,video.publish,video.upload'}):json({error:{code:'ok'},data:{user:{open_id:'tt-fixture',display_name:'KBL fixture'}}});};
+ try{
+  const first=await(await call('oauth/tiktok/start',{})).json(),state=new URL(first.authorizeUrl).searchParams.get('state');
+  await assert.rejects(()=>call('oauth/tiktok/callback?state='+state+'&code=fixture'),/đường dẫn/);assert.equal(calls.length,0);
+  const url='https://kbl.test/api/admin/publisher/oauth/callback/tiktok?state='+state+'&code=fixture';
+  await assert.rejects(()=>handle(new Request(url),['oauth','tiktok','callback'],{...actor,uid:'other'}),/khớp/);
+  const result=await handle(new Request(url),['oauth','tiktok','callback'],actor);assert.equal(result.status,303);assert.equal(calls.length,2);
+  await assert.rejects(()=>handle(new Request(url),['oauth','tiktok','callback'],actor),/đã dùng/);assert.equal(calls.length,2);
+  assert.equal(JSON.stringify(await(await call('status')).json()).includes('PRIVATE_TT_TOKEN'),false);
+ }finally{globalThis.fetch=original;delete globalThis.__KBL_SOCIAL_TEST_ENV.KBL_TIKTOK_CALLBACK_MODE;}
+});

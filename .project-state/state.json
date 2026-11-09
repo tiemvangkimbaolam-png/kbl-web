@@ -5,27 +5,27 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Owner-authorized seven-channel standby with separate TikTok per-post consent and frozen queues.",
+      "note": "Existing Live app8549 verified with old registered URI and verified KBL domain. Owner expressly approved encrypted key transfer.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "d7c62f296ad4d915581047384ab3a0228ac7149cc7745f33661e8da92df4ee45",
-          "bytes": 16692
+          "sha256": "58a9364878d15853f1a42fe77776ac885fd4e3f1df6a958f315fd74b10f9a0e8",
+          "bytes": 17652
         }
       ],
-      "at": "2026-11-09T09:54:45.915006+00:00"
+      "at": "2026-11-09T13:40:06.381170+00:00"
     },
     "build": {
       "status": "done",
-      "note": "422 tests pass, web types/build pass. Implemented independent TikTok consent/delivery and verified Zalo provider state machine in fixtures.",
+      "note": "426 tests, web types/build pass; fixed legacy callback mode/alias preserves owner, one-use state and exact exchange URI.",
       "evidence": [
         {
-          "path": "docs\\ALL_CHANNEL_AUTOMATION_VERIFICATION_20261109.json",
-          "sha256": "73650e6b7f74a02405da6b260d729827270b7045131deb29b3a3f274e5288152",
-          "bytes": 6159
+          "path": "docs\\TIKTOK_CONNECTION_VERIFICATION_20261109.json",
+          "sha256": "8d2b33ddc56ee5af0b37d14d241ddbc85201f4a62ffc7bfdd98d243a85084f6c",
+          "bytes": 1439
         }
       ],
-      "at": "2026-11-09T09:54:46.018737+00:00"
+      "at": "2026-11-09T13:40:06.514516+00:00"
     },
     "demonstrate": {
       "status": "in_progress",
@@ -41,18 +41,18 @@
     },
     "integrate": {
       "status": "in_progress",
-      "note": "Current request deployed and standby enabled at b9dcff73-c4fd-4e0c-9686-e683a950578c. TikTok per-post UI/queue implemented; no real TikTok account or posting claim. Broad product/editorial inputs still open; POS unchanged.",
+      "note": "Deployed compatible callback, saved credentials through authorized UI in encrypted vault, cleared secrets; no actual TikTok connection or publication yet. All held work and POS preserved.",
       "evidence": [
         {
-          "path": "docs\\ALL_CHANNEL_AUTOMATION_VERIFICATION_20261109.json",
-          "sha256": "73650e6b7f74a02405da6b260d729827270b7045131deb29b3a3f274e5288152",
-          "bytes": 6159
+          "path": "docs\\TIKTOK_CONNECTION_VERIFICATION_20261109.json",
+          "sha256": "8d2b33ddc56ee5af0b37d14d241ddbc85201f4a62ffc7bfdd98d243a85084f6c",
+          "bytes": 1439
         }
       ],
-      "at": "2026-11-09T09:54:46.238858+00:00"
+      "at": "2026-11-09T13:40:06.614574+00:00"
     }
   },
-  "next_action": "Connect remaining accounts; preserve all held product/editorial work. No public GitHub push.",
+  "next_action": "Owner logs into actual TikTok account in existing QR login tab, confirms OAuth, then inspect account and creator preview.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -599,9 +599,27 @@
       "stage": "integrate",
       "status": "in_progress",
       "note": "Current request deployed and standby enabled at b9dcff73-c4fd-4e0c-9686-e683a950578c. TikTok per-post UI/queue implemented; no real TikTok account or posting claim. Broad product/editorial inputs still open; POS unchanged."
+    },
+    {
+      "at": "2026-11-09T13:40:06.381170+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Existing Live app8549 verified with old registered URI and verified KBL domain. Owner expressly approved encrypted key transfer."
+    },
+    {
+      "at": "2026-11-09T13:40:06.514516+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "426 tests, web types/build pass; fixed legacy callback mode/alias preserves owner, one-use state and exact exchange URI."
+    },
+    {
+      "at": "2026-11-09T13:40:06.614574+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Deployed compatible callback, saved credentials through authorized UI in encrypted vault, cleared secrets; no actual TikTok connection or publication yet. All held work and POS preserved."
     }
   ],
-  "updated_at": "2026-11-09T09:54:46.238858+00:00",
+  "updated_at": "2026-11-09T13:40:06.614574+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
@@ -827,5 +845,17 @@
       "TikTok app audit/intended-use approval and media-domain verification; per-post owner confirmation"
     ],
     "tikTokConsentFlow": "implemented; actual account unavailable"
+  },
+  "tikTokConnection": {
+    "status": "app_configured_waiting_owner_tiktok_login",
+    "report": "docs/TIKTOK_CONNECTION_20261109.md",
+    "verification": "docs/TIKTOK_CONNECTION_VERIFICATION_20261109.json",
+    "deployment": "c6e73966-45e5-4a77-96fd-90a5196bc5ce",
+    "appId": "7681206935328278549",
+    "callbackMode": "legacy-publisher",
+    "domainVerified": true,
+    "credentialsSavedEncrypted": true,
+    "actualConnection": false,
+    "next": "Owner completes TikTok account login and OAuth consent in existing login tab; verify callback/target then creator preview. Restart owner start route if ten-minute OAuth state expires, never fabricate connection."
   }
 }

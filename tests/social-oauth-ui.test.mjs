@@ -38,3 +38,12 @@ test('invalid callback origins and unexpected authorization hosts cannot become 
  for(const baseUrl of ['http://kbl.test','https://kbl.test/other','https://user:pass@kbl.test'])await assert.rejects(()=>beginOAuth({platform:'threads',baseUrl,currentUrl:'https://kbl.test'},{start:()=>assert.fail(),navigate:()=>assert.fail()}));
  for(const authorizeUrl of ['', 'javascript:alert(1)','https://unrelated.test/oauth'])await assert.rejects(()=>beginOAuth({platform:'threads',baseUrl:'https://kbl.test',currentUrl:'https://kbl.test'},{start:async()=>({authorizeUrl}),navigate:()=>assert.fail()}),/trang cấp quyền/);
 });
+
+
+test('registered legacy TikTok callback forwards only OAuth result to the authenticated admin without broadening other callback paths',()=>{
+ const state='b'.repeat(64),url='https://kbl.test/api/admin/publisher/oauth/callback/tiktok?state='+state+'&code=fixture&access_token=DROP';
+ const env={KBL_PUBLISHER_PUBLIC_BASE_URL:'https://kbl.test',KBL_ADMIN_ORIGIN:'https://admin.test'};
+ const result=adminCallbackRedirect(new Request(url),env),target=new URL(result.headers.get('location'));
+ assert.equal(target.origin,'https://admin.test');assert.equal(target.pathname,'/api/admin/publisher/oauth/callback/tiktok');assert.equal(target.searchParams.has('access_token'),false);
+ assert.equal(adminCallbackRedirect(new Request(url.replace('callback/tiktok','callback/facebook')),env),null);
+});
