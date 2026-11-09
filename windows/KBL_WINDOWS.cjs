@@ -29,7 +29,7 @@ function refreshRenderTools() {
 }
 const htmlEscape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function chromePath() { return [path.join(process.env.PROGRAMFILES || 'C:\\Program Files', 'Google', 'Chrome', 'Application', 'chrome.exe'), path.join(process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)', 'Google', 'Chrome', 'Application', 'chrome.exe'), path.join(process.env.LOCALAPPDATA || '', 'Google', 'Chrome', 'Application', 'chrome.exe')].find(f => fs.existsSync(f)); }
-async function openAccount(a, commandId, background = false) { const visible = ledger.get('visible-until') || {}; visible[a.id] = background ? 0 : Date.now() + 300000; ledger.set('visible-until', visible); if (a.online && hub.requestLogin(a.id, commandId))
+async function openAccount(a, commandId, background = false) { const visible = ledger.get('visible-until') || {}; visible[a.id] = background ? 0 : Date.now() + 300000; ledger.set('visible-until', visible); if(!background){try{require('./window-control.cjs').showAccount(ledger,a.id);}catch{}} if (a.online && hub.requestLogin(a.id, commandId))
     return { waiting: true, message: 'Đã yêu cầu tiện ích mở lại đúng tab hiện có.' }; const exe = chromePath(); if (!exe)
     throw Error('Không tìm thấy Google Chrome.'); const maps = ledger.get('profiles') || {}, dir = maps[a.id] || path.join(dataDir, 'profiles', a.id); if (a.extensionId && !maps[a.id])
     throw Error('Hồ sơ đã ghép ngoài thư mục quản lý. Mở đúng Chrome hiện có; không tự tạo hồ sơ thay thế.'); if (maps[a.id] && await profileRunning(dir))

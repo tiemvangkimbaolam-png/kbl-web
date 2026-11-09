@@ -141,8 +141,9 @@ async function render({ job, lease, bridge, config, workDir }) {
     if (!tools.ready)
         throw Error('Chưa tìm thấy FFmpeg/ffprobe và node-edge-tts. Đặt bộ mới trong thư mục worker hiện tại hoặc khai báo existingWorkerDir.');
     const images = job.context.outputs.image?.rows || [], write = job.context.outputs.write;
-    if (![2,3].includes(images.length) || !write?.script || write.script.length > 3000)
-        throw Error('Cần hai hoặc ba ảnh đã duyệt và lời đọc tối đa 3.000 ký tự.');
+    const expectedProductCount=job.context.story?.productSnapshots?require('./runtime/product-batch.cjs').productImageCount(job.context.story):null;
+    if ((expectedProductCount?images.length!==expectedProductCount:![2,3].includes(images.length)) || !write?.script || write.script.length > 3000)
+        throw Error('Cần đủ ảnh đã duyệt theo hồ sơ và lời đọc tối đa 3.000 ký tự.');
     const storyId = job.storyId || job.story_id;
     if (!/^[a-zA-Z0-9_-]{1,100}$/.test(storyId || '')) throw Error('Mã hồ sơ dựng không hợp lệ.');
     // Each immutable set of inputs has its own directory. A revised script or
@@ -161,7 +162,7 @@ async function render({ job, lease, bridge, config, workDir }) {
         fs.writeFileSync(path.join(dir, 'scene-' + i + '.png'), v.bytes);
     }
     const productSnapshots=job.context.story?.productSnapshots;const sceneFiles=images.map((_,i)=>'scene-'+i+'.png'),posterFiles=[];
-    if(productSnapshots){if(productSnapshots.length!==3||images.length!==3)throw Error('Bộ sản phẩm cần đúng 3 SKU/ảnh.');for(let i=0;i<3;i++){const file=await require('./cards.cjs').card({dir,ffmpeg:tools.ffmpeg,company:job.context.company,product:productSnapshots[i],at:job.context.story.editionAt,source:sceneFiles[i],index:i});sceneFiles[i]=path.basename(file);posterFiles.push(file);}}
+    if(productSnapshots){const count=require('./runtime/product-batch.cjs').productImageCount(job.context.story);if(productSnapshots.length!==count||images.length!==count||images.some((image,i)=>productSnapshots[i].imageIds?.[0]!==image.assetId))throw Error('Bộ sản phẩm cần đúng SKU/ảnh đã chốt.');for(let i=0;i<count;i++){const file=await require('./cards.cjs').card({dir,ffmpeg:tools.ffmpeg,company:job.context.company,product:productSnapshots[i],at:job.context.story.editionAt,source:sceneFiles[i],index:i});sceneFiles[i]=path.basename(file);posterFiles.push(file);}}
     if(!productSnapshots&&job.context.story?.kind!=='gold'){for(let i=0;i<images.length;i++)posterFiles.push(await require('./cards.cjs').newsPoster({dir,ffmpeg:tools.ffmpeg,source:sceneFiles[i],index:i,illustration:job.context.story?.kind!=='product'}));}
     const speech = await voice.prepare({ version: 1, text: write.script, rate: captions.pace(write.script), animatedText: true }, path.join(dir, 'speech'), { ttsRuntimeDir: tools.runtimeDir, voiceCacheDir: path.join(workDir, 'voice-cache'), ffprobePath: tools.ffprobe, requireBoundaryTimings: true });
     if (speech.timingMode !== 'word-boundaries')

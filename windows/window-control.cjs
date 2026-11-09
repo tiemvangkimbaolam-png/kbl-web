@@ -48,4 +48,10 @@ function control(ledger, accountId, body) { if (!['hide', 'show'].includes(body.
 function hideAccount(ledger, accountId) { const all = Object.values(ledger.get('windows') || {}).filter(e => e.accountId === accountId); if (!all.length)
     throw Error('Chưa đăng ký cửa sổ. Bấm Ẩn cửa sổ AI trong tiện ích một lần.'); const v = ledger.get('visible-until') || {}; v[accountId] = 0; ledger.set('visible-until', v); for (const e of all)
     invoke('hide', e); return { ok: true, message: 'Đã ẩn cửa sổ Chrome được tiện ích xác minh.' }; }
-module.exports = { control, hideAccount };
+function showAccount(ledger,accountId,show=control){
+ const entries=Object.entries(ledger.get('windows')||{}).filter(([key,e])=>e.accountId===accountId&&key.startsWith(accountId+':')&&/^[a-f0-9]{32}$/.test(key.slice(accountId.length+1))).sort((a,b)=>Number(b[1].at||0)-Number(a[1].at||0));
+ if(!entries.length)return {mode:'no-verified-window'};
+ // Existing control validates HWND, PID and process start time before showing.
+ return show(ledger,accountId,{action:'show',claim:entries[0][0].slice(accountId.length+1)});
+}
+module.exports = { control, hideAccount,showAccount };

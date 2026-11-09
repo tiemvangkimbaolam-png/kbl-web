@@ -5,27 +5,27 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Restore gold publishing and inspect editorial; owner selected latest-after-active with non-destructive archival.",
+      "note": "Continue product/editorial repairs within owner scope; no POS or unknown-job resets.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "e7904402c811e3fb6a3b33ac881cf2a1a48d763a448ae04328933b3a2eeb5e9b",
-          "bytes": 14035
+          "sha256": "8eed3d32e6a759e8e1ac48c687dd39d9056cae08e3690d73cf9111d4bc50c863",
+          "bytes": 14774
         }
       ],
-      "at": "2026-11-09T05:16:36.461081+00:00"
+      "at": "2026-11-09T08:55:00.062487+00:00"
     },
     "build": {
       "status": "done",
-      "note": "402 tests, web types and Cloudflare build pass; original unknown draft retained and no public-feed replay.",
+      "note": "410 tests, web types, build, installed worker and actual deployed APIs/download pass. No new editorial/product receipt claimed.",
       "evidence": [
         {
-          "path": "docs\\AUTOPUBLISH_RECOVERY_VERIFICATION_20261109.json",
-          "sha256": "917a7d2c8d6593aeaaaa248fcc18be7b33a23506c624e06c0ee0c996ad309498",
-          "bytes": 5271
+          "path": "docs\\PRODUCT_EDITORIAL_RECOVERY_VERIFICATION_20261109.json",
+          "sha256": "ed4824dc18a6080111626efc5e5d840ab88492c7a2ba0fb55d64e6921d1ff60e",
+          "bytes": 4267
         }
       ],
-      "at": "2026-11-09T05:16:36.588601+00:00"
+      "at": "2026-11-09T08:55:00.180344+00:00"
     },
     "demonstrate": {
       "status": "in_progress",
@@ -41,18 +41,23 @@
     },
     "integrate": {
       "status": "in_progress",
-      "note": "Gold deployed and local worker installed; editorial remains open, never marked complete.",
+      "note": "Repair deployed and installed. Product input has only a mismatched photo; editorial retains scene1/scene2 lease. Native browser control stopped on URL-policy verification.",
       "evidence": [
         {
-          "path": "docs\\AUTOPUBLISH_RECOVERY_20261109.md",
-          "sha256": "13e7632b0a1c3bf2a53ad59ed2c3e4f3d08606cd2fbc2f096b121593de6aaf5d",
-          "bytes": 4281
+          "path": "docs\\PRODUCT_EDITORIAL_RECOVERY_20261109.md",
+          "sha256": "69e50506730cb0392ad7f4457aca42e63e23310c60b3b0eaef4450c4ac633d20",
+          "bytes": 5063
+        },
+        {
+          "path": "docs\\PRODUCT_EDITORIAL_RECOVERY_VERIFICATION_20261109.json",
+          "sha256": "ed4824dc18a6080111626efc5e5d840ab88492c7a2ba0fb55d64e6921d1ff60e",
+          "bytes": 4267
         }
       ],
-      "at": "2026-11-09T05:16:36.794588+00:00"
+      "at": "2026-11-09T08:55:00.287717+00:00"
     }
   },
-  "next_action": "Inspect Gemini Bủn extension status supplied by owner, preserve scene1/nonce and do not resend unknown scene2.",
+  "next_action": "Owner must restore old Bủn conversation/login and add SKU-matched original photography. Reconcile before sending; obtain real receipts.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -521,9 +526,27 @@
       "stage": "integrate",
       "status": "in_progress",
       "note": "Gold deployed and local worker installed; editorial remains open, never marked complete."
+    },
+    {
+      "at": "2026-11-09T08:55:00.062487+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Continue product/editorial repairs within owner scope; no POS or unknown-job resets."
+    },
+    {
+      "at": "2026-11-09T08:55:00.180344+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "410 tests, web types, build, installed worker and actual deployed APIs/download pass. No new editorial/product receipt claimed."
+    },
+    {
+      "at": "2026-11-09T08:55:00.287717+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Repair deployed and installed. Product input has only a mismatched photo; editorial retains scene1/scene2 lease. Native browser control stopped on URL-policy verification."
     }
   ],
-  "updated_at": "2026-11-09T05:16:36.794588+00:00",
+  "updated_at": "2026-11-09T08:55:00.287717+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
@@ -699,5 +722,16 @@
     "cloudflareVersion": "c309e037-3714-46ba-a99e-1cbf68d42489",
     "tests": 402,
     "next": "Verify fresh Facebook receipt and inspect owner-provided Gemini extension status; never resend unknown scene."
+  },
+  "productEditorialRecovery": {
+    "status": "repairs_deployed_acceptance_open",
+    "report": "docs/PRODUCT_EDITORIAL_RECOVERY_20261109.md",
+    "verification": "docs/PRODUCT_EDITORIAL_RECOVERY_VERIFICATION_20261109.json",
+    "cloudflareVersion": "504c440c-7469-46a5-9b0f-ee9b61629ec6",
+    "tests": 410,
+    "eligibleProducts": 0,
+    "heldPhotoSku": "KBL-KA96VM",
+    "editorialStillHeld": true,
+    "next": "Add original product photo matching SKU in POS; restore the retained Gemini Bủn conversation/login and reconcile scene2 before sending. Then verify actual receipts."
   }
 }

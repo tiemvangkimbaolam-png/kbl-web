@@ -37,6 +37,24 @@ test('health proves migrations and storage permissions rather than binding exist
     assert.equal(state.checks.database, 'schema-or-access-required');
     assert.equal(state.checks.files, 'access-required');
 });
+
+test('product-photo hold API requires owner or the bound POS worker and never changes original catalog data',async()=>{
+ const sku='HOLD-FIXTURE',pid='pos-'+createHash('sha256').update(sku).digest('hex'),aid='d'.repeat(64),at=Date.now();
+ const original=JSON.stringify({source:'pos',sku,name:'Nhẫn fixture',imageIds:[aid],published:true,available:true});
+ db.prepare('INSERT INTO records(kind,id,data,created_at,updated_at) VALUES(?,?,?,?,?)').run('product',pid,original,at,at);
+ db.prepare("INSERT INTO assets(id,mime,bytes,purpose,public,created_at) VALUES(?,'image/png',10,'product',1,?)").run(aid,at);
+ const input={sku,assetId:aid,reason:'Ảnh không đúng sản phẩm đang gắn mã fixture.'};
+ assert.equal((await call('admin/product-photo-hold',input,{'Content-Type':'application/json'})).status,401);
+ assert.equal((await call('worker/product-photo-hold',input,{'Content-Type':'application/json'})).status,401);
+ assert.equal((await call('admin/product-photo-hold',input)).status,200);
+ assert.equal((await call('admin/product-photo-hold',input)).data.idempotent,true);
+ assert.equal(db.prepare("SELECT data FROM records WHERE kind='product' AND id=?").get(pid).data,original);
+ const state=await call('admin/product-publication');assert.equal(state.status,200);assert(state.data.heldPhotos.some(p=>p.sku===sku));
+ const wid='photo-worker-fixture',token=randomBytes(32).toString('hex');
+ db.prepare('INSERT INTO records(kind,id,data,created_at,updated_at) VALUES(?,?,?,?,?)').run('worker-auth',createHash('sha256').update(token).digest('hex'),JSON.stringify({workerId:wid}),at,at);
+ const wheaders={'x-kbl-worker-token':token,'Content-Type':'application/json'};
+ assert.equal((await call('worker/product-photo-hold',input,wheaders)).status,403);
+});
 test('late original lease can collect images without hiding owner attention or renewing the lease; wrong or completed lease cannot', async () => {
     const worker = (await call('admin/workers', { label: 'Recovery Windows fixture' })).data;
     const account = (await call('admin/accounts', { provider: 'gemini', label: 'Recovery account fixture', workerId: worker.id })).data;

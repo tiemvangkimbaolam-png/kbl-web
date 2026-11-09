@@ -50,5 +50,15 @@ test('actual FFmpeg fixture render validates portrait/audio, reuses matching cac
         assert.equal(productVideo.posterIds.length,3); assert.equal(new Set(productVideo.posterIds).size,3);
         assert.equal(productVideo.width,1080); assert.equal(productVideo.height,1920);
         assert.equal(uploads.length,21);
+        job.storyId='product-one-scene-fixture';
+        job.context.story={...job.context.story,productBatchPolicy:'available-1-to-3-v1',productSnapshots:job.context.story.productSnapshots.slice(0,1)};
+        job.context.outputs.image.rows=job.context.outputs.image.rows.slice(0,1);
+        const single=await render();assert.equal(single.posterIds.length,1);assert.equal(single.width,1080);assert.equal(single.height,1920);
+        const singleFolder=fs.readdirSync(path.join(dir,'work',job.storyId))[0];
+        const singleFile=path.join(dir,'work',job.storyId,singleFolder,'video.mp4');
+        const probe=JSON.parse(cp.spawnSync('ffprobe',['-v','quiet','-print_format','json','-show_streams',singleFile],{encoding:'utf8'}).stdout);
+        assert(probe.streams.some(s=>s.codec_name==='h264'&&s.width===1080&&s.height===1920));assert(probe.streams.some(s=>s.codec_name==='aac'));
+        const originalProduct=job.context.story.productSnapshots[0].imageIds[0];job.context.story.productSnapshots[0].imageIds[0]='e'.repeat(64);
+        await assert.rejects(render(),/đúng SKU\/ảnh/);job.context.story.productSnapshots[0].imageIds[0]=originalProduct;
     } finally { voice.available = originalAvailable; voice.prepare = originalPrepare; fs.rmSync(dir, { recursive: true, force: true }); }
 });
