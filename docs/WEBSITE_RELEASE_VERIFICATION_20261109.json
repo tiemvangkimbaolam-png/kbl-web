@@ -1,0 +1,128 @@
+{
+  "version": "2560a14a-74bd-42af-add7-12870ead30f4",
+  "previousVersion": "38dbaf55-0975-420c-9da3-474a70f40e87",
+  "deploymentId": "1e3bab75-d3b2-4671-a42f-c5da63af120f",
+  "created_on": "2026-11-09T04:15:34.769154Z",
+  "percentage": 100,
+  "protectedBindingsAndSecretNamesUnchanged": true,
+  "migrationsRun": false,
+  "dnsChanged": false,
+  "gitHubPushed": false,
+  "status": "published",
+  "domain": "https://tiemvangkimbaolam.id.vn/",
+  "ownerReleaseApproved": true,
+  "tests": 383,
+  "build": "pass",
+  "webTypecheck": "pass",
+  "deployedApplicationSource": "e254526",
+  "physicalPhoneTested": false,
+  "publicGitHubPushAuthorized": false,
+  "photosOutstanding": true,
+  "runtime": {
+    "chatOpenClose": "pass; no message submitted",
+    "inlineHistory": "TradingView iframe opened and closed",
+    "worldAndFx": "available with source timestamps",
+    "refresh": "pass",
+    "pawnAt100m30days": "3000000 VND,3%,LS1.5%;fees.5/.5/.5",
+    "pawnAbove100m30days": "2500000 VND,2.5%,LS1.5%;fees.4/.3/.3",
+    "firstDayIncluded": true,
+    "ordersSubmitted": false
+  },
+  "mobile": {
+    "lineHeight": "28.9575px",
+    "oldControllerPresent": false,
+    "priceNote": "Giá thay đổi theo thời điểm. Xác nhận tại tiệm trước giao dịch.",
+    "quote": "XAU/USD · $4,121.10 / oz",
+    "quoteHeight": 28.953125,
+    "quoteScroll": 301,
+    "quoteWidth": 301,
+    "scrollWidth": 375,
+    "updated": "● Cập nhật lúc 11:20 09-11",
+    "width": 375
+  },
+  "desktop": {
+    "lineHeight": "33.3749px",
+    "quote": "XAU/USD · $4,120.73 / oz",
+    "quoteHeight": 33.359375,
+    "quoteScroll": 405,
+    "quoteWidth": 405.28125,
+    "scrollWidth": 1425,
+    "updated": "● Cập nhật lúc 11:21 09-11",
+    "width": 1425
+  },
+  "catalog": {
+    "visibleCards": 12,
+    "remaining": "Xem thêm mẫu (361)",
+    "visibleImages": 0,
+    "sticky": {
+      "headerBottom": 71,
+      "position": "sticky",
+      "top": 70
+    },
+    "searchText": "Ảnh đang được bổ sung\nKBL-KS3P4B\n\nKBL-KS3P4B · Vàng 610\n\nNhẫn Hột\n\n0,422 chỉ\n\n3.884.620 ₫\nGiá tham khảo · 09:50 09-11\nHỏi mẫu qua Zalo ↗\n♡ Lưu\nSo sánh\nChi tiết ↗\nThử mẫu\nChia sẻ"
+  },
+  "lighthouse": {
+    "localOnly": false,
+    "productionScoreVerified": true,
+    "runs": [
+      {
+        "name": "home-mobile",
+        "run": 1,
+        "version": "13.6.0",
+        "performance": 98,
+        "accessibility": 100,
+        "lcpMs": 1386.9165000000003,
+        "cls": 0.0005723046875000001,
+        "tbtMs": 21.5
+      },
+      {
+        "name": "home-mobile",
+        "run": 2,
+        "version": "13.6.0",
+        "performance": 100,
+        "accessibility": 100,
+        "lcpMs": 1309.3764999999999,
+        "cls": 0,
+        "tbtMs": 5.5
+      },
+      {
+        "name": "home-desktop",
+        "run": 1,
+        "version": "13.6.0",
+        "performance": 95,
+        "accessibility": 100,
+        "lcpMs": 1443.2930000000001,
+        "cls": 0.003580188619413398,
+        "tbtMs": 0
+      },
+      {
+        "name": "home-desktop",
+        "run": 2,
+        "version": "13.6.0",
+        "performance": 96,
+        "accessibility": 100,
+        "lcpMs": 1376.8740000000003,
+        "cls": 0.003580188619413398,
+        "tbtMs": 0
+      }
+    ]
+  },
+  "screenshots": {
+    "KBL_WEB_DA_PHAT_HANH_DESKTOP_20261109.jpg": {
+      "format": "JPEG",
+      "size": [
+        1425,
+        891
+      ],
+      "sha256": "9d3f4f9214d2863521cbaaa7fc10d4ed9783eb6de5ed84e0ba7438001c0e8822"
+    },
+    "KBL_WEB_DA_PHAT_HANH_MOBILE_20261109.jpg": {
+      "format": "JPEG",
+      "size": [
+        375,
+        812
+      ],
+      "sha256": "e079e6d36fb21b14dc91073c9fd101f3376af80f473507b4736d125877da05b3"
+    }
+  }
+}
