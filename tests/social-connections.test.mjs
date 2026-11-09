@@ -163,3 +163,10 @@ test('legacy TikTok callback is owner-bound, route-bound, one-use and preserves 
   assert.equal(JSON.stringify(await(await call('status')).json()).includes('PRIVATE_TT_TOKEN'),false);
  }finally{globalThis.fetch=original;delete globalThis.__KBL_SOCIAL_TEST_ENV.KBL_TIKTOK_CALLBACK_MODE;}
 });
+
+
+test('TikTok Direct Post asks only for existing profile and publish scopes, never the unused draft upload grant',async()=>{
+ const u=new URL(await authorization({...env,KBL_TIKTOK_CALLBACK_MODE:'legacy-publisher'},'tiktok','state-fixture','verifier'));
+ assert.deepEqual(u.searchParams.get('scope').split(','),['user.info.basic','video.publish']);
+ assert.equal(u.searchParams.get('scope').includes('video.upload'),false);
+});
