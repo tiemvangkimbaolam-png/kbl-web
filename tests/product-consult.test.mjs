@@ -168,3 +168,15 @@ test('actual application form SSR never embeds a saved secret and renders editab
  const html=renderToStaticMarkup(createElement(Form,{provider:{id:'youtube',label:'YouTube',application:{clientId:'public-client-fixture',hasSecret:true,clientSecret:'PRIVATE-MUST-NOT-RENDER'},callback:'https://kbl.test/callback',scopes:[]},encryptionReady:true,onSaved:async()=>{}}));
  assert.ok(html.includes('Client ID'));assert.ok(html.includes('Lưu ứng dụng'));assert.ok(html.includes('public-client-fixture'));assert.ok(!html.includes('PRIVATE-MUST-NOT-RENDER'));assert.ok(html.includes('type="password"'));
 });
+
+
+test('TikTok application persists the fixed approved callback mode in the encrypted vault without changing other providers',async()=>{
+ const data={clientId:'TIKTOK_CLIENT_FIXTURE',clientSecret:'PRIVATE_TIKTOK_SECRET',callbackMode:'legacy-publisher'};
+ assert.equal((await call('admin/social/applications/tiktok','POST',data)).status,200);
+ const result=await call('admin/social/providers'),p=result.data.providers.find(p=>p.id==='tiktok');
+ assert.equal(p.callback,'https://tiemvangkimbaolam.id.vn/api/admin/publisher/oauth/callback/tiktok');assert.equal(p.application.callbackMode,'legacy-publisher');assert.equal(JSON.stringify(result).includes(data.clientSecret),false);
+ const raw=db.prepare("SELECT data FROM records WHERE kind='social-app' AND id='tiktok'").get().data;assert.equal(raw.includes(data.clientSecret),false);
+ assert.equal((await call('admin/social/applications/tiktok','POST',{clientId:data.clientId,callbackMode:'https://foreign.test'})).status,400);
+ assert.equal((await call('admin/social/applications/youtube','POST',{...data,callbackMode:'legacy-publisher'})).status,400);
+ const legacy=await handle(new Request('https://tiemvangkimbaolam.id.vn/api/admin/publisher/oauth/callback/tiktok?state='+'a'.repeat(64),{headers:owner}));assert.equal(legacy.status,409,'Legacy route reaches the same one-use owner callback, not a removed endpoint');
+});

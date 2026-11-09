@@ -85,6 +85,10 @@ async function upload(req: Request, storyId: string | null, purpose: string) {
 export async function handle(req: Request): Promise<Response> {
     try {
         const u = new URL(req.url), path = u.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean), method = req.method;
+        // Registered production TikTok apps may retain the original callback.
+        // Normalize the route only; the same Access owner, state, expiry and
+        // one-use checks still run in the canonical social callback handler.
+        if(method==='GET'&&path.join('/')==='admin/publisher/oauth/callback/tiktok')path.splice(1,4,'social','oauth','tiktok','callback');
         if(path[0] === 'social-inbox' && path[1] && path[2]) return handleInboxWebhook(req,path[1],path[2]);
         if(path[0] === 'publishing-media' && path[1] && method === 'GET') return servePublishingMedia(path[1]);
         if (path[0] === 'health') {
