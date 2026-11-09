@@ -5,27 +5,27 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Existing Live app8549 verified with old registered URI and verified KBL domain. Owner expressly approved encrypted key transfer.",
+      "note": "Unused draft scope removed; normal OAuth reuses previously granted basic/publish permissions.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "58a9364878d15853f1a42fe77776ac885fd4e3f1df6a958f315fd74b10f9a0e8",
-          "bytes": 17652
+          "sha256": "a6c6b02a2a95d69bc076f0078295bd683cb28f7a5a88f0dee2f0cc62e4643e5b",
+          "bytes": 18135
         }
       ],
-      "at": "2026-11-09T13:40:06.381170+00:00"
+      "at": "2026-11-09T13:52:51.519776+00:00"
     },
     "build": {
       "status": "done",
-      "note": "426 tests, web types/build pass; fixed legacy callback mode/alias preserves owner, one-use state and exact exchange URI.",
+      "note": "427 tests and types/build pass; deployed5b6a4dbe. Real callback and creator preview verified.",
       "evidence": [
         {
           "path": "docs\\TIKTOK_CONNECTION_VERIFICATION_20261109.json",
-          "sha256": "8d2b33ddc56ee5af0b37d14d241ddbc85201f4a62ffc7bfdd98d243a85084f6c",
-          "bytes": 1439
+          "sha256": "ec1dee53c58598040858c0cb3cd309c5742da2ceed755a158e8a4020566531f2",
+          "bytes": 2956
         }
       ],
-      "at": "2026-11-09T13:40:06.514516+00:00"
+      "at": "2026-11-09T13:52:51.632220+00:00"
     },
     "demonstrate": {
       "status": "in_progress",
@@ -41,18 +41,18 @@
     },
     "integrate": {
       "status": "in_progress",
-      "note": "Deployed compatible callback, saved credentials through authorized UI in encrypted vault, cleared secrets; no actual TikTok connection or publication yet. All held work and POS preserved.",
+      "note": "Actual TikTok connected and auto-enrolled, 42s fresh video/creator preview verified. No individual post consent or TikTok receipt; preserve other channels/POS.",
       "evidence": [
         {
           "path": "docs\\TIKTOK_CONNECTION_VERIFICATION_20261109.json",
-          "sha256": "8d2b33ddc56ee5af0b37d14d241ddbc85201f4a62ffc7bfdd98d243a85084f6c",
-          "bytes": 1439
+          "sha256": "ec1dee53c58598040858c0cb3cd309c5742da2ceed755a158e8a4020566531f2",
+          "bytes": 2956
         }
       ],
-      "at": "2026-11-09T13:40:06.614574+00:00"
+      "at": "2026-11-09T13:52:51.745123+00:00"
     }
   },
-  "next_action": "Owner logs into actual TikTok account in existing QR login tab, confirms OAuth, then inspect account and creator preview.",
+  "next_action": "Owner reviews fresh TikTok video and chooses privacy/disclosure/individual consent if desired. Broader product/editorial inputs remain open.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -617,9 +617,45 @@
       "stage": "integrate",
       "status": "in_progress",
       "note": "Deployed compatible callback, saved credentials through authorized UI in encrypted vault, cleared secrets; no actual TikTok connection or publication yet. All held work and POS preserved."
+    },
+    {
+      "at": "2026-11-09T13:52:06.440809+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Unused draft scope removed; normal OAuth reuses previously granted basic/publish permissions."
+    },
+    {
+      "at": "2026-11-09T13:52:06.546783+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "427 tests and types/build pass; deployed5b6a4dbe. Real callback and creator preview verified."
+    },
+    {
+      "at": "2026-11-09T13:52:06.651857+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Actual TikTok connected and auto-enrolled, 42s fresh video/creator preview verified. No individual post consent or TikTok receipt; preserve other channels/POS."
+    },
+    {
+      "at": "2026-11-09T13:52:51.519776+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Unused draft scope removed; normal OAuth reuses previously granted basic/publish permissions."
+    },
+    {
+      "at": "2026-11-09T13:52:51.632220+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "427 tests and types/build pass; deployed5b6a4dbe. Real callback and creator preview verified."
+    },
+    {
+      "at": "2026-11-09T13:52:51.745123+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Actual TikTok connected and auto-enrolled, 42s fresh video/creator preview verified. No individual post consent or TikTok receipt; preserve other channels/POS."
     }
   ],
-  "updated_at": "2026-11-09T13:40:06.614574+00:00",
+  "updated_at": "2026-11-09T13:52:51.745123+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
@@ -831,31 +867,34 @@
     ],
     "waitingConnection": [
       "youtube",
-      "tiktok",
       "telegram",
       "zalo"
     ],
     "standbyVideoHash": "e71162f318e152677b1c3059ef9c761e3bed6cb221f11eca66dd3e64f9d65d3a",
     "remainingInputs": [
-      "YouTube/TikTok app configuration and authorized accounts",
+      "YouTube app configuration and authorized account",
       "Telegram bot and permitted destination",
       "Zalo application/OA with content rights",
       "Correct original product photography for SKU",
       "Retained Gemini editorial conversation or owner sign-in recovery",
-      "TikTok app audit/intended-use approval and media-domain verification; per-post owner confirmation"
+      "TikTok public-post audit verification and per-post owner confirmation (media domain verified)"
     ],
-    "tikTokConsentFlow": "implemented; actual account unavailable"
+    "tikTokConsentFlow": "actual connection, auto-enrollment and creator/video preview verified; no individual post consent or receipt yet"
   },
   "tikTokConnection": {
-    "status": "app_configured_waiting_owner_tiktok_login",
+    "status": "connected_creator_preview_verified_waiting_per_post_consent",
     "report": "docs/TIKTOK_CONNECTION_20261109.md",
     "verification": "docs/TIKTOK_CONNECTION_VERIFICATION_20261109.json",
-    "deployment": "c6e73966-45e5-4a77-96fd-90a5196bc5ce",
+    "deployment": "5b6a4dbe-4440-4ab3-8b34-026cc39038ef",
     "appId": "7681206935328278549",
     "callbackMode": "legacy-publisher",
     "domainVerified": true,
     "credentialsSavedEncrypted": true,
-    "actualConnection": false,
-    "next": "Owner completes TikTok account login and OAuth consent in existing login tab; verify callback/target then creator preview. Restart owner start route if ten-minute OAuth state expires, never fabricate connection."
+    "actualConnection": true,
+    "next": "Owner reviews fresh video, chooses privacy/disclosure and submits per-post consent if desired. No TikTok publication claimed; broader product/editorial and other unconnected services remain open.",
+    "connectionId": "70fdcf49ec7346aab86b8e78ed67fcc3",
+    "creatorUsername": "kim.bo.lm.tim.vng",
+    "actualPreviewDurationSeconds": 42,
+    "actualVideoReceipt": false
   }
 }
