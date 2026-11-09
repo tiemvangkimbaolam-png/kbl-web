@@ -10,7 +10,7 @@
   },
   "patched": {
     "main.js": "88834abcfd84515064745595c67e1e60cd7f88100fc2af1690315f6a4560226d",
-    "renderer.js": "8c0741c556dac9d3e40673aa87b80ca0ed29ed63ecefe17fb0df335465d72bb6",
+    "renderer.js": "429814c93f66c364d5c8a6571c91ea62d5e8d6e288dbc944996533f527dc6600",
     "pawn.html": "a161014796f438adde85203ad1965ec4d9e2301be1aa9794f2ec092fc727c304",
     "index.html": "627edb48849954a47fb08af6577cdecb3ff19f1a19a3d9ea0285ffb1947fe4a8",
     "package.json": "2776d2ab948174b40c2eb9a9b46bb7186b5ee2cdd81fb84d770c0c1f05c9e3e0",
@@ -137,5 +137,14 @@
     "scope": "Retry buttons use existing btn/btn-blue and btn-outline theme classes;layout/callbacks unchanged",
     "readQueueChanged": false,
     "businessDataWritten": false
+  },
+  "pawnLostBusiness20261109": {
+    "scope": "Lost-ticket declaration only; read current pawn-form business header; remove unrelated company tax ID; preserve all other functions and bytes",
+    "updatedFunctions": [
+      "pawnLostDocHtml"
+    ],
+    "addedHelpers": [
+      "pawnLostBusinessInfo"
+    ]
   }
 }

@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-09",
+  "status": "installed",
+  "scope": {
+    "archiveBefore": "ccf43fac36c1e0844fe9cf2350f035a7f4aa795ac1985aa3045a9c900c9f26dc",
+    "installedBefore": "951800a704e95be0d5d9493515c8a7d0c82469bd2049eb621358376878c9242f",
+    "installedAfter": "4338d6d7773fab2c1da1c480a0eba75710d9e01c6583ffa2f67124391040259f",
+    "rootBefore": "405283065df6e12e74bc6511c7ced172bc818e978d21920701da8fb8b948f04b",
+    "rootAfter": "4d42209a7bdcab50b10a39fba3449455a738692608edb3255601747cfc627683",
+    "maintainedBefore": "8c0741c556dac9d3e40673aa87b80ca0ed29ed63ecefe17fb0df335465d72bb6",
+    "maintainedAfter": "429814c93f66c364d5c8a6571c91ea62d5e8d6e288dbc944996533f527dc6600",
+    "installedAndRootWereIdentical": false,
+    "changedFunctions": [
+      "pawnLostDocHtml"
+    ],
+    "addedHelpers": [
+      "pawnLostBusinessInfo"
+    ],
+    "allOtherCodeBytesPreserved": true
+  },
+  "installation": {
+    "installed": true,
+    "archiveSha256": "a283b192c2f14bf1e8150997c86a2a082d3268c677fd5b7d069b55f5b30b3aa9",
+    "changedRuntimeFiles": [
+      "renderer.js",
+      "dist/win-unpacked/resources/app.asar:renderer.js"
+    ],
+    "allOtherRootFilesUnchanged": true,
+    "protectedRootFileCount": 47,
+    "businessRecordsWritten": false,
+    "pawnSourceChanged": false,
+    "websiteOrWorkerChanged": false,
+    "rollbackReconstructionVerified": true
+  },
+  "tests": {
+    "pawnLostBusiness": {
+      "pass": 6,
+      "fail": 0
+    },
+    "existingPosSource": {
+      "pass": 4,
+      "fail": 0
+    }
+  },
+  "browserFixture": {
+    "header": "HỘ KINH DOANH CẦM ĐỒ NGUYỄN VĂN LÂM",
+    "pageWidth": 1265,
+    "paperBottom": 1122.515625,
+    "paperHeight": 1123,
+    "paperRight": 793.6875,
+    "scrollHeight": 1123,
+    "signaturesBottom": 713.296875
+  },
+  "screenshot": {
+    "path": "outputs/POS_CHUOC_MAT_GIAY_DONG_BO_CO_SO_20261109.jpg",
+    "format": "JPEG",
+    "size": [
+      1265,
+      712
+    ]
+  },
+  "customerRecordsUsed": false,
+  "nativePrinterTested": false,
+  "nativePosVisualCheck": "not_tested; synthetic print uses exact installed candidate document and print functions",
+  "rollback": "work/pawn-lost-business-20261109/install.py --rollback; only while POS is closed normally",
+  "websiteOrWorkerChanged": false
+}
