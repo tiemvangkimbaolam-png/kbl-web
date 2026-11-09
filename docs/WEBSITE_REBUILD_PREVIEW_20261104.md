@@ -1,3 +1,5 @@
+> Bản thử mới hơn, đã giữ các phần theo ảnh chủ tiệm: xem WEBSITE_REFINEMENT_20261109.md. Số đo dưới đây chỉ thuộc bản 04/11 trước chỉnh sửa.
+
 # Bản thử website Kim Bảo Lâm — 04/11/2026
 
 Đã thực hiện phương án KBL_PHUONG_AN_WEBSITE_20261103.md trên bản thử. Website chính chưa phát hành phiên bản này. Giữ trắng ngà–đồng, chữ số dễ đọc; thứ tự đầu trang → giá → trang sức → dịch vụ → liên hệ được dựng ngay từ HTML server, không chuyển khối DOM sau tải. Bỏ màn chào3.5giây và CSS/controller cũ khỏi đường tải trang chủ; không xóa các URL/chức năng đang dùng.

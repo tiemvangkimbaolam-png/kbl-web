@@ -5,54 +5,54 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Approved website redesign:ivory/copper,price-first,stable server layout,lazy tools,web-only pawn policy;POS and active automation protected.",
+      "note": "Owner refinement preserves reference price board, footer, market/USD, floating actions and sticky categories.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "a3cac40bd029a87c87d2a54457691c388f1a522663a2239206a99ddc4fc081b5",
-          "bytes": 11354
+          "sha256": "100e5dd1ae172e8cb8e755fb80d21f3761e2d507b10609848aeca8d168cce787",
+          "bytes": 11887
         }
       ],
-      "at": "2026-11-04T02:01:36.756160+00:00"
+      "at": "2026-11-09T04:07:08.180055+00:00"
     },
     "build": {
       "status": "done",
-      "note": "Cloudflare build and web types pass;382 checks;only web/test files changed;unrelated preexisting Remotion type error retained.",
+      "note": "Final Cloudflare build and web types pass;383 tests pass;protected runtime paths unchanged.",
       "evidence": [
         {
-          "path": "docs\\WEBSITE_PREVIEW_VERIFICATION_20261104.json",
-          "sha256": "90db566bf43b41e8a8ddac3202470dd22798ee088f0784668e4a7c24ce473c34",
-          "bytes": 6395
+          "path": "docs\\WEBSITE_REFINEMENT_VERIFICATION_20261109.json",
+          "sha256": "93ec9affa03ad42925beae4ae7a1b67a037961f90c44075bc416b0679822baa8",
+          "bytes": 10328
         }
       ],
-      "at": "2026-11-04T02:01:36.882107+00:00"
+      "at": "2026-11-09T04:07:08.296860+00:00"
     },
     "demonstrate": {
       "status": "done",
-      "note": "Browser checks320/360/390/768/1440,SKU/cart/ring/pawn/offline-reconnect;12 local Lighthouse audits all100;physical phone pending.",
+      "note": "Browser checks at six widths, one-line XAU, sticky categories, AI, history and screenshots;physical phone not tested.",
       "evidence": [
         {
-          "path": "docs\\WEBSITE_PREVIEW_VERIFICATION_20261104.json",
-          "sha256": "90db566bf43b41e8a8ddac3202470dd22798ee088f0784668e4a7c24ce473c34",
-          "bytes": 6395
+          "path": "docs\\WEBSITE_REFINEMENT_VERIFICATION_20261109.json",
+          "sha256": "93ec9affa03ad42925beae4ae7a1b67a037961f90c44075bc416b0679822baa8",
+          "bytes": 10328
         }
       ],
-      "at": "2026-11-04T02:01:37.009392+00:00"
+      "at": "2026-11-09T04:07:08.407360+00:00"
     },
     "integrate": {
       "status": "pending",
-      "note": "Read-only preview and complete source package ready;owner phone review before main release;capture filenames match actual JPEG format.",
+      "note": "Local source integration and ZIP handoff;production remains pending owner phone review per approved plan.",
       "evidence": [
         {
-          "path": "docs\\WEBSITE_REBUILD_PREVIEW_20261104.md",
-          "sha256": "02551fcc182e3cd2de48ea1ec255adfd987a285b038ff8e21d5ba783099895d0",
-          "bytes": 5936
+          "path": "docs\\WEBSITE_REFINEMENT_20261109.md",
+          "sha256": "0af8c6bb1c2d722f3974323c246e462ef72f99695941df996c7f2932503aa0c9",
+          "bytes": 4333
         }
       ],
-      "at": "2026-11-04T02:04:33.906558+00:00"
+      "at": "2026-11-09T04:07:08.521040+00:00"
     }
   },
-  "next_action": "Owner reviews http://192.168.1.9:18747/ and authorizes release;retain existing jobs,data,Cloudflare bindings.",
+  "next_action": "Owner phone review before production publication.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -431,9 +431,33 @@
       "stage": "integrate",
       "status": "pending",
       "note": "Read-only preview and complete source package ready;owner phone review before main release;capture filenames match actual JPEG format."
+    },
+    {
+      "at": "2026-11-09T04:07:08.180055+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner refinement preserves reference price board, footer, market/USD, floating actions and sticky categories."
+    },
+    {
+      "at": "2026-11-09T04:07:08.296860+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "Final Cloudflare build and web types pass;383 tests pass;protected runtime paths unchanged."
+    },
+    {
+      "at": "2026-11-09T04:07:08.407360+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Browser checks at six widths, one-line XAU, sticky categories, AI, history and screenshots;physical phone not tested."
+    },
+    {
+      "at": "2026-11-09T04:07:08.521040+00:00",
+      "stage": "integrate",
+      "status": "pending",
+      "note": "Local source integration and ZIP handoff;production remains pending owner phone review per approved plan."
     }
   ],
-  "updated_at": "2026-11-04T02:04:33.906558+00:00",
+  "updated_at": "2026-11-09T04:07:08.521040+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
@@ -533,19 +557,27 @@
   },
   "websiteRebuild": {
     "status": "preview_ready_owner_phone_review_pending",
-    "source": "docs/WEBSITE_REBUILD_PREVIEW_20261104.md",
-    "verification": "docs/WEBSITE_PREVIEW_VERIFICATION_20261104.json",
+    "source": "docs/WEBSITE_REFINEMENT_20261109.md",
+    "verification": "docs/WEBSITE_REFINEMENT_VERIFICATION_20261109.json",
     "productionDeployed": false,
     "protectedCodeUnchanged": true,
     "physicalPhoneTested": false,
-    "tests": 382,
+    "tests": 383,
     "lighthouseLocalOnly": true,
-    "localPerformanceScore": 100,
     "phonePreview": "http://192.168.1.9:18747/",
     "pending": [
       "Owner reviews on physical phone before publication",
       "Correct ring photo for SKU KBL-KA96VM;chain photo excluded from featured display",
       "Public GitHub source push still lacks explicit approval"
-    ]
+    ],
+    "localPerformanceScores": {
+      "mobile": 100,
+      "desktop": 96
+    },
+    "localAccessibilityScores": {
+      "mobile": 100,
+      "desktop": 100
+    },
+    "reviewDate": "2026-11-09"
   }
 }
