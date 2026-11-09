@@ -5,27 +5,27 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Unused draft scope removed; normal OAuth reuses previously granted basic/publish permissions.",
+      "note": "Owner gold3slots, daily staggered product and news08/events; keep actual review gates and no TikTok bypass.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "a6c6b02a2a95d69bc076f0078295bd683cb28f7a5a88f0dee2f0cc62e4643e5b",
-          "bytes": 18135
+          "sha256": "e0ad488892fd20637ce96bcdbdef4edd92310c6adc2f5859dc601cc8a9250ec8",
+          "bytes": 19407
         }
       ],
-      "at": "2026-11-09T13:52:51.519776+00:00"
+      "at": "2026-11-09T14:29:59.250518+00:00"
     },
     "build": {
       "status": "done",
-      "note": "427 tests and types/build pass; deployed5b6a4dbe. Real callback and creator preview verified.",
+      "note": "435 tests and types/build pass; fixed schedule/idempotency/freshness/RSS quota/oneSKU verified by fixtures.",
       "evidence": [
         {
-          "path": "docs\\TIKTOK_CONNECTION_VERIFICATION_20261109.json",
-          "sha256": "ec1dee53c58598040858c0cb3cd309c5742da2ceed755a158e8a4020566531f2",
-          "bytes": 2956
+          "path": "docs\\PUBLICATION_CADENCE_VERIFICATION_20261109.json",
+          "sha256": "4b9593b27ba762e5b083ffa59f0df7d5e9a4972fe2b1d0db2ae5435567f30724",
+          "bytes": 4406
         }
       ],
-      "at": "2026-11-09T13:52:51.632220+00:00"
+      "at": "2026-11-09T14:29:59.383873+00:00"
     },
     "demonstrate": {
       "status": "in_progress",
@@ -41,18 +41,18 @@
     },
     "integrate": {
       "status": "in_progress",
-      "note": "Actual TikTok connected and auto-enrolled, 42s fresh video/creator preview verified. No individual post consent or TikTok receipt; preserve other channels/POS.",
+      "note": "Live UI+D1 cadence and four-source production monitor verified. No gold spawned after save. Expired TikTok preview rejected,0deliveries; product photos still absent. Broad acceptance open.",
       "evidence": [
         {
-          "path": "docs\\TIKTOK_CONNECTION_VERIFICATION_20261109.json",
-          "sha256": "ec1dee53c58598040858c0cb3cd309c5742da2ceed755a158e8a4020566531f2",
-          "bytes": 2956
+          "path": "docs\\PUBLICATION_CADENCE_VERIFICATION_20261109.json",
+          "sha256": "4b9593b27ba762e5b083ffa59f0df7d5e9a4972fe2b1d0db2ae5435567f30724",
+          "bytes": 4406
         }
       ],
-      "at": "2026-11-09T13:52:51.745123+00:00"
+      "at": "2026-11-09T14:29:59.483934+00:00"
     }
   },
-  "next_action": "Owner reviews fresh TikTok video and chooses privacy/disclosure/individual consent if desired. Broader product/editorial inputs remain open.",
+  "next_action": "Actual next scheduled slot and product/editorial publishing require real inputs/receipts; TikTok needs a fresh individual consent.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -653,9 +653,27 @@
       "stage": "integrate",
       "status": "in_progress",
       "note": "Actual TikTok connected and auto-enrolled, 42s fresh video/creator preview verified. No individual post consent or TikTok receipt; preserve other channels/POS."
+    },
+    {
+      "at": "2026-11-09T14:29:59.250518+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner gold3slots, daily staggered product and news08/events; keep actual review gates and no TikTok bypass."
+    },
+    {
+      "at": "2026-11-09T14:29:59.383873+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "435 tests and types/build pass; fixed schedule/idempotency/freshness/RSS quota/oneSKU verified by fixtures."
+    },
+    {
+      "at": "2026-11-09T14:29:59.483934+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Live UI+D1 cadence and four-source production monitor verified. No gold spawned after save. Expired TikTok preview rejected,0deliveries; product photos still absent. Broad acceptance open."
     }
   ],
-  "updated_at": "2026-11-09T13:52:51.745123+00:00",
+  "updated_at": "2026-11-09T14:29:59.483934+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
@@ -891,10 +909,29 @@
     "domainVerified": true,
     "credentialsSavedEncrypted": true,
     "actualConnection": true,
-    "next": "Owner reviews fresh video, chooses privacy/disclosure and submits per-post consent if desired. No TikTok publication claimed; broader product/editorial and other unconnected services remain open.",
+    "next": "Preserve connection; expired owner-approved video was not uploaded. Future fresh TikTok posts still require individual privacy/consent. Other linked channels follow08:00/13:00/19:30; await actual future slot receipts.",
     "connectionId": "70fdcf49ec7346aab86b8e78ed67fcc3",
     "creatorUsername": "kim.bo.lm.tim.vng",
     "actualPreviewDurationSeconds": 42,
     "actualVideoReceipt": false
+  },
+  "publicationCadence": {
+    "status": "configured_and_live_watch_verified",
+    "report": "docs/PUBLICATION_CADENCE_20261109.md",
+    "verification": "docs/PUBLICATION_CADENCE_VERIFICATION_20261109.json",
+    "deployment": "8b96099f-e15e-4a05-b666-20981c1fcd25",
+    "goldSchedule": [
+      "08:00",
+      "13:00",
+      "19:30"
+    ],
+    "quoteFollowups": false,
+    "productCadence": "per-channel-daily",
+    "newsWatchMinutes": 5,
+    "newsDailyTime": "08:00",
+    "tests": 435,
+    "scheduledFutureReceipts": "not_tested",
+    "productPhotography": "still_missing",
+    "tikTokUnattendedConsent": false
   }
 }

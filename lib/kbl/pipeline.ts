@@ -1,3 +1,5 @@
+import {scheduleNews} from './news-watch';
+import {CADENCE_POLICY} from './publication-schedule.mjs';
 import {processNewsImages} from './news-images';
 import {localKind,prepareLocalContent,validateLocalImages} from './local-template';
 import {SHOP_ADDRESS} from './shop-prices';
@@ -446,7 +448,7 @@ export async function tick({housekeeping=true}={}) {
     }
     const cfg = await settings();
     if (cfg.teamEnabled) {
-        if (cfg.autoOutlook !== false) {
+        if (cfg.publicationCadence!==CADENCE_POLICY && cfg.autoOutlook !== false) {
             const slot = outlookSlot(at);
             if (slot) {
                 const day = new Date(at + 7 * 3600000).toISOString().slice(0, 10), sid = (await sha('KBL-AUTO-OUTLOOK:' + day + ':' + slot)).slice(0, 32);
@@ -456,7 +458,7 @@ export async function tick({housekeeping=true}={}) {
                     await createStory({ title: 'Nhận định giá vàng · ' + slot + ' · ' + new Date(at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit' }), topic: 'Dự báo kịch bản giá vàng 24 giờ tới dựa trên dữ liệu đã kiểm chứng: giá XAU/USD và giá trong nước gần nhất, lịch sự kiện kinh tế sắp công bố (Fed, CPI, việc làm, USD). Trình bày 2–3 kịch bản tăng/giảm/đi ngang kèm mốc giá tham chiếu và yếu tố kích hoạt; ghi rõ đây là nhận định tham khảo, không phải khuyến nghị đầu tư, không cam kết kết quả.', kind: 'outlook' }, sid);
             }
         }
-        if (cfg.autoResearch) {
+        if (cfg.publicationCadence!==CADENCE_POLICY && cfg.autoResearch) {
             const hour = Math.floor(at / 3600000), sid = (await sha('KBL-AUTO-NEWS:' + hour)).slice(0, 32), active = await sql().prepare("SELECT COUNT(*) n FROM records WHERE kind='story' AND json_extract(data,'$.status')='working'").first<any>();
             if (active.n < 3 && !await get('story', sid)) {
                 const topics = ['Giá vàng thế giới 24 giờ qua: diễn biến ở Mỹ, châu Âu và châu Á, so sánh vàng giao ngay với giá trong nước. Chỉ số liệu có nguồn, có thời điểm; không dự báo giá.', 'Yếu tố vĩ mô tác động giá vàng toàn cầu: Fed/lãi suất, USD, lợi suất trái phiếu, lạm phát Mỹ, dầu và địa chính trị. Phân biệt dữ kiện với tác động suy luận.', 'Cung–cầu vàng thế giới: mua ròng của ngân hàng trung ương, nhu cầu Ấn Độ và Trung Quốc, sản lượng khai thác, dòng vốn ETF; nêu nguồn và kỳ báo cáo.', 'Diễn biến giá vàng trong nước: niêm yết tại các thương hiệu lớn, chênh lệch mua–bán, so sánh với giá thế giới; chỉ nguồn công khai có ngày đăng.', 'Chính sách kinh doanh vàng và kiến thức tuổi vàng, bảo quản trang sức; phân biệt dữ kiện với quảng cáo.'];
@@ -464,6 +466,7 @@ export async function tick({housekeeping=true}={}) {
             }
         }
     }
+    await scheduleNews(at).catch(()=>{});
     await processNewsImages();
     await captureGoldSlot(at);
     await captureProductSlot(at);
