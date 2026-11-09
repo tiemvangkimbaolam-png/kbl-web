@@ -1,0 +1,77 @@
+{
+  "status": "gold_posting_verified_on_instagram_and_threads",
+  "date": "2026-11-09",
+  "cloudflareVersion": "466943d9-dd12-4da8-88cc-b30233271ff4",
+  "sourceChanges": [
+    "Admin receiving-account row layout only"
+  ],
+  "selectedConnections": {
+    "facebook": "6b2fec3fb1a94b00aab124b304f2b7ed",
+    "instagram": "14a64a54bd604b35bf630ec5f1566866",
+    "threads": "124d08e6653445329e6d39d9f119b282"
+  },
+  "storyId": "40d94976434abbf5204d7d3899aed5f7",
+  "publishStatus": "complete",
+  "receipts": [
+    {
+      "platform": "facebook",
+      "story_id": "40d94976434abbf5204d7d3899aed5f7",
+      "variant": "images",
+      "external_id": "1317299534797652_122126859219441128",
+      "url": "https://www.facebook.com/122116788465441128/posts/122126859219441128",
+      "at": 1794215743166
+    },
+    {
+      "platform": "instagram",
+      "story_id": "40d94976434abbf5204d7d3899aed5f7",
+      "variant": "images",
+      "external_id": "17966192604215554",
+      "url": "https://www.instagram.com/p/Dfg-_EeCkyd/",
+      "at": 1794215746883
+    },
+    {
+      "platform": "threads",
+      "story_id": "40d94976434abbf5204d7d3899aed5f7",
+      "variant": "images",
+      "external_id": "18129304256491982",
+      "url": "https://www.threads.com/@tiemvangkimbaolam.id.vn/post/Dfg_A1fiuEh",
+      "at": 1794215750682
+    },
+    {
+      "platform": "website",
+      "story_id": "40d94976434abbf5204d7d3899aed5f7",
+      "variant": "website",
+      "external_id": "40d94976434abbf5204d7d3899aed5f7",
+      "url": "/tin-tuc/40d94976434abbf5204d7d3899aed5f7",
+      "at": 1794215623842
+    }
+  ],
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "adminLayoutBrowser": "passed at approximately 768px viewport",
+    "instagramActualPost": "viewed without login; image/quote/time/phone/caption/tags visible",
+    "threadsActualPost": "viewed in owner session; image/quote/time/caption/tags visible",
+    "physicalPhone": "not_tested",
+    "threadsLoggedOutVisibility": "not_tested",
+    "productNewReceipt": "still_open_missing_sku_photo",
+    "editorialNewReceipt": "still_open_retained_gemini_session"
+  },
+  "evidence": [
+    {
+      "file": "KBL_THREADS_INSTAGRAM_DA_BAT_20261109.png",
+      "sha256": "c91bed18bf0ce74c44bcea2d42d287cb9a6ea5d2da4382a9f4f03f64ccf562db",
+      "bytes": 52306
+    },
+    {
+      "file": "KBL_INSTAGRAM_BANG_GIA_1612_20261109.png",
+      "sha256": "f74ea5416d571ac286deda97c855b4a0c8e5dd4896595f72fb992af9f46c60c5",
+      "bytes": 72488
+    },
+    {
+      "file": "KBL_THREADS_BANG_GIA_DA_DANG_20261109.png",
+      "sha256": "6ed1feb3a0002306ed8463eaa01cf702578eb2d2a4bf9280fa8d145ffbbe1106",
+      "bytes": 60436
+    }
+  ]
+}
