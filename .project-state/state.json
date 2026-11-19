@@ -40,19 +40,24 @@
       "at": "2026-11-09T09:54:46.119908+00:00"
     },
     "integrate": {
-      "status": "in_progress",
-      "note": "Live UI+D1 cadence and four-source production monitor verified. No gold spawned after save. Expired TikTok preview rejected,0deliveries; product photos still absent. Broad acceptance open.",
+      "status": "done",
+      "note": "D1 queue-head scans reduced 329/217/310 to 3/3/4 actual rows, same results. Migration0005,109tests and Cloudflare build pass; version769f1ef5 live; health200 and fresh POS quotes.",
       "evidence": [
         {
-          "path": "docs\\PUBLICATION_CADENCE_VERIFICATION_20261109.json",
-          "sha256": "4b9593b27ba762e5b083ffa59f0df7d5e9a4972fe2b1d0db2ae5435567f30724",
-          "bytes": 4406
+          "path": "docs\\D1_READ_BUDGET_20261119.json",
+          "sha256": "3a5982121e7144011547318161a23fb92525edc34e33c841a01f8ba0e937ee41",
+          "bytes": 4229
+        },
+        {
+          "path": "docs\\D1_READ_BUDGET_20261119.md",
+          "sha256": "f9cc0cf7a8641f5d088b295d3893a0d40908a8bb5a3d047f7ddecd4b35b7bd67",
+          "bytes": 4353
         }
       ],
-      "at": "2026-11-09T14:29:59.483934+00:00"
+      "at": "2026-11-19T10:05:28.781652+00:00"
     }
   },
-  "next_action": "Actual next scheduled slot and product/editorial publishing require real inputs/receipts; TikTok needs a fresh individual consent.",
+  "next_action": "D1 quota fix is deployed and live-verified; retain all unrelated pending work. Recheck full-day Metrics during a later authorized session.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -671,9 +676,15 @@
       "stage": "integrate",
       "status": "in_progress",
       "note": "Live UI+D1 cadence and four-source production monitor verified. No gold spawned after save. Expired TikTok preview rejected,0deliveries; product photos still absent. Broad acceptance open."
+    },
+    {
+      "at": "2026-11-19T10:05:28.781652+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "D1 queue-head scans reduced 329/217/310 to 3/3/4 actual rows, same results. Migration0005,109tests and Cloudflare build pass; version769f1ef5 live; health200 and fresh POS quotes."
     }
   ],
-  "updated_at": "2026-11-09T14:29:59.483934+00:00",
+  "updated_at": "2026-11-19T10:05:28.781652+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",

@@ -1,11 +1,32 @@
 import {sql} from './store';
 export const UNFINISHED_STORY_WHERE = "s.kind='story' AND (json_extract(s.data,'$.status') IN ('working','waiting-revision') OR (json_extract(s.data,'$.status')='published' AND EXISTS(SELECT 1 FROM jobs j WHERE j.story_id=s.id AND j.stage='publish' AND j.status<>'complete')))";
 
+type Lane = 'gold' | 'product' | 'editorial';
+const laneSQL = "CASE WHEN json_extract(s.data,'$.kind') IN ('gold','product') THEN json_extract(s.data,'$.kind') ELSE 'editorial' END";
+const prioritySQL = "CASE WHEN json_extract(s.data,'$.newsMode')='market-impact' THEN 0 WHEN json_extract(s.data,'$.newsMode')='daily-digest' THEN 1 ELSE 2 END";
+
+export function unfinishedStoryHeadQuery(lane?: Lane) {
+    const scope = lane === 'gold' || lane === 'product' || lane === 'editorial' ? ` AND (${laneSQL})='${lane}'` : '';
+    const columns = `s.id,${prioritySQL} AS priority,s.created_at`;
+    // Each arm returns only its first candidate. The second arm starts at the
+    // unfinished publish jobs, not at all previously published stories.
+    // The final sort retains the original priority/time/id order across both.
+    return `SELECT id FROM (
+        SELECT * FROM (SELECT ${columns} FROM records s INDEXED BY story_active_lane_order
+            WHERE s.kind='story' AND json_extract(s.data,'$.status') IN ('working','waiting-revision')${scope}
+            ORDER BY priority,s.created_at,s.id LIMIT 1)
+        UNION ALL
+        SELECT * FROM (SELECT ${columns} FROM jobs j INDEXED BY jobs_publish_unfinished
+            CROSS JOIN records s INDEXED BY records_kind_id
+            WHERE j.stage='publish' AND j.status<>'complete' AND s.kind='story' AND s.id=j.story_id AND json_extract(s.data,'$.status')='published'${scope}
+            ORDER BY priority,s.created_at,s.id LIMIT 1)
+    ) ORDER BY priority,created_at,id LIMIT 1`;
+}
+
 // A website receipt alone does not release a story while its selected social
 // formats still await receipts. Existing leases and frozen quotes stay intact.
-export async function oldestUnfinishedStoryId(lane?: 'gold' | 'product' | 'editorial') {
-    const scope = lane === 'gold' || lane === 'product' ? " AND json_extract(s.data,'$.kind')='"+lane+"'" : lane === 'editorial' ? " AND COALESCE(json_extract(s.data,'$.kind'),'news') NOT IN ('gold','product')" : '';
-    const row = await sql().prepare('SELECT s.id FROM records s WHERE '+UNFINISHED_STORY_WHERE+scope+" ORDER BY CASE WHEN json_extract(s.data,'$.newsMode')='market-impact' THEN 0 WHEN json_extract(s.data,'$.newsMode')='daily-digest' THEN 1 ELSE 2 END,s.created_at,s.id LIMIT 1").first<any>();
+export async function oldestUnfinishedStoryId(lane?: Lane) {
+    const row = await sql().prepare(unfinishedStoryHeadQuery(lane)).first<any>();
     return row?.id || null;
 }
 export async function unfinishedPublicationHeads() {

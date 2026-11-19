@@ -1,5 +1,7 @@
 # KBL — mẫu 06 đã chọn
 
+19/11/2026 — Chủ yêu cầu kiểm tra Cloudflare và giảm truy cập tự động gây chạm D1 để giá tiếp tục cập nhật. Được tối ưu truy vấn/index/cache trong phạm vi này; giữ POS, công thức, nguồn giá, nhịp cập nhật, lịch xuất bản, lease/snapshot/biên nhận, auth và giao diện. Không bật trả phí, đổi DNS hoặc xóa lịch sử. D1 Insights thật xác định quét đầu hàng đợi là phần tốn chính; migration 0005 chỉ thêm index, code truy vấn giữ kết quả và thứ tự cũ. Nghiệm thu bằng đo rows_read trên D1 thật, health và thời điểm giá nguồn, không suy kiểm thử giả thành số liệu production.
+
 Nguồn: branch kbl-web-moi, base 7254c6e388d591c54481a9fd711ff0b0eaf7e47c.
 Tham chiếu được duyệt: image-edit-target-a521aed9885ffa3e.png, mẫu 06 Hồng đào vàng đồng.
 
