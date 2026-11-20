@@ -2,6 +2,7 @@ import {CADENCE_POLICY,dueTime,vietnamClock} from './publication-schedule.mjs';
 import { publicationPlan,selectedPublicationConnections } from './publication-plan';
 import { sql, get, list, settings, sha, id } from './store';
 import {oldestUnfinishedStoryId,UNFINISHED_STORY_WHERE} from './story-order';
+import {publicCloudPrices} from './cloud-price';
 
 const CODES = ['9999', '980', '750', '610', '585', '416'];
 const PRICE_URL = 'https://tiemvangkimbaolam.id.vn/bang-gia';
@@ -20,7 +21,7 @@ function scheduledSlot(at: number, schedule: any) {
 // A price record's updated_at is deliberately not a price observation. Only the
 // timestamp supplied by the read-only POS import and its matching sync count/hash
 // can form an edition. Partial pushes must not mix in prices from an older push.
-async function currentSnapshot(at: number) {
+async function currentPosSnapshot(at: number) {
     const binding = await get('pos-binding', 'main'), sync = await get('pos-sync', 'price');
     if (!binding?.workerId || sync?.workerId !== binding.workerId || !recent(sync.receivedAt, at) || !Number.isSafeInteger(sync.revision) || sync.revision < 1 || !/^[a-f0-9]{64}$/.test(sync.digest || '')) return null;
     const prices = (await list('price', 200)).filter((p: any) => p.source === 'POS Kim Bảo Lâm');
@@ -34,6 +35,22 @@ async function currentSnapshot(at: number) {
     const incoming = rows.map((p: any) => ({ id: p.id, data: { code: p.code, label: p.label, buy: p.buy, sell: p.sell, unit: p.unit, source: p.source, capturedAt: p.capturedAt, timestampKind: p.timestampKind } }));
     if (await sha(JSON.stringify({ complete: false, rows: incoming })) !== sync.digest) return null;
     return { source: 'POS Kim Bảo Lâm', unit: 'đồng/chỉ', capturedAt: at, observedAt, syncedAt: sync.receivedAt, revision: sync.revision, digest: sync.digest, workerId: sync.workerId, rows: rows.map(({ code, label, buy, sell, unit }: any) => ({ code, label, buy, sell, unit })) };
+}
+
+// The same owner-configured cloud fallback used by the public price board can
+// supply a scheduled edition when POS has no recent observation. It is never
+// described as a POS upload or used to rewrite a captured edition.
+export async function currentSnapshot(at: number) {
+    const pos=await currentPosSnapshot(at);if(pos)return pos;
+    const [binding,config]=await Promise.all([get('pos-binding','main'),get('cloud-price-config','main')]);
+    if(!binding?.workerId||config?.enabled!==true||config.workerId!==binding.workerId)return null;
+    const view=await publicCloudPrices();
+    if(!view.active||!view.fresh||!recent(view.fetchedAt,at)||!recent(view.observedAt??view.fetchedAt,at))return null;
+    const saved=await get('cloud-price-snapshot','main');
+    if(!saved||saved.fetchedAt!==view.fetchedAt||!saved.configIdentity)return null;
+    const rows=view.prices.map(({code,label,buy,sell,unit}:any)=>({code,label,buy,sell,unit}));
+    if(rows.length!==CODES.length||new Set(rows.map((r:any)=>r.code)).size!==CODES.length||rows.some((r:any)=>!CODES.includes(r.code)||r.unit!=='đồng/chỉ'||!r.label||![r.buy,r.sell].every(n=>Number.isFinite(n)&&n>0&&n<=1e12)||r.sell<r.buy)||JSON.stringify(rows)!==JSON.stringify(saved.rows))return null;
+    return {snapshotKind:'cloud-shop',source:'Google BK/ASK',unit:'đồng/chỉ',capturedAt:at,observedAt:view.observedAt??view.fetchedAt,timestampKind:view.timestampKind,fetchedAt:view.fetchedAt,configVersion:config.version,snapshotVersion:saved.version,configIdentity:saved.configIdentity,workerId:binding.workerId,digest:await sha(JSON.stringify(rows)),rows};
 }
 
 export async function captureGoldSlot(at = Date.now()) {
@@ -85,17 +102,20 @@ async function seedGoldEdition(slot:string,snapshot:any,at:number,followupOf?:st
     const storyId = (await sha('KBL-GOLD:' + slot)).slice(0, 32), marker = id();
     const label = new Date(at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
     const title = 'Bản tin giá vàng · ' + label;
-    const story = { title, topic: 'Bản tin giá vàng cửa hàng từ bản chụp POS chỉ đọc. Nêu đúng giá mua/bán đồng/chỉ, tuổi vàng, thời điểm quan sát. Không bịa lịch sử, nguyên nhân hoặc dự báo đầu tư. Giá đã chốt phải được giữ nguyên cho đến khi hoàn thành.', sourceUrl: PRICE_URL, ...await publicationPlan('gold'), status: 'working', kind: 'gold', editionSlot: slot, editionAt: at, priceSnapshot: snapshot, ...(followupOf?{followupOf}:{}) };
-    const excerpt = 'Bản chụp giá chỉ đọc do POS Kim Bảo Lâm đồng bộ, đơn vị đồng/chỉ. Quan sát lúc ' + new Date(snapshot.observedAt).toISOString() + '. ' + snapshot.rows.map((r: any) => `${r.label}: mua ${r.buy}, bán ${r.sell} ${r.unit}`).join('; ') + '. Không có dữ liệu so sánh lịch sử hoặc dự báo.';
-    const research = { items: [{ title, url: PRICE_URL, excerpt, publishedAt: new Date(snapshot.observedAt).toISOString() }], evidenceKind: 'pos-price-snapshot', sourceEvidence: [{ kind: 'pos-price-snapshot', verifiedBy: 'pos-import-contract', url: PRICE_URL, contentHash: await sha(JSON.stringify(snapshot)), ...snapshot }], priceSnapshot: snapshot, capturedAt: at };
+    const cloud=snapshot.snapshotKind==='cloud-shop',sourceDescription=cloud?'Google BK/ASK với mức cộng và chênh lệch do POS bàn giao':'POS Kim Bảo Lâm đồng bộ chỉ đọc',evidenceKind=cloud?'cloud-price-snapshot':'pos-price-snapshot';
+    const story = { title, topic: 'Bản tin giá vàng cửa hàng từ '+sourceDescription+'. Nêu đúng giá mua/bán đồng/chỉ, tuổi vàng, thời điểm nguồn. Không bịa lịch sử, nguyên nhân hoặc dự báo đầu tư. Giá đã chốt phải được giữ nguyên cho đến khi hoàn thành.', sourceUrl: PRICE_URL, ...await publicationPlan('gold'), status: 'working', kind: 'gold', editionSlot: slot, editionAt: at, priceSnapshot: snapshot, ...(followupOf?{followupOf}:{}) };
+    const excerpt = 'Bản chụp giá từ '+sourceDescription+', đơn vị đồng/chỉ. '+(cloud&&snapshot.timestampKind==='fetched-from-relay'?'Lấy từ Relay lúc ':'Quan sát nguồn lúc ') + new Date(snapshot.observedAt).toISOString() + '. ' + snapshot.rows.map((r: any) => `${r.label}: mua ${r.buy}, bán ${r.sell} ${r.unit}`).join('; ') + '. Không có dữ liệu so sánh lịch sử hoặc dự báo.';
+    const research = { items: [{ title, url: PRICE_URL, excerpt, publishedAt: new Date(snapshot.observedAt).toISOString() }], evidenceKind, sourceEvidence: [{ kind:evidenceKind, verifiedBy:cloud?'cloud-relay-pos-config':'pos-import-contract', url: PRICE_URL, contentHash: await sha(JSON.stringify(snapshot)), ...snapshot }], priceSnapshot: snapshot, capturedAt: at };
     const edition = { status: 'captured', slot, storyId, captureMarker: marker, priceSnapshot: snapshot };
     const guard = "EXISTS(SELECT 1 FROM editions WHERE id=? AND json_extract(data,'$.captureMarker')=?)";
     const policyGuard=" AND (NOT EXISTS(SELECT 1 FROM records WHERE kind='settings' AND id='main' AND (json_extract(data,'$.goldQueuePolicy')='latest-after-active' OR json_extract(data,'$.publicationCadence')='scheduled-and-events-v1')) OR NOT EXISTS(SELECT 1 FROM records s WHERE "+UNFINISHED_STORY_WHERE+" AND json_extract(s.data,'$.kind')='gold'))";
     const followupGuard=followupOf?" AND EXISTS(SELECT 1 FROM jobs WHERE story_id=? AND stage='publish' AND status='complete') AND EXISTS(SELECT 1 FROM receipts WHERE story_id=? AND platform='website' AND external_id<>'' AND url<>'') AND NOT EXISTS(SELECT 1 FROM records s WHERE "+UNFINISHED_STORY_WHERE+" AND json_extract(s.data,'$.kind')='gold')":'';
+    const sourceGuard=cloud?"EXISTS(SELECT 1 FROM records WHERE kind='cloud-price-snapshot' AND id='main' AND version=? AND json_extract(data,'$.fetchedAt')=? AND json_extract(data,'$.configIdentity')=?) AND EXISTS(SELECT 1 FROM records WHERE kind='cloud-price-config' AND id='main' AND version=? AND json_extract(data,'$.enabled')=1 AND json_extract(data,'$.workerId')=?) AND NOT EXISTS(SELECT 1 FROM records WHERE kind='cloud-price-state' AND id='main' AND json_extract(data,'$.lastError') IS NOT NULL)":"EXISTS(SELECT 1 FROM records WHERE kind='pos-sync' AND id='price' AND json_extract(data,'$.revision')=? AND json_extract(data,'$.digest')=? AND json_extract(data,'$.receivedAt')=? AND json_extract(data,'$.workerId')=?)";
+    const sourceArgs=cloud?[snapshot.snapshotVersion,snapshot.fetchedAt,snapshot.configIdentity,snapshot.configVersion,snapshot.workerId]:[snapshot.revision,snapshot.digest,snapshot.syncedAt,snapshot.workerId];
     const saved = await sql().batch([
-        sql().prepare("UPDATE editions SET captured_at=?,data=? WHERE id=? AND kind='gold' AND captured_at IS NULL AND NOT EXISTS(SELECT 1 FROM records WHERE kind='story' AND id=?) AND (SELECT COUNT(*) FROM records WHERE kind='story')<1000 AND EXISTS(SELECT 1 FROM records WHERE kind='pos-sync' AND id='price' AND json_extract(data,'$.revision')=? AND json_extract(data,'$.digest')=? AND json_extract(data,'$.receivedAt')=? AND json_extract(data,'$.workerId')=?) AND EXISTS(SELECT 1 FROM records WHERE kind='pos-binding' AND id='main' AND json_extract(data,'$.workerId')=?) AND EXISTS(SELECT 1 FROM records WHERE kind='settings' AND id='main' AND json_extract(data,'$.teamEnabled')=1)"+followupGuard+policyGuard).bind(at, JSON.stringify(edition), slot, storyId, snapshot.revision, snapshot.digest, snapshot.syncedAt, snapshot.workerId, snapshot.workerId,...(followupOf?[followupOf,followupOf]:[])),
+        sql().prepare("UPDATE editions SET captured_at=?,data=? WHERE id=? AND kind='gold' AND captured_at IS NULL AND NOT EXISTS(SELECT 1 FROM records WHERE kind='story' AND id=?) AND (SELECT COUNT(*) FROM records WHERE kind='story')<1000 AND "+sourceGuard+" AND EXISTS(SELECT 1 FROM records WHERE kind='pos-binding' AND id='main' AND json_extract(data,'$.workerId')=?) AND EXISTS(SELECT 1 FROM records WHERE kind='settings' AND id='main' AND json_extract(data,'$.teamEnabled')=1)"+followupGuard+policyGuard).bind(at, JSON.stringify(edition), slot, storyId,...sourceArgs,snapshot.workerId,...(followupOf?[followupOf,followupOf]:[])),
         sql().prepare("INSERT INTO records(kind,id,data,created_at,updated_at) SELECT 'story',?,?,?,? WHERE " + guard).bind(storyId, JSON.stringify(story), at, at, slot, marker),
-        sql().prepare("INSERT INTO jobs(id,story_id,stage,status,owner,result,result_hash,created_at,updated_at) SELECT ?,?,'research','complete','pos-readonly',?,?,?,? WHERE " + guard).bind(`KBL-${storyId}-research`, storyId, JSON.stringify(research), await sha(JSON.stringify(research)), at, at, slot, marker),
+        sql().prepare("INSERT INTO jobs(id,story_id,stage,status,owner,result,result_hash,created_at,updated_at) SELECT ?,?,'research','complete',?,?,?,?,? WHERE " + guard).bind(`KBL-${storyId}-research`, storyId,cloud?'cloud-price-config':'pos-readonly', JSON.stringify(research), await sha(JSON.stringify(research)), at, at, slot, marker),
         sql().prepare("INSERT INTO jobs(id,story_id,stage,status,created_at,updated_at) SELECT ?,?,'write','queued',?,? WHERE " + guard).bind(`KBL-${storyId}-write`, storyId, at, at, slot, marker)
     ]);
     if (saved[0].meta.changes !== 1) {

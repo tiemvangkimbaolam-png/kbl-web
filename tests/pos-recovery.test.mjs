@@ -15,6 +15,29 @@ function memoryLedger() {
 const config = { id: 'worker-a', token: 'a'.repeat(64), serverUrl: 'https://kbl-fixture.workers.dev' };
 const inventory = { mode: 'snapshot', inventory: [{ code: 'SKU-01', name: 'Nhẫn fixture', type: '9999', weightLy: 100, sellWage: 1000, status: 'Đang bán', purchaseCost: 'NEVER-SEND' }] };
 
+test('saved price rereads and unrelated settings saves cannot renew quote time; live POST and changed prices remain fresh',async()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'kbl-price-age-')),file=path.join(root,'settings.json'),ledger=memoryLedger(),calls=[];
+ let at=Date.parse('2026-11-20T03:00:00Z');const originalAt=at-12*3600000;
+ const settings={price_buy_9999:13000000,price_sell_9999:14000000,google_price_auto_enabled:false,web_sync_token:'NEVER-SEND'};
+ try{
+  fs.writeFileSync(file,JSON.stringify(settings));fs.utimesSync(file,new Date(originalAt),new Date(originalAt));
+  fs.writeFileSync(path.join(root,'inventory_db.json'),JSON.stringify(inventory.inventory));ledger.set('pos-data-dir',root);
+  let relay=create({ledger,config,now:()=>at,bridge:{async request(route,method,data){calls.push({route,data});return{success:true};}}});
+  const before=fs.readFileSync(file);relay.syncLocalSnapshot();await relay.flush();
+  const prices=()=>calls.filter(c=>c.route.endsWith('pos-prices'));
+  assert.equal(prices()[0].data.observedAt,originalAt);assert.deepEqual(fs.readFileSync(file),before);
+  at+=60001;relay.syncLocalSnapshot();await relay.flush();assert.equal(prices().at(-1).data.observedAt,originalAt);
+  fs.writeFileSync(file,JSON.stringify({...settings,printer:'unrelated-change'}));fs.utimesSync(file,new Date(at),new Date(at));
+  at+=60001;relay.syncLocalSnapshot();await relay.flush();assert.equal(prices().at(-1).data.observedAt,originalAt);
+  relay=create({ledger,config,now:()=>at,bridge:{async request(route,method,data){calls.push({route,data});return{success:true};}}});relay.syncLocalSnapshot();await relay.flush();assert.equal(prices().at(-1).data.observedAt,originalAt,'restart retains the original observation');
+  await relay.accept('prices',{prices:settings});assert.equal(prices().at(-1).data.observedAt,at,'live POS notification is a real observation');
+  const liveAt=at;at+=60001;relay.syncLocalSnapshot();await relay.flush();assert.equal(prices().at(-1).data.observedAt,liveAt,'file reread cannot downgrade a recent matching live POS observation');
+  at+=60001;const changed={...settings,price_sell_9999:14100000};fs.writeFileSync(file,JSON.stringify(changed));fs.utimesSync(file,new Date(at),new Date(at));
+  relay.syncLocalSnapshot();await relay.flush();assert.equal(prices().at(-1).data.observedAt,at);assert.equal(prices().at(-1).data.prices.price_sell_9999,14100000);
+  assert(!JSON.stringify(calls).includes('NEVER-SEND'));assert.deepEqual(JSON.parse(fs.readFileSync(file)),changed);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
 test('explicit loopback cutover accepts only the selected POS existing token, leaves settings unchanged and never forwards it', async()=>{
     const dir=fs.mkdtempSync(path.join(os.tmpdir(),'kbl-local-cutover-'));
     try {

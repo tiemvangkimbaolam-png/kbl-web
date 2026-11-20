@@ -7,8 +7,9 @@ import { createRequire } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
 import { webcrypto, createHash } from 'node:crypto';
 import {seal} from '../lib/kbl/social-core.mjs';
+import {deriveCloudPrices} from '../lib/kbl/cloud-price-core.mjs';
 const { build } = createRequire(fs.realpathSync('node_modules/wrangler/package.json'))('esbuild');
-let G, P, POS, PLAN, PUB, GQ, STANDBY, TIKTOK, db;
+let G, P, POS, PLAN, PUB, GQ, STANDBY, TIKTOK, SHOP, db;
 const env = {}, realFetch = globalThis.fetch, realNow = Date.now;
 const at = Date.parse('2026-10-27T01:02:00Z'); // 08:02 in Vietnam; fixtures only.
 const value = { price_buy_9999: 10000001, price_sell_9999: 10200003,price_buy_980:9900001,price_sell_980:10100003,price_buy_610:6100001,price_sell_610:6500003, price_buy_750: 7500001, price_sell_750: 7800003 };
@@ -22,11 +23,11 @@ before(async () => {
     globalThis.crypto ||= webcrypto;
     globalThis.__KBL_GOLD_TEST_ENV = env;
     fs.mkdirSync('.sites-runtime', { recursive: true });
-    await build({ stdin: { contents: "export * as G from './lib/kbl/gold'; export * as P from './lib/kbl/pipeline'; export * as POS from './lib/kbl/pos'; export * as PLAN from './lib/kbl/publication-plan'; export * as PUB from './lib/kbl/publishing'; export * as GQ from './lib/kbl/gold-queue'; export * as STANDBY from './lib/kbl/publication-standby'; export * as TIKTOK from './lib/kbl/tiktok-delivery';", resolveDir: process.cwd(), loader: 'ts' }, outfile: '.sites-runtime/gold-pipeline.mjs', bundle: true, format: 'esm', platform: 'node', plugins: [{ name: 'test-env', setup(b) {
+    await build({ stdin: { contents: "export * as G from './lib/kbl/gold'; export * as P from './lib/kbl/pipeline'; export * as POS from './lib/kbl/pos'; export * as PLAN from './lib/kbl/publication-plan'; export * as PUB from './lib/kbl/publishing'; export * as GQ from './lib/kbl/gold-queue'; export * as STANDBY from './lib/kbl/publication-standby'; export * as TIKTOK from './lib/kbl/tiktok-delivery'; export * as SHOP from './lib/kbl/shop-prices';", resolveDir: process.cwd(), loader: 'ts' }, outfile: '.sites-runtime/gold-pipeline.mjs', bundle: true, format: 'esm', platform: 'node', plugins: [{ name: 'test-env', setup(b) {
         b.onResolve({ filter: /^cloudflare:workers$/ }, () => ({ path: 'env', namespace: 'test-env' }));
         b.onLoad({ filter: /.*/, namespace: 'test-env' }, () => ({ contents: 'export const env=globalThis.__KBL_GOLD_TEST_ENV;', loader: 'js' }));
     } }] });
-    ({ G, P, POS, PLAN, PUB, GQ, STANDBY, TIKTOK } = await import(pathToFileURL(path.resolve('.sites-runtime/gold-pipeline.mjs')).href + '?v=' + realNow()));
+    ({ G, P, POS, PLAN, PUB, GQ, STANDBY, TIKTOK, SHOP } = await import(pathToFileURL(path.resolve('.sites-runtime/gold-pipeline.mjs')).href + '?v=' + realNow()));
 });
 beforeEach(() => {
     Date.now = () => at;
@@ -46,7 +47,40 @@ beforeEach(() => {
     for (const [id, provider, roles] of [['writer', 'chatgpt', ['write', 'image']], ['reviewer', 'claude', ['review', 'image-review']]]) record('account', id, { workerId: 'win', enabled: true, provider, roles });
     globalThis.fetch = async () => { throw Error('Gold POS snapshot must not fabricate an HTTP source retrieval'); };
 });
-afterEach(() => { db.close(); Date.now = realNow; globalThis.fetch = realFetch; });
+afterEach(() => { db.close(); Date.now = realNow; globalThis.fetch = realFetch;delete env.KBL_PRICE_ENCRYPTION_KEY; });
+
+async function cloudFixture(){
+ const relayUrl='https://script.google.com/macros/s/FIXTURE_CLOUD_PRICE_123456/exec',relayToken='FIXTURE_ONLY_NOT_A_SECRET',markupVnd=100000,spreads={'9999':300000,'980':300000,'750':500000,'610':400000,'585':500000,'416':500000};
+ env.KBL_PRICE_ENCRYPTION_KEY='a'.repeat(64);
+ record('cloud-price-config','main',{enabled:true,workerId:'win',revision:1,markupVnd,pollMs:60000,spreads,vault:await seal({relayUrl,relayToken},env.KBL_PRICE_ENCRYPTION_KEY,'kbl-cloud-price-config:1')});
+ const configIdentity=createHash('sha256').update(JSON.stringify({version:1,relayUrl,relayToken,markupVnd,spreads,enabled:true})).digest('hex');
+ record('cloud-price-state','main',{lastCheckAt:at-1000,lastError:null});
+ record('cloud-price-snapshot','main',{...deriveCloudPrices('140000',markupVnd,spreads),fetchedAt:at-1000,observedAt:null,configIdentity});
+}
+
+test('stale POS plus new receipt selects the same configured cloud quote for the board and scheduled local edition',async()=>{
+ await price(value,at-12*3600000);await cloudFixture();
+ const posBefore=db.prepare("SELECT data FROM records WHERE kind='price' ORDER BY id").all(),selected=await SHOP.readShopPrices();assert.equal(selected.source,'cloud-shop');
+ const captured=await G.captureGoldSlot(at),story=stored('story',captured.storyId);assert.equal(captured.captured,true);assert.equal(story.priceSnapshot.snapshotKind,'cloud-shop');
+ assert.deepEqual(story.priceSnapshot.rows,selected.prices.map(({code,label,buy,sell,unit})=>({code,label,buy,sell,unit})));
+ const research=JSON.parse(row('research',captured.storyId).result);assert.equal(research.evidenceKind,'cloud-price-snapshot');assert.equal(research.sourceEvidence[0].verifiedBy,'cloud-relay-pos-config');assert.match(research.items[0].excerpt,/Lấy từ Relay/);
+ await P.tick({housekeeping:false});assert.equal(row('write',captured.storyId).owner,'local-data-template');assert.equal(row('review',captured.storyId).owner,'local-data-validator');assert.match(JSON.parse(row('write',captured.storyId).result).summary,/14\.100\.000/);
+ db.prepare("UPDATE records SET data=json_set(data,'$.rows[0].sell',14200000),version=version+1 WHERE kind='cloud-price-snapshot'").run();
+ assert.equal((await G.captureGoldSlot(at+1000)).duplicate,true);assert.deepEqual(stored('story',captured.storyId),story);assert.deepEqual(db.prepare("SELECT data FROM records WHERE kind='price' ORDER BY id").all(),posBefore);
+});
+
+test('fresh POS stays authoritative; stale, failed, disabled or wrong-binding cloud cannot seed a fresh edition',async()=>{
+ await price();await cloudFixture();assert.equal((await G.currentSnapshot(at)).source,'POS Kim Bảo Lâm');
+ await price(value,at-12*3600000,2);
+ for(const mutate of ["UPDATE records SET data=json_set(data,'$.lastError','source failed') WHERE kind='cloud-price-state'","UPDATE records SET data=json_set(data,'$.lastError',NULL) WHERE kind='cloud-price-state'; UPDATE records SET data=json_set(data,'$.fetchedAt',1) WHERE kind='cloud-price-snapshot'","UPDATE records SET data=json_set(data,'$.fetchedAt',"+(at-1000)+") WHERE kind='cloud-price-snapshot'; UPDATE records SET data=json_set(data,'$.enabled',json('false')) WHERE kind='cloud-price-config'","UPDATE records SET data=json_set(data,'$.enabled',json('true'),'$.workerId','different') WHERE kind='cloud-price-config'"]){db.exec(mutate);assert.equal(await G.currentSnapshot(at),null);}
+ assert.equal((await G.captureGoldSlot(at)).waiting,true);assert.equal(db.prepare('SELECT COUNT(*) n FROM jobs').get().n,0);
+});
+
+test('cloud config change between read and atomic capture prevents stale-policy publication',async()=>{
+ await price(value,at-12*3600000);await cloudFixture();const batch=env.DB.batch;
+ env.DB.batch=async statements=>{db.prepare("UPDATE records SET version=version+1,data=json_set(data,'$.enabled',json('false')) WHERE kind='cloud-price-config'").run();return batch(statements);};
+ const result=await G.captureGoldSlot(at);assert.equal(result.waiting,true);assert.equal(result.reason,'snapshot-changed-or-quota');assert.equal(edition().captured_at,null);assert.equal(db.prepare('SELECT COUNT(*) n FROM jobs').get().n,0);
+});
 
 test('fixed gold schedule captures only the due19:30 slot, stays idempotent after price change and does not pile behind a held story',async()=>{
  db.prepare("UPDATE records SET data=json_set(data,'$.publicationCadence','scheduled-and-events-v1','$.goldSchedule',json('[\"08:00\",\"13:00\",\"19:30\"]')) WHERE kind='settings'").run();

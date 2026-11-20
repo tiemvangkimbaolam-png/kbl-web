@@ -11,11 +11,12 @@ async function stage(storyId:string,name:string,owner:string,result:any){
 export async function prepareLocalContent(story:any){
  if(!localKind(story))return false;
  const research=await sql().prepare("SELECT * FROM jobs WHERE story_id=? AND stage='research' AND status='complete'").bind(story.id).first<any>();
- if(!research||research.owner!==(story.kind==='gold'?'pos-readonly':'pos-product'))return false;
+ const cloud=story.kind==='gold'&&story.priceSnapshot?.snapshotKind==='cloud-shop';
+ if(!research||research.owner!==(story.kind==='gold'?(cloud?'cloud-price-config':'pos-readonly'):'pos-product'))return false;
  const evidence=JSON.parse(research.result),copy=localTemplateCopy(story,evidence);
- if(story.kind==='gold'&&(!evidence.sourceEvidence?.some((e:any)=>e.kind==='pos-price-snapshot'&&e.verifiedBy==='pos-import-contract'&&e.contentHash)||evidence.sourceEvidence[0].contentHash!==await sha(JSON.stringify(story.priceSnapshot))))throw Error('Thiếu hash bằng chứng POS của bảng giá local.');
+ if(story.kind==='gold'&&(!evidence.sourceEvidence?.some((e:any)=>e.kind===(cloud?'cloud-price-snapshot':'pos-price-snapshot')&&e.verifiedBy===(cloud?'cloud-relay-pos-config':'pos-import-contract')&&e.contentHash)||evidence.sourceEvidence[0].contentHash!==await sha(JSON.stringify(story.priceSnapshot))))throw Error('Thiếu hash bằng chứng nguồn của bảng giá local.');
  if(!await stage(story.id,'write','local-data-template',copy))return false;
- return stage(story.id,'review','local-data-validator',{approved:true,reason:'Đối soát tự động: nội dung mẫu cố định khớp bản chụp POS và hash nguồn. Không sử dụng hoặc giả lập lượt duyệt AI.'});
+ return stage(story.id,'review','local-data-validator',{approved:true,reason:'Đối soát tự động: nội dung mẫu cố định khớp bản chụp giá/kho và hash nguồn. Không sử dụng hoặc giả lập lượt duyệt AI.'});
 }
 export async function validateLocalImages(story:any,rows:any[]){
  if(!localKind(story)||!Array.isArray(rows)||rows.length!==(story.kind==='gold'?2:productImageCount(story))||new Set(rows.map(r=>r.assetId)).size!==rows.length)throw Error('Bộ thẻ/ảnh local chưa đủ.');

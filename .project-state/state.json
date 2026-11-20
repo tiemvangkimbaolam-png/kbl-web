@@ -5,27 +5,27 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Owner gold3slots, daily staggered product and news08/events; keep actual review gates and no TikTok bypass.",
+      "note": "Owner-authorized source freshness repair: keep source time, fresh configured cloud fallback, immutable captured editions and protected POS.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "e0ad488892fd20637ce96bcdbdef4edd92310c6adc2f5859dc601cc8a9250ec8",
-          "bytes": 19407
+          "sha256": "9587277baf252ece72e3e095c7562518aadfbb4f30356e3839111b4c510692be",
+          "bytes": 21083
         }
       ],
-      "at": "2026-11-09T14:29:59.250518+00:00"
+      "at": "2026-11-20T03:24:10.502567+00:00"
     },
     "build": {
       "status": "done",
-      "note": "435 tests and types/build pass; fixed schedule/idempotency/freshness/RSS quota/oneSKU verified by fixtures.",
+      "note": "91 relevant tests pass; Cloudflare build/backend types pass. Unchanged full-repo Remotion type issue recorded. Installed idle relay selects fresh cloud; POS hash unchanged.",
       "evidence": [
         {
-          "path": "docs\\PUBLICATION_CADENCE_VERIFICATION_20261109.json",
-          "sha256": "4b9593b27ba762e5b083ffa59f0df7d5e9a4972fe2b1d0db2ae5435567f30724",
-          "bytes": 4406
+          "path": "docs\\PRICE_SOURCE_FRESHNESS_20261120.json",
+          "sha256": "5d6c1d3c2f9289c8d88c75b986f8334678e8e720bd17413e507ad9bc49786ef3",
+          "bytes": 839
         }
       ],
-      "at": "2026-11-09T14:29:59.383873+00:00"
+      "at": "2026-11-20T03:29:01.691017+00:00"
     },
     "demonstrate": {
       "status": "in_progress",
@@ -57,7 +57,7 @@
       "at": "2026-11-19T10:05:28.781652+00:00"
     }
   },
-  "next_action": "D1 quota fix is deployed and live-verified; retain all unrelated pending work. Recheck full-day Metrics during a later authorized session.",
+  "next_action": "Deploy tested scheduled cloud fallback and verify browser/public endpoint.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -682,9 +682,21 @@
       "stage": "integrate",
       "status": "done",
       "note": "D1 queue-head scans reduced 329/217/310 to 3/3/4 actual rows, same results. Migration0005,109tests and Cloudflare build pass; version769f1ef5 live; health200 and fresh POS quotes."
+    },
+    {
+      "at": "2026-11-20T03:24:10.502567+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner-authorized source freshness repair: keep source time, fresh configured cloud fallback, immutable captured editions and protected POS."
+    },
+    {
+      "at": "2026-11-20T03:29:01.691017+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "91 relevant tests pass; Cloudflare build/backend types pass. Unchanged full-repo Remotion type issue recorded. Installed idle relay selects fresh cloud; POS hash unchanged."
     }
   ],
-  "updated_at": "2026-11-19T10:05:28.781652+00:00",
+  "updated_at": "2026-11-20T03:29:01.691017+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",

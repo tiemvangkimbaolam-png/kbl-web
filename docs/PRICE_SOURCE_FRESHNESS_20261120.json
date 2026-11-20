@@ -1,0 +1,18 @@
+{
+  "fixtureTestsPassed": 91,
+  "fixtureTestsFailed": 0,
+  "cloudflareBuild": "passed",
+  "backendTypeCheck": "passed",
+  "fullRepositoryTypeCheck": "pre-existing unchanged windows/remotion/src/Root.tsx:7 TS2558; not repaired in this scope",
+  "installedRelaySha256": "0d0fde11f41537b3297762a78e40bbe215415ec9f0682b7a2b82b7ff16469802",
+  "posSettingsHashUnchanged": true,
+  "livePriceVerification": {
+    "checkedAt": "2026-11-20T03:26:42.793Z",
+    "http": 200,
+    "source": "cloud-shop",
+    "stale": false
+  },
+  "scheduledGoldFallback": "SQLite/API/local-template fixture verified. Future real scheduled edition not yet observed.",
+  "deployment": "pending",
+  "protected": ["POS data and formulas", "DNS and resource bindings", "08:00/13:00/19:30 schedule", "frozen editions and publishing receipts", "per-platform consent rules"]
+}

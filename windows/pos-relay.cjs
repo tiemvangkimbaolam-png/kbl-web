@@ -2,11 +2,11 @@
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), os = require('node:os'), C = require('./pos-contract.cjs');
 const hash = v => crypto.createHash('sha256').update(typeof v === 'string' || Buffer.isBuffer(v) ? v : JSON.stringify(v)).digest('hex');
 const supported = new Set(['prices', 'inventory', 'pawn', 'warranty-sale', 'transaction-event', 'cloud-price-config']);
-function readOnlyJSON(root, name, limit = 3 * 1024 * 1024) {
+function readOnlyJSON(root, name, limit = 3 * 1024 * 1024, withStamp = false) {
     const base = fs.realpathSync(root), filename = path.join(base, name), real = fs.realpathSync(filename);
     if (!real.startsWith(base + path.sep) || fs.lstatSync(filename).isSymbolicLink()) throw Error('Không đọc liên kết ra ngoài thư mục POS.');
     const fd = fs.openSync(filename, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
-    try { const stat = fs.fstatSync(fd); if (!stat.isFile() || stat.size > limit) throw Error('File POS quá lớn hoặc không hợp lệ.'); return JSON.parse(fs.readFileSync(fd, 'utf8')); }
+    try { const stat = fs.fstatSync(fd); if (!stat.isFile() || stat.size > limit) throw Error('File POS quá lớn hoặc không hợp lệ.'); const data=JSON.parse(fs.readFileSync(fd, 'utf8')),after=fs.fstatSync(fd); if(stat.mtimeMs!==after.mtimeMs||stat.size!==after.size)throw Error('File POS đang thay đổi; đọc lại ở lượt kế tiếp.'); return withStamp?{data,modifiedAt:Math.floor(stat.mtimeMs)}:data; }
     finally { fs.closeSync(fd); }
 }
 function readPhoto(root, sku, cachedIndex) {
@@ -133,7 +133,7 @@ function create({ ledger, bridge, config, now = Date.now }) {
             } catch { return item; }
         }) };
     }
-    function project(operation, input) {
+    function project(operation, input, fileObservation) {
         if (operation === 'cloud-price-config') {
             let candidate = input?.config;
             if (candidate?.enabled === true && candidate.spreads === undefined) {
@@ -155,7 +155,20 @@ function create({ ledger, bridge, config, now = Date.now }) {
         }
         if (operation === 'prices') {
             const p = C.prices(input); ledger.set('pos-prices', p.values);
-            return enqueue('prices', 'pos-prices', { prices: p.values, observedAt: now() });
+            // Rereading a saved file is not a new price observation. Keep the
+            // original time even when unrelated POS settings are saved later.
+            let observedAt=now();
+            if(fileObservation){
+                const digest=hash(p.values),previous=ledger.get('pos-file-price-observation');
+                observedAt=previous?.digest===digest?Math.min(previous.observedAt,fileObservation.modifiedAt):fileObservation.modifiedAt;
+                if(!Number.isSafeInteger(observedAt)||observedAt<1)throw Error('Thiếu thời điểm gốc của giá POS đã lưu.');
+                ledger.set('pos-file-price-observation',{digest,observedAt});
+                const live=ledger.get('pos-live-price-observation');
+                if(live?.digest===digest&&live.observedAt>observedAt&&now()-live.observedAt<=300000)observedAt=live.observedAt;
+            }else{
+                ledger.set('pos-live-price-observation',{digest:hash(p.values),observedAt});
+            }
+            return enqueue('prices', 'pos-prices', { prices: p.values, observedAt });
         }
         if (operation === 'inventory') {
             const products = C.inventory(input, ledger.get('pos-prices') || {});
@@ -263,11 +276,11 @@ function create({ ledger, bridge, config, now = Date.now }) {
         nextLocalRead = now() + 60000;
         // No POS module is loaded/executed. Read only two known JSON files;
         // credentials, purchase costs and customer databases never leave Windows.
-        let settings, p;
-        try { settings = readOnlyJSON(dataRoot(), 'settings.json'); }
+        let settings, p, savedSettings;
+        try { savedSettings = readOnlyJSON(dataRoot(), 'settings.json',3*1024*1024,true);settings=savedSettings.data; }
         catch { ledger.set('pos-last-error', 'Chưa đọc được settings.json của POS; kiểm tra tệp JSON và đường dẫn data.'); }
         if (settings) {
-            try { p = C.prices({ prices: settings }); project('prices', { prices: p.values }); }
+            try { p = C.prices({ prices: settings }); project('prices', { prices: p.values },savedSettings); }
             catch { ledger.set('pos-last-error', 'Bảng giá POS chưa hợp lệ; giữ giá đã xác nhận trước đó.'); }
             try {
                 if (settings.google_price_auto_enabled === true && !p) throw Error('Thiếu bảng giá');
