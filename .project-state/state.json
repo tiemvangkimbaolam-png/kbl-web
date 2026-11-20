@@ -17,15 +17,15 @@
     },
     "build": {
       "status": "done",
-      "note": "91 relevant tests pass; Cloudflare build/backend types pass. Unchanged full-repo Remotion type issue recorded. Installed idle relay selects fresh cloud; POS hash unchanged.",
+      "note": "91tests,Cloudflare build and backend types passed. Full-repo unchanged Remotion issue recorded. Evidence finalized after deployment and live checks.",
       "evidence": [
         {
           "path": "docs\\PRICE_SOURCE_FRESHNESS_20261120.json",
-          "sha256": "5d6c1d3c2f9289c8d88c75b986f8334678e8e720bd17413e507ad9bc49786ef3",
-          "bytes": 839
+          "sha256": "88fe6df149d53dfb9f2dcbd92b241e511f9aa69b20489dc7d5967b010ef90cce",
+          "bytes": 1526
         }
       ],
-      "at": "2026-11-20T03:29:01.691017+00:00"
+      "at": "2026-11-20T03:34:36.715465+00:00"
     },
     "demonstrate": {
       "status": "in_progress",
@@ -52,7 +52,7 @@
       "at": "2026-11-20T03:32:49.028791+00:00"
     }
   },
-  "next_action": "Preserve fixed schedule and verify next real slot on a subsequent authorized inspection; no forced test post.",
+  "next_action": "Price freshness repair complete; future scheduled receipts remain separately observable, no forced publication.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -695,9 +695,15 @@
       "stage": "integrate",
       "status": "done",
       "note": "Version5323be82 live; idle worker reloaded, original POS settings hash unchanged; website uses fresh configured cloud and homepage time advances. Scheduled cloud capture verified in fixtures; next live slot remains not_tested."
+    },
+    {
+      "at": "2026-11-20T03:34:36.715465+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "91tests,Cloudflare build and backend types passed. Full-repo unchanged Remotion issue recorded. Evidence finalized after deployment and live checks."
     }
   ],
-  "updated_at": "2026-11-20T03:32:49.028791+00:00",
+  "updated_at": "2026-11-20T03:34:36.715465+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
