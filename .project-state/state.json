@@ -41,23 +41,18 @@
     },
     "integrate": {
       "status": "done",
-      "note": "D1 queue-head scans reduced 329/217/310 to 3/3/4 actual rows, same results. Migration0005,109tests and Cloudflare build pass; version769f1ef5 live; health200 and fresh POS quotes.",
+      "note": "Version5323be82 live; idle worker reloaded, original POS settings hash unchanged; website uses fresh configured cloud and homepage time advances. Scheduled cloud capture verified in fixtures; next live slot remains not_tested.",
       "evidence": [
         {
-          "path": "docs\\D1_READ_BUDGET_20261119.json",
-          "sha256": "3a5982121e7144011547318161a23fb92525edc34e33c841a01f8ba0e937ee41",
-          "bytes": 4229
-        },
-        {
-          "path": "docs\\D1_READ_BUDGET_20261119.md",
-          "sha256": "f9cc0cf7a8641f5d088b295d3893a0d40908a8bb5a3d047f7ddecd4b35b7bd67",
-          "bytes": 4353
+          "path": "docs\\PRICE_SOURCE_FRESHNESS_20261120.json",
+          "sha256": "88fe6df149d53dfb9f2dcbd92b241e511f9aa69b20489dc7d5967b010ef90cce",
+          "bytes": 1526
         }
       ],
-      "at": "2026-11-19T10:05:28.781652+00:00"
+      "at": "2026-11-20T03:32:49.028791+00:00"
     }
   },
-  "next_action": "Deploy tested scheduled cloud fallback and verify browser/public endpoint.",
+  "next_action": "Preserve fixed schedule and verify next real slot on a subsequent authorized inspection; no forced test post.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -694,9 +689,15 @@
       "stage": "build",
       "status": "done",
       "note": "91 relevant tests pass; Cloudflare build/backend types pass. Unchanged full-repo Remotion type issue recorded. Installed idle relay selects fresh cloud; POS hash unchanged."
+    },
+    {
+      "at": "2026-11-20T03:32:49.028791+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Version5323be82 live; idle worker reloaded, original POS settings hash unchanged; website uses fresh configured cloud and homepage time advances. Scheduled cloud capture verified in fixtures; next live slot remains not_tested."
     }
   ],
-  "updated_at": "2026-11-20T03:29:01.691017+00:00",
+  "updated_at": "2026-11-20T03:32:49.028791+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",

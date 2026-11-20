@@ -7,12 +7,35 @@
   "installedRelaySha256": "0d0fde11f41537b3297762a78e40bbe215415ec9f0682b7a2b82b7ff16469802",
   "posSettingsHashUnchanged": true,
   "livePriceVerification": {
-    "checkedAt": "2026-11-20T03:26:42.793Z",
+    "checkedAt": "2026-11-20T03:31:02.411194Z",
     "http": 200,
     "source": "cloud-shop",
-    "stale": false
+    "sourceAt": 1795145431699,
+    "stale": false,
+    "rows": 6,
+    "gold9999": {
+      "buy": 11486000,
+      "sell": 11786000,
+      "capturedAt": 1795145431699,
+      "source": "Google BK/ASK",
+      "stale": false
+    }
   },
   "scheduledGoldFallback": "SQLite/API/local-template fixture verified. Future real scheduled edition not yet observed.",
-  "deployment": "pending",
-  "protected": ["POS data and formulas", "DNS and resource bindings", "08:00/13:00/19:30 schedule", "frozen editions and publishing receipts", "per-platform consent rules"]
+  "deployment": "5323be82-26eb-4ce5-a302-06b030d4d0a4",
+  "protected": [
+    "POS data and formulas",
+    "DNS and resource bindings",
+    "08:00/13:00/19:30 schedule",
+    "frozen editions and publishing receipts",
+    "per-platform consent rules"
+  ],
+  "browserVerified": "Homepage updated from10:28 to10:30 automatically; six-row price page source is Google BK/ASK. Screenshot captured from actual website.",
+  "browserScreenshotSha256": "a01f01b75585938261a565e77807952e3bd23ddfc8361c4dd575ac2f97a00d3b",
+  "scheduledInvocation": {
+    "outcome": "ok",
+    "cron": "* * * * *",
+    "at": 1795145551753,
+    "exceptionCount": 0
+  }
 }
