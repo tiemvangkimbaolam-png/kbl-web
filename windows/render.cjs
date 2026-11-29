@@ -153,7 +153,7 @@ async function render({ job, lease, bridge, config, workDir }) {
     // Gold/product videos contain the complete approved card. News keeps its
     // existing renderer; no live-price lookup can replace a card mid-render.
     const renderer = !snapshotCards && tools.remotion && tools.chrome && config.renderer !== 'ffmpeg' ? 'remotion' : 'ffmpeg';
-    const inputHash = crypto.createHash('sha256').update(JSON.stringify({ version: 5, ...(snapshotCards ? { cardTheme: require('./cards.cjs').THEME_VERSION, captionTheme: 1 } : {}), renderer, kind:job.context.story?.kind, company:job.context.company,products:job.context.story?.productSnapshots||null,images: images.map(x => x.assetId), script: write.script, voice: voice.VOICE, rate: captions.pace(write.script), width: 1080, height: 1920, fps: renderer === 'remotion' ? 30 : 24, font: process.platform === 'win32' ? 'Arial' : 'DejaVu Sans' })).digest('hex');
+    const inputHash = crypto.createHash('sha256').update(JSON.stringify({ version: 5, ...(apiNews ? { newsVisual: require('./news-motion.cjs').signature() } : {}), ...(snapshotCards ? { cardTheme: require('./cards.cjs').THEME_VERSION, captionTheme: 1 } : {}), renderer, kind:job.context.story?.kind, company:job.context.company,products:job.context.story?.productSnapshots||null,images: images.map(x => x.assetId), script: write.script, voice: voice.VOICE, rate: captions.pace(write.script), width: 1080, height: 1920, fps: renderer === 'remotion' ? 30 : 24, font: process.platform === 'win32' ? 'Arial' : 'DejaVu Sans' })).digest('hex');
     const dir = path.join(workDir, storyId, inputHash);
     fs.mkdirSync(dir, { recursive: true });
     for (let i = 0; i < images.length; i++) {
@@ -177,6 +177,7 @@ async function render({ job, lease, bridge, config, workDir }) {
     if (process.platform === 'win32')
         ass = ass.replace(/DejaVu Sans/g, 'Arial');
     if (snapshotCards) ass = ass.replace(/^Style: News,.*$/m, 'Style: News,Arial,42,&H002D4D9B,&H00432C10,&H00FBFDFF,&HFFFBFDFF,1,0,0,0,100,100,0,0,1,0,0,2,80,80,142,1');
+    if (apiNews) ass = ass.replace(/^Style: News,.*$/m, 'Style: News,Arial,48,&H00FFFFFF,&H0070AAD8,&H00432C10,&HFF432C10,1,0,0,0,100,100,0,0,1,2,0,2,84,84,340,1');
     fs.writeFileSync(path.join(dir, 'captions.ass'), ass, 'utf8');
     const output = path.join(dir, 'video.mp4'), receiptFile = path.join(dir, 'render-receipt.json'), half = duration / images.length;
     const building = path.join(dir, renderer === 'remotion' ? 'video.remotion.mp4' : 'video.building.mp4');
@@ -199,6 +200,8 @@ async function render({ job, lease, bridge, config, workDir }) {
                 fs.copyFileSync(path.join(__dirname, 'remotion', 'src', file), path.join(sourceDir, file));
             const maxRate = Math.max(650000, Math.min(2400000, Math.round(159000000 / duration - 128000))), bitrate = Math.round(maxRate / 1000) + 'k';
             await run(process.execPath, [tools.remotion.cli, 'render', path.join(sourceDir, 'index.ts'), 'KBLVideo', building, '--props=' + propsFile, '--public-dir=' + dir, '--codec=h264', '--video-bitrate=' + bitrate, '--audio-bitrate=128k', '--concurrency=2', '--browser-executable=' + tools.chrome, '--log=error'], tools.remotion.dir, 45);
+        } else if (apiNews) {
+            await require('./news-motion.cjs').render({ dir, ffmpeg: tools.ffmpeg, run, write, timings: speech.timings, duration, at: job.context.story.editionAt });
         } else {
             const filter = portraitFilter(images.length, snapshotCards) + ',subtitles=captions.ass[v]';
             await run(tools.ffmpeg, ['-y', '-nostdin', ...sceneFiles.flatMap(file=>['-loop','1','-t',String(half),'-i',file]), '-i', 'voice.mp3', '-filter_complex', filter, '-map', '[v]', '-map', images.length+':a', '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast', '-crf', '25', '-maxrate', '1200k', '-bufsize', '2400k', '-c:a', 'aac', '-b:a', '128k', '-pix_fmt', 'yuv420p', '-af', 'apad', '-t', String(duration), '-movflags', '+faststart', 'video.building.mp4'], dir);

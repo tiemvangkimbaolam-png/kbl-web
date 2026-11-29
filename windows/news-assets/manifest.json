@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "generatedAt": "2026-11-29",
+      "generator": "OpenAI image_gen",
+      "file": "gold.png",
+      "topic": "gold",
+      "label": "Ảnh minh họa AI · không phải ảnh sự kiện",
+      "sha256": "d1e9709870698c29005c64d4b9448c593162483b7feef6569b71ce7b58d00bc9"
+    },
+    {
+      "generatedAt": "2026-11-29",
+      "generator": "OpenAI image_gen",
+      "file": "economy.png",
+      "topic": "economy",
+      "label": "Ảnh minh họa AI · không phải ảnh sự kiện",
+      "sha256": "2fa82132628107cca3f010c0212c1ff629bcf30a50d111950293ab14dcc13cd8"
+    },
+    {
+      "generatedAt": "2026-11-29",
+      "generator": "OpenAI image_gen",
+      "file": "shipping.png",
+      "topic": "shipping",
+      "label": "Ảnh minh họa AI · không phải ảnh sự kiện",
+      "sha256": "1781d1694b658975e2f399c135c7b648dc7b86641cbce38d4f164c6a2a4a1aab"
+    }
+  ],
+  "version": "news-illustrated-motion-v1"
+}
