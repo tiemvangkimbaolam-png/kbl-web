@@ -46,18 +46,18 @@
     },
     "integrate": {
       "status": "in_progress",
-      "note": "Deployment4e3c096f live; YouTube OAuth/automatic public receipt and TikTok refresh verified. Google audience change held by auto-review pending owner approval; TikTok unattended publishing not claimed.",
+      "note": "News released and enabled. Protected settings compared exact. First actual Gemini4-argon call timed out; lease retained. Owner approved two fresh text attempts; fast-model discovery and retry policy deployed fa56283e. Actual voice/video/platform receipts still pending.",
       "evidence": [
         {
-          "path": "docs\\SITE_FONT_GOLD_VIDEO_20261129.json",
-          "sha256": "5e4dfaef4f5c2d46d3b3c82cf59e11c15bd54a72d57ae6753364aced1659c426",
-          "bytes": 3826
+          "path": "docs\\NEWS_API_LOCAL_20261129.md",
+          "sha256": "1ca0ddfa50cc73bdd977b4ce95a51fa0c2d86424b3688c092d1998e89f5b10b5",
+          "bytes": 5461
         }
       ],
-      "at": "2026-11-29T08:02:07.623932+00:00"
+      "at": "2026-11-29T09:55:07.928930+00:00"
     }
   },
-  "next_action": "Inspect native cards; package, integrate, deploy news code; enable owner news switch and verify actual video/receipts.",
+  "next_action": "Verify actual recovered news sources, API draft/review, local cards/voice/video and channel receipts; package source after final evidence.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -778,9 +778,15 @@
       "stage": "build",
       "status": "in_progress",
       "note": "News API/local code and 70 fixture tests passed; no production changes yet. Gold/product regression checks passed."
+    },
+    {
+      "at": "2026-11-29T09:55:07.928930+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "News released and enabled. Protected settings compared exact. First actual Gemini4-argon call timed out; lease retained. Owner approved two fresh text attempts; fast-model discovery and retry policy deployed fa56283e. Actual voice/video/platform receipts still pending."
     }
   ],
-  "updated_at": "2026-11-29T09:35:38.936180+00:00",
+  "updated_at": "2026-11-29T09:55:07.928930+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
