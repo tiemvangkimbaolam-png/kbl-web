@@ -5,15 +5,15 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Owner scoped work to daily news video using existing Gemini/Groq APIs and local worker; approved at most two fresh text attempts retaining original. Gold, products, POS, credentials and uncertain publication jobs protected.",
+      "note": "Owner requested clear automation/image provenance and website-matching ivory/copper background. Native worker selects from three pre-generated reusable AI illustrations; no new image per story. Preserve news content, schedules, gold/products/POS and existing receipts.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "306bc59a0df97115b14109de105d2205d4080ea4b8c9dedfe20ec3f2f7654b74",
-          "bytes": 24377
+          "sha256": "0674ac92a8a5d5d78bb5754808d3433bfdc5e96d9eec7977938910330f1e24d5",
+          "bytes": 25601
         }
       ],
-      "at": "2026-11-29T13:39:50.142390+00:00"
+      "at": "2026-11-29T14:11:10.994070+00:00"
     },
     "build": {
       "status": "done",
@@ -41,18 +41,18 @@
     },
     "integrate": {
       "status": "done",
-      "note": "Installed API-news illustrated renderer and three hashed reusable AI illustrations. Actual installed renderer produced46s1080x1920 H264/AAC nine-shot video using real cached speech/boundaries and local-only upload adapter; 107 tests passed. Hidden worker restarted idle, online/render capability and existing startup shortcut verified. Download package deployed15d843f2. No old public news reposted; next08:00 not_tested. Gold/products/POS preserved.",
+      "note": "Ivory/copper v2 installed idle and hidden worker restarted. Actual installed renderer produced46s1080x1920 H264/AAC preview,3,988,548bytes with unchanged real cached voice/captions. Five motion tests passed; actual frame visually inspected. Download package deployed33449f34. No old story reposted; future08:00 not_tested.",
       "evidence": [
         {
           "path": "docs\\NEWS_MOTION_20261129.md",
-          "sha256": "b40e4907dbf3df8338bbad404800d167cdebda473ac99688af72aa05d8433e66",
-          "bytes": 3931
+          "sha256": "39287b9c317251399740b0fb76e9bdbb0ce27a2d91644aced87892057a9f1eed",
+          "bytes": 5297
         }
       ],
-      "at": "2026-11-29T13:56:23.525636+00:00"
+      "at": "2026-11-29T14:11:11.101290+00:00"
     }
   },
-  "next_action": "Keep native hidden worker and existing cron running. No Codex needed for new news. Observe future scheduled receipts through normal Admin; preserve OAuth/TikTok gates and uncertain records.",
+  "next_action": "Native worker uses ivory/copper automatically for future API news; keep machine/network available. Image set reused, not freshly generated per article. Existing OAuth/TikTok gates retained.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -809,9 +809,21 @@
       "stage": "integrate",
       "status": "done",
       "note": "Installed API-news illustrated renderer and three hashed reusable AI illustrations. Actual installed renderer produced46s1080x1920 H264/AAC nine-shot video using real cached speech/boundaries and local-only upload adapter; 107 tests passed. Hidden worker restarted idle, online/render capability and existing startup shortcut verified. Download package deployed15d843f2. No old public news reposted; next08:00 not_tested. Gold/products/POS preserved."
+    },
+    {
+      "at": "2026-11-29T14:11:10.994070+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner requested clear automation/image provenance and website-matching ivory/copper background. Native worker selects from three pre-generated reusable AI illustrations; no new image per story. Preserve news content, schedules, gold/products/POS and existing receipts."
+    },
+    {
+      "at": "2026-11-29T14:11:11.101290+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Ivory/copper v2 installed idle and hidden worker restarted. Actual installed renderer produced46s1080x1920 H264/AAC preview,3,988,548bytes with unchanged real cached voice/captions. Five motion tests passed; actual frame visually inspected. Download package deployed33449f34. No old story reposted; future08:00 not_tested."
     }
   ],
-  "updated_at": "2026-11-29T13:56:23.525636+00:00",
+  "updated_at": "2026-11-29T14:11:11.101290+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",

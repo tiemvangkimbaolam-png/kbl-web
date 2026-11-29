@@ -24,3 +24,5 @@ Kiểm tra: kế hoạch cảnh liên tục đúng thời lượng, độ chồn
 Theo phản hồi tiếp theo của chủ tiệm, version `news-illustrated-motion-v2-ivory` đổi nền sang trắng ngà `#fffdfb`, nền kem `#fff2e9`, nhấn đồng `#9b4d2d`, đường viền `#ead1bf`. Dùng lại chính hằng màu của bộ thẻ hiện có, không sửa hằng màu của thẻ giá/sản phẩm. Ảnh được đặt trong khung 952×710 trên nền sáng, phụ đề chữ đậm thay cho chữ trắng trên navy. Giữ nguyên nguồn và lời đọc.
 
 Manifest ảnh vẫn là v1 vì ba ảnh không đổi. Version bộ dựng mới nằm trong inputHash để tách cache với video navy. Đã qua 5 kiểm thử bộ dựng và xem các khung vàng/kinh tế/tàu biển của MP4 thật 46 giây. Việc chọn ảnh/dựng là tự động trong worker; ảnh là bộ dùng lại đã cài sẵn do OpenAI image_gen tạo trước, không phải ảnh API sinh mới mỗi bản tin.
+
+Đã cài v2 khi worker rảnh và mở lại ẩn. Chính bộ cài tự dựng local video v2 46 giây, 3.988.548 bytes, SHA-256 `f49ccbd6ff454d4b3ba00848df5a10253bc6bb884ca1ddf7e73bc9b4cdcfe2b3`; giọng/phụ đề có cùng hash với bản trước. Mẫu lưu riêng, không gửi đăng lại. Gói tải worker được cập nhật trong Cloudflare version `33449f34-132c-4849-8c05-20a86d390132`.
