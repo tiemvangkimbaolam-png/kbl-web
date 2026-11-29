@@ -148,7 +148,8 @@ async function render({ job, lease, bridge, config, workDir }) {
     if (!/^[a-zA-Z0-9_-]{1,100}$/.test(storyId || '')) throw Error('Mã hồ sơ dựng không hợp lệ.');
     // Each immutable set of inputs has its own directory. A revised script or
     // image must never reuse the previous video just because storyId matches.
-    const snapshotCards = job.context.story?.kind === 'gold' || !!job.context.story?.productSnapshots;
+    const apiNews=job.context.story?.newsPolicy==='api-local-news-v1';
+    const snapshotCards = job.context.story?.kind === 'gold' || !!job.context.story?.productSnapshots || apiNews;
     // Gold/product videos contain the complete approved card. News keeps its
     // existing renderer; no live-price lookup can replace a card mid-render.
     const renderer = !snapshotCards && tools.remotion && tools.chrome && config.renderer !== 'ffmpeg' ? 'remotion' : 'ffmpeg';
@@ -163,7 +164,7 @@ async function render({ job, lease, bridge, config, workDir }) {
     }
     const productSnapshots=job.context.story?.productSnapshots;const sceneFiles=images.map((_,i)=>'scene-'+i+'.png'),posterFiles=[];
     if(productSnapshots){const count=require('./runtime/product-batch.cjs').productImageCount(job.context.story);if(productSnapshots.length!==count||images.length!==count||images.some((image,i)=>productSnapshots[i].imageIds?.[0]!==image.assetId))throw Error('Bộ sản phẩm cần đúng SKU/ảnh đã chốt.');for(let i=0;i<count;i++){const file=await require('./cards.cjs').card({dir,ffmpeg:tools.ffmpeg,company:job.context.company,product:productSnapshots[i],at:job.context.story.editionAt,source:sceneFiles[i],index:i});sceneFiles[i]=path.basename(file);posterFiles.push(file);}}
-    if(!productSnapshots&&job.context.story?.kind!=='gold'){for(let i=0;i<images.length;i++)posterFiles.push(await require('./cards.cjs').newsPoster({dir,ffmpeg:tools.ffmpeg,source:sceneFiles[i],index:i,illustration:job.context.story?.kind!=='product'}));}
+    if(!productSnapshots&&job.context.story?.kind!=='gold'&&!apiNews){for(let i=0;i<images.length;i++)posterFiles.push(await require('./cards.cjs').newsPoster({dir,ffmpeg:tools.ffmpeg,source:sceneFiles[i],index:i,illustration:job.context.story?.kind!=='product'}));}
     const speech = await voice.prepare({ version: 1, text: write.script, rate: captions.pace(write.script), animatedText: true }, path.join(dir, 'speech'), { ttsRuntimeDir: tools.runtimeDir, voiceCacheDir: path.join(workDir, 'voice-cache'), ffprobePath: tools.ffprobe, requireBoundaryTimings: true });
     if (speech.timingMode !== 'word-boundaries')
         throw Error('Chưa có mốc chữ khớp giọng; giữ việc để kiểm tra.');

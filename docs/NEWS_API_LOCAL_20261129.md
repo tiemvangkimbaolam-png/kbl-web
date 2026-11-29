@@ -1,0 +1,27 @@
+# Tin tức API và video local — 29/11/2026
+
+Phạm vi được chủ tiệm chốt: chỉ tin tức. Luồng giá vàng, sản phẩm, dữ liệu/công thức POS, kết nối và lịch giá giữ nguyên.
+
+## Luồng mới
+
+1. Cron hiện có theo dõi RSS công khai mỗi 5 phút; giữ URL/thời điểm nguồn. Điểm tin 08:00 giờ Việt Nam, thêm sự kiện thị trường mới có liên quan. Khi bật lần đầu, tạo một lượt tại thời điểm thực tế để nghiệm thu.
+2. Đọc ít nhất hai bài trong 24 giờ, lưu nội dung, hash và thời điểm tải. RSS là đầu mối; không dùng tiêu đề RSS thay bài nguồn. Không đủ nguồn thì chờ, không bịa tin cho đủ lịch.
+3. Gemini/Groq hiện có viết JSON. Mỗi dữ kiện phải có trích đoạn liên tục tối đa 25 từ trong bài đã tải; số liệu ngoài dữ kiện bị chặn. Một model thuộc họ khác kiểm tra trong ngữ cảnh riêng. Đây là kiểm tra mô hình, không phải người duyệt hay bảo đảm tuyệt đối tính đúng.
+4. Windows dựng hai thẻ 1080×1920 từ mẫu local, có nguồn, thời điểm và nhãn đồ họa dữ liệu; không chờ AI tạo ảnh. Đối chiếu hash đầu vào và tệp thật trước khi dựng video.
+5. Worker hiện có dựng MP4 dọc, giọng đọc thật, phụ đề theo mốc giọng và kiểm tra ffprobe. Chỉ đăng sau khi đủ các tệp và các bước kiểm tra. Kênh đã chọn nhận video kèm caption/hashtag; Zalo dùng ảnh theo khả năng hiện có. TikTok vẫn chuẩn bị riêng và giữ cổng đồng ý cho từng video.
+6. Biên nhận được lưu riêng cho từng kênh. Giữ outbox/lease khi mất phản hồi; không đăng lại mù. Tin quá 6 giờ chưa xuất bản được giữ để đối chiếu khi chưa có việc dựng/đăng đang chạy hoặc outbox.
+
+## Bật và xem trạng thái
+
+Admin → Nội dung → **Tin tức hằng ngày · video local**. Nút bật chỉ đổi `newsAutomationPolicy` và mốc bật; không thay các cài đặt giá/sản phẩm. Kết quả nguồn/API, bước đang chạy và lỗi giữ tin hiện ở cùng khung. Không tải lại liên tục.
+
+Lane `api-news` và index mới 0006 tách các lượt mới khỏi hàng đợi Chrome cũ. Các bản cũ không bị xóa, gửi lại hoặc thay nội dung. Lỗi API không rõ giữ lease và chuyển riêng bản tin đó sang trạng thái kiểm tra; lượt mới ngày sau không bị nó chặn. Hạn mức 24 lần gọi text API mỗi ngày; không mua thêm quota. Máy Windows phải bật, worker có kết nối và dịch vụ giọng đọc phải trả âm thanh/mốc chữ. Edge TTS có thể trả 429; không coi bộ cài có sẵn là bằng chứng dịch vụ đang chạy.
+
+## Kiểm chứng trước phát hành
+
+70 kiểm thử SQLite/API giả lập đã qua, gồm 12 kiểm thử mới về nguồn, số liệu, model kiểm tra, lane, cạnh tranh nhận việc, timeout, giữ kết quả, bật riêng tin và chuỗi đến biên nhận website fixture. Build Cloudflare và kiểm tra kiểu backend qua. Thẻ FFmpeg thật đã dựng và xem bố cục tiếng Việt với dữ liệu gắn nhãn kiểm thử. Các kiểm tra này chưa phải bằng chứng tin/video đã được đăng thật; nghiệm thu thực tế ghi riêng sau triển khai.
+
+Không thay DNS, auth, secrets, cron hoặc tài nguyên Cloudflare; không sửa migration cũ. Hoàn tác mã bằng commit phát hành trước đó, không xóa index/bản ghi mới và không tự phát lại lượt có kết quả chưa rõ.
+
+Bổ sung kiểm thử thứ 13: sau ba lỗi dựng tin, worker lưu toàn bộ lượt tại news-held, server giữ nguyên attention/lease và chặn riêng bản tin chưa có outbox/receipt. Các lượt giá vẫn có thể nhận việc. 71 kiểm thử liên quan đã qua; thêm một kiểm thử FFmpeg thật dùng giọng fixture đã qua, chưa phải dịch vụ giọng đọc thật.
+

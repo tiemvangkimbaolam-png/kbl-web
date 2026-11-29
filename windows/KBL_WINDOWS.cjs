@@ -170,7 +170,7 @@ async function renderTick() { if (rendering || !capabilities.includes('render') 
     const { job, lease } = renderActive;
     await bridge.request('/api/worker/jobs/' + job.id + '/dispatch', 'POST', { lease });
     if (!renderActive.result) {
-        renderActive.result = await (job.stage==='image'?require('./cards.cjs').createGoldImages:require('./render.cjs').render)({ job, lease, bridge, config, workDir: path.join(dataDir, 'render') });
+        renderActive.result = await (job.stage==='image'?(job.context.story?.newsPolicy==='api-local-news-v1'?require('./news-cards.cjs').createNewsImages:require('./cards.cjs').createGoldImages):require('./render.cjs').render)({ job, lease, bridge, config, workDir: path.join(dataDir, 'render') });
         ledger.set('render-active', renderActive);
     }
     const r = await bridge.request('/api/worker/jobs/' + job.id + '/complete', 'POST', { lease, result: renderActive.result });
@@ -185,6 +185,13 @@ catch (e) {
     ledger.set('render-next-at', Date.now() + 60000);
     if (renderActive)
         await bridge.request('/api/worker/jobs/' + renderActive.job.id + '/failure', 'POST', { lease: renderActive.lease, message: e.message, notSent: false }).catch(() => { });
+    if(renderActive?.job.context?.story?.newsPolicy==='api-local-news-v1'&&!renderActive.result){
+        renderActive.newsFailures=(renderActive.newsFailures||0)+1;ledger.set('render-active',renderActive);
+        if(renderActive.newsFailures>=3){
+            const held=await bridge.request('/api/worker/jobs/'+renderActive.job.id+'/park-news','POST',{lease:renderActive.lease}).catch(()=>null);
+            if(held?.retained){ledger.set('news-held:'+renderActive.job.id,renderActive);renderActive=null;ledger.set('render-active',null);}
+        }
+    }
     console.log('Dựng video: ' + e.message);
 }
 finally {

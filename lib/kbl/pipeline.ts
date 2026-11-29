@@ -1,4 +1,6 @@
 import {scheduleNews} from './news-watch';
+import {isApiNews,newsCards} from './news-local-core.mjs';
+import {processApiNews,validateNewsCardImages} from './news-automation';
 import {CADENCE_POLICY} from './publication-schedule.mjs';
 import {processNewsImages} from './news-images';
 import {localKind,prepareLocalContent,validateLocalImages} from './local-template';
@@ -88,10 +90,11 @@ export async function promptFor(job: any) {
         instructions.review += ' Với bản nhận định: bắt buộc có 2–3 kịch bản và câu miễn trừ "không phải khuyến nghị đầu tư"; từ chối nếu khẳng định chắc chắn, hứa lợi nhuận hoặc khuyến nghị mua/bán.';
     }
     if (job.stage === 'research') context.allowedSources = [...SOURCE_HOSTS];
+    if(isApiNews(story)&&job.stage==='image')context.newsCards=newsCards(story,context.outputs.write);
     return { id: job.id, storyId: job.story_id, stage: job.stage, attempt: job.attempt, nonce, prompt: instructions[job.stage] + goldInstructions + outlookInstructions + '\n\nHỒ SƠ DỮ LIỆU:\n' + JSON.stringify(context) + '\n\nSCHEMA JSON:\n' + JSON.stringify(schema), schema, context, attachmentHashes: context.outputs.image?.rows?.map((x: any) => x.assetId) || [] };
 }
-async function oldestStoryId(kind?: string) {
-    return oldestUnfinishedStoryId(kind === 'gold' ? 'gold' : kind === 'product' ? 'product' : 'editorial');
+async function oldestStoryId(kind?: string,policy?:string) {
+    return oldestUnfinishedStoryId(kind === 'gold' ? 'gold' : kind === 'product' ? 'product' : policy==='api-local-news-v1'?'api-news':'editorial');
 }
 export async function claim(workerId: string, accountId: string | null, capabilities: string[], targetId?: string) {
     const cfg = await settings();
@@ -115,14 +118,16 @@ export async function claim(workerId: string, accountId: string | null, capabili
     for (const candidate of rows) {
         if(candidate.stage==='consult')continue;
         if(accountId&&['gold','product'].includes(candidate.story_kind))continue;
-        if(candidate.stage==='image'){const st=await get('story',candidate.story_id);if(!accountId&&st?.kind!=='gold')continue;if(accountId&&st?.kind==='gold')continue;}
+        const candidateStory=candidate.story_kind==='news'||candidate.stage==='image'?await get('story',candidate.story_id):null;
+        if(accountId&&isApiNews(candidateStory))continue;
+        if(candidate.stage==='image'){const st=candidateStory;if(!accountId&&st?.kind!=='gold'&&!isApiNews(st))continue;if(accountId&&st?.kind==='gold')continue;}
         if (candidate.stage !== 'consult' && heads.length && !heads.includes(candidate.story_id)) continue;
         if ((targetId && candidate.id !== targetId) || !stages.includes(candidate.stage))
             continue;
         const preferred = useSpecialists && preferredSpecialist(specialists, candidate.stage, { at: now(), exclude: candidate.exclude_account, busy: busySpecialists });
         if (preferred && preferred !== accountId) continue;
         const token = randomToken(), hash = await sha(token), at = now();
-        const claimed = await sql().prepare('UPDATE jobs SET status=\'leased\',owner=?,lease_hash=?,lease_until=?,attempt=attempt+1,updated_at=? WHERE id=? AND status=\'queued\' AND NOT EXISTS(SELECT 1 FROM jobs j WHERE j.owner=? AND j.status IN (\'leased\',\'running\',\'attention\')) RETURNING *').bind(owner, hash, at + 30 * 60000, at, candidate.id, owner).first<any>();
+        const claimed = await sql().prepare('UPDATE jobs SET status=\'leased\',owner=?,lease_hash=?,lease_until=?,attempt=attempt+1,updated_at=? WHERE id=? AND status=\'queued\' AND NOT EXISTS(SELECT 1 FROM jobs j WHERE j.owner=? AND j.status IN (\'leased\',\'running\',\'attention\') AND NOT (j.status=\'attention\' AND EXISTS(SELECT 1 FROM records s WHERE s.kind=\'story\' AND s.id=j.story_id AND json_extract(s.data,\'$.newsPolicy\')=\'api-local-news-v1\' AND json_extract(s.data,\'$.status\')=\'blocked\'))) RETURNING *').bind(owner, hash, at + 30 * 60000, at, candidate.id, owner).first<any>();
         if (!claimed)
             continue;
         await event('job-claimed', `${(LABELS as Record<string, string>)[claimed.stage]} · ${owner}`, claimed.story_id);
@@ -136,6 +141,14 @@ export async function ownedJob(workerId: string, jobId: string, lease: string) {
     if (a?.workerId !== workerId)
         fail('Hồ sơ không thuộc Windows này.', 403);
 } return job; }
+export async function parkNews(job:any){
+ const story=await get('story',job.story_id);
+ if(!isApiNews(story)||!['image','render'].includes(job.stage)||job.status!=='attention')fail('Chỉ giữ riêng lượt dựng tin API đang cần kiểm tra.',409);
+ const sent=await sql().prepare("SELECT id FROM receipts WHERE story_id=? UNION ALL SELECT id FROM records WHERE kind='publishing-outbox' AND json_extract(data,'$.storyId')=? LIMIT 1").bind(job.story_id,job.story_id).first();
+ if(sent)fail('Đã có dấu vết xuất bản; cần đối soát, không chuyển lượt tự động.',409);
+ await put('story',story.id,{...story,status:'blocked',message:'Dựng tin lỗi nhiều lần: '+String(job.error||'Chưa nhận đủ tệp giọng/video.').slice(0,300)+'. Giữ lease, tệp và kết quả để kiểm tra; không chặn các luồng khác.'},story.version);
+ return {retained:true};
+}
 export async function sourceSnapshot(url: string) { let target = sourceURL(url); for (let hop = 0; hop < 4; hop++) {
     const r = await fetch(target, { redirect: 'manual', signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'KBL-News-Reader/2.0', 'Accept': 'text/html' } });
     if ([301, 302, 303, 307, 308].includes(r.status)) {
@@ -293,6 +306,7 @@ async function repairAfterReview(job: any, reason: string) {
 }
 export async function advance(job: any) {
     const result = JSON.parse(job.result || '{}');
+    if(job.stage==='review'&&result.approved===false&&isApiNews(await get('story',job.story_id)))return;
     if (job.stage === 'consult') {
         const c = await get('consultation', job.story_id);
         if (c && c.status !== 'answered')
@@ -308,6 +322,11 @@ export async function advance(job: any) {
         if (story?.status === 'waiting-revision') await put('story', story.id, { ...story, status: 'working', message: 'Đã lưu bản sửa; chờ tài khoản khác duyệt lại.' });
     }
     const story = await get('story',job.story_id);
+    if(isApiNews(story)&&story.status==='blocked')return;
+    if(job.stage==='image'&&isApiNews(story)){
+        if(await validateNewsCardImages(story,result))await ensureJob(story.id,'render');
+        return;
+    }
     if(job.stage==='review'&&story?.kind==='product'){
         await productImages(story);const image=await sql().prepare("SELECT result FROM jobs WHERE story_id=? AND stage='image' AND status='complete'").bind(story.id).first<any>();
         if(image&&await validateLocalImages(story,JSON.parse(image.result).rows))await ensureJob(story.id,'render');
@@ -330,10 +349,12 @@ export async function advance(job: any) {
 export async function publishWebsite(storyId: string) {
     const story = await get('story', storyId);
     if (!story) return { waiting: true, reason: 'Không tìm thấy hồ sơ xuất bản.' };
-    const oldest = await oldestStoryId(story.kind);
+    if(isApiNews(story)&&story.status==='blocked')return {waiting:true,reason:story.message||'Bản tin đang được giữ để kiểm tra.'};
+    const oldest = await oldestStoryId(story.kind,story.newsPolicy);
     if (oldest && oldest !== storyId) return { waiting: true, reason: 'Chờ bản tin trước hoàn thành; bản tin mới đã được giữ trong hàng đợi.' };
     const cfg = await settings();
     if (!cfg.publicationEnabled) return { waiting: true, reason: 'Xuất bản đang tắt.' };
+    if(isApiNews(story)&&story.status!=='published'&&now()-story.editionAt>6*3600000)return {waiting:true,reason:'Bản tin đã quá 6 giờ kể từ chốt nguồn; giữ để đối soát, không đăng như tin mới.'};
     if (story.kind === 'product' && story.status !== 'published') {
         if((await Promise.all(productsOf(story).map((p:any)=>get('product-photo-hold',productPhotoHoldKey(p.id,p.imageIds[0]))))).some(Boolean))return {waiting:true,reason:'Ảnh sản phẩm đang được giữ để đối chiếu đúng mã; chưa đăng.'};
         const current = await Promise.all(productsOf(story).map((p: any) => get('product', p.id)));
@@ -353,7 +374,7 @@ export async function publishWebsite(storyId: string) {
     const article = await sql().prepare("SELECT id FROM records WHERE kind='article' AND id=?").bind(storyId).first<any>();
     if (!article) {
         const publishedImages=localKind(story)?imageIds.map((assetId:string,i:number)=>({assetId,caption:images[i]?.caption||story.title})):images;
-        const content = { headline: write.headline, summary: write.summary, script: write.script, sourceUrls: write.sourceUrls, images:publishedImages, videoId: outputs.videoId, editionAt: story.editionAt, conceptIllustration: !['product', 'gold'].includes(story.kind), publishedAt: now() };
+        const content = { headline: write.headline, summary: write.summary, script: write.script, sourceUrls: write.sourceUrls, images:publishedImages, videoId: outputs.videoId, editionAt: story.editionAt, conceptIllustration: !['product', 'gold'].includes(story.kind)&&!isApiNews(story), publishedAt: now() };
         await sql().prepare("INSERT OR IGNORE INTO records(kind,id,data,created_at,updated_at) VALUES('article',?,?,?,?)").bind(storyId, JSON.stringify(content), now(), now()).run();
         await sql().batch([sql().prepare('UPDATE assets SET public=1 WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(publishedImages.map((x: any) => x.assetId))), sql().prepare('INSERT OR IGNORE INTO receipts(id,story_id,platform,variant,external_id,url,at) VALUES(?,?,?,?,?,?,?)').bind(storyId + ':website', storyId, 'website', 'website', storyId, '/tin-tuc/' + storyId, now())]);
     }
@@ -477,6 +498,8 @@ export async function tick({housekeeping=true}={}) {
         catch(e:any){await event('local-template-waiting',String(e.message||'Chưa đủ dữ liệu local.').slice(0,300),sid);}
     }
     try{await processTikTokDeliveries(publicBase(env));}catch{}
+    // News API latency must not delay the existing gold/product slot capture.
+    await processApiNews(sourceSnapshot).catch(()=>{});
     if(housekeeping){await pruneCounters(at);await cleanup().catch(() => {});}
 }
 export async function cleanup() { const cfg = await settings(), rows = (await sql().prepare('SELECT a.* FROM assets a JOIN records s ON s.kind=\'story\' AND s.id=a.story_id WHERE a.purpose IN (\'video-temp\',\'audio\',\'captions\') AND a.deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM records d WHERE d.kind=\'tiktok-delivery\' AND json_extract(d.data,\'$.storyId\')=a.story_id AND json_extract(d.data,\'$.status\')<>\'complete\') AND NOT EXISTS(SELECT 1 FROM records prep WHERE prep.kind=\'publication-prepared\' AND json_extract(prep.data,\'$.variant\')=\'video\' AND json_extract(prep.data,\'$.storyId\')=a.story_id) AND (COALESCE(json_extract(s.data,\'$.publicationPolicy\'),\'\')<>\'gold-platform-v1\' OR EXISTS(SELECT 1 FROM jobs j WHERE j.story_id=a.story_id AND j.stage=\'render\' AND j.status=\'complete\')) AND json_array_length(json_extract(s.data,\'$.platforms\'))>0 AND NOT EXISTS(SELECT 1 FROM json_each(json_extract(s.data,\'$.platforms\')) p WHERE NOT EXISTS(SELECT 1 FROM receipts r WHERE r.story_id=a.story_id AND r.platform=p.value AND r.external_id<>\'\' AND r.url<>\'\')) LIMIT 5').all<any>()).results; let count = 0; for (const a of rows) {

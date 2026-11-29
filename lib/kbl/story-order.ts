@@ -1,18 +1,19 @@
 import {sql} from './store';
 export const UNFINISHED_STORY_WHERE = "s.kind='story' AND (json_extract(s.data,'$.status') IN ('working','waiting-revision') OR (json_extract(s.data,'$.status')='published' AND EXISTS(SELECT 1 FROM jobs j WHERE j.story_id=s.id AND j.stage='publish' AND j.status<>'complete')))";
 
-type Lane = 'gold' | 'product' | 'editorial';
+type Lane = 'gold' | 'product' | 'editorial' | 'api-news';
 const laneSQL = "CASE WHEN json_extract(s.data,'$.kind') IN ('gold','product') THEN json_extract(s.data,'$.kind') ELSE 'editorial' END";
 const prioritySQL = "CASE WHEN json_extract(s.data,'$.newsMode')='market-impact' THEN 0 WHEN json_extract(s.data,'$.newsMode')='daily-digest' THEN 1 ELSE 2 END";
 
 export function unfinishedStoryHeadQuery(lane?: Lane) {
-    const scope = lane === 'gold' || lane === 'product' || lane === 'editorial' ? ` AND (${laneSQL})='${lane}'` : '';
+    const scope = lane==='api-news'?" AND json_extract(s.data,'$.newsPolicy')='api-local-news-v1'":lane==='editorial'?` AND (${laneSQL})='editorial' AND COALESCE(json_extract(s.data,'$.newsPolicy'),'')<>'api-local-news-v1'`:lane === 'gold' || lane === 'product' ? ` AND (${laneSQL})='${lane}'` : '';
+    const activeIndex=lane==='api-news'?'story_api_news_order':'story_active_lane_order';
     const columns = `s.id,${prioritySQL} AS priority,s.created_at`;
     // Each arm returns only its first candidate. The second arm starts at the
     // unfinished publish jobs, not at all previously published stories.
     // The final sort retains the original priority/time/id order across both.
     return `SELECT id FROM (
-        SELECT * FROM (SELECT ${columns} FROM records s INDEXED BY story_active_lane_order
+        SELECT * FROM (SELECT ${columns} FROM records s INDEXED BY ${activeIndex}
             WHERE s.kind='story' AND json_extract(s.data,'$.status') IN ('working','waiting-revision')${scope}
             ORDER BY priority,s.created_at,s.id LIMIT 1)
         UNION ALL
@@ -30,5 +31,5 @@ export async function oldestUnfinishedStoryId(lane?: Lane) {
     return row?.id || null;
 }
 export async function unfinishedPublicationHeads() {
-    return (await Promise.all([oldestUnfinishedStoryId('gold'),oldestUnfinishedStoryId('product'),oldestUnfinishedStoryId('editorial')])).filter((id): id is string => !!id);
+    return (await Promise.all([oldestUnfinishedStoryId('gold'),oldestUnfinishedStoryId('product'),oldestUnfinishedStoryId('editorial'),oldestUnfinishedStoryId('api-news')])).filter((id): id is string => !!id);
 }

@@ -27,6 +27,7 @@ import {unfinishedPublicationHeads} from './story-order';
 import {preferLatestGold} from './gold-queue';
 import {holdProductPhoto} from './product-photo-hold';
 import {productPublicationStatus} from './product-schedule';
+import {enableNewsAutomation,newsAutomationStatus} from './news-automation';
 import * as POS from './pos';
 import { admin, worker } from './auth';
 import { readVcbRate, readWorldMarket } from './market.mjs';
@@ -186,6 +187,11 @@ export async function handle(req: Request): Promise<Response> {
         }
         if (path[0] === 'admin') {
             const actor = await admin(req);
+            if(path[1]==='news-automation'){
+                if(method==='GET')return response(await newsAutomationStatus());
+                if(method==='POST'&&(await body(req)).enable===true)return response(await enableNewsAutomation());
+                fail('Chỉ cho phép bật riêng luồng tin tức.',400);
+            }
             if(path[1]==='gold-queue'&&path[2]==='latest'&&method==='POST'){const v=await body(req);if(v.confirm!==true)fail('Cần chọn rõ giữ bản đang làm và lưu bản chưa xử lý.',409);return response(await preferLatestGold());}
             if(path[1]==='seo-status'&&method==='GET')return response(await trafficSummary());
             if(path[1]==='tv-image'&&method==='POST'){
@@ -478,6 +484,7 @@ export async function handle(req: Request): Promise<Response> {
                 }
                 if (method === 'POST' && path[3] === 'complete')
                     return response(await P.complete(wid, job.id, lease, v.result));
+                if(method==='POST'&&path[3]==='park-news')return response(await P.parkNews(job));
                 if (method === 'POST' && path[3] === 'failure') {
                     const safe = v.notSent === true;
                     if (!['leased', 'running'].includes(job.status))

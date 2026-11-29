@@ -16,16 +16,16 @@
       "at": "2026-11-29T08:02:07.293416+00:00"
     },
     "build": {
-      "status": "done",
-      "note": "80 tests, backend types and Cloudflare build pass; relative Facebook Reel repair preserves raw receipts.",
+      "status": "in_progress",
+      "note": "News API/local code and 70 fixture tests passed; no production changes yet. Gold/product regression checks passed.",
       "evidence": [
         {
-          "path": "docs\\SITE_FONT_GOLD_VIDEO_20261129.json",
-          "sha256": "5e4dfaef4f5c2d46d3b3c82cf59e11c15bd54a72d57ae6753364aced1659c426",
-          "bytes": 3826
+          "path": "tests\\news-local.test.mjs",
+          "sha256": "3e7b23e1010706fdd837bc8f0a6f34ebaf683a525a4dcf466784c47b6a2abd84",
+          "bytes": 13116
         }
       ],
-      "at": "2026-11-29T08:02:07.409604+00:00"
+      "at": "2026-11-29T09:35:38.936180+00:00"
     },
     "demonstrate": {
       "status": "in_progress",
@@ -57,7 +57,7 @@
       "at": "2026-11-29T08:02:07.623932+00:00"
     }
   },
-  "next_action": "Owner approval for Google audience, then post-production grant; no security/consent bypass or background promise.",
+  "next_action": "Inspect native cards; package, integrate, deploy news code; enable owner news switch and verify actual video/receipts.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -772,9 +772,15 @@
       "stage": "integrate",
       "status": "in_progress",
       "note": "Deployment4e3c096f live; YouTube OAuth/automatic public receipt and TikTok refresh verified. Google audience change held by auto-review pending owner approval; TikTok unattended publishing not claimed."
+    },
+    {
+      "at": "2026-11-29T09:35:38.936180+00:00",
+      "stage": "build",
+      "status": "in_progress",
+      "note": "News API/local code and 70 fixture tests passed; no production changes yet. Gold/product regression checks passed."
     }
   ],
-  "updated_at": "2026-11-29T08:02:07.623932+00:00",
+  "updated_at": "2026-11-29T09:35:38.936180+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
