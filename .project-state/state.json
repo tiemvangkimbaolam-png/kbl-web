@@ -45,19 +45,19 @@
       "at": "2026-11-29T08:02:07.521011+00:00"
     },
     "integrate": {
-      "status": "in_progress",
-      "note": "News released and enabled. Protected settings compared exact. First actual Gemini4-argon call timed out; lease retained. Owner approved two fresh text attempts; fast-model discovery and retry policy deployed fa56283e. Actual voice/video/platform receipts still pending.",
+      "status": "done",
+      "note": "News pipeline deployed and enabled. Actual Gemini3.7 facts + Gemini3.6 approved review, local 46s1080x1920 H264/AAC voice/subtitles and website/Facebook/Instagram/Threads/YouTube receipts verified. 102 related tests plus actual FFmpeg fixture passed. Gold19:30 receipts and protected settings/source unchanged. TikTok consent, Groq401 and YouTubeTesting caveats documented.",
       "evidence": [
         {
           "path": "docs\\NEWS_API_LOCAL_20261129.md",
-          "sha256": "1ca0ddfa50cc73bdd977b4ce95a51fa0c2d86424b3688c092d1998e89f5b10b5",
-          "bytes": 5461
+          "sha256": "fcccf148dc11d56d4bb908b208cfff9b6b339ad0f83dd1389eaab21e700a5630",
+          "bytes": 7099
         }
       ],
-      "at": "2026-11-29T09:55:07.928930+00:00"
+      "at": "2026-11-29T13:35:24.910288+00:00"
     }
   },
-  "next_action": "Verify actual recovered news sources, API draft/review, local cards/voice/video and channel receipts; package source after final evidence.",
+  "next_action": "Keep existing cron and hidden worker running; next08:00 is future observation. TikTok still requires platform post consent; replace Groq key only if owner chooses. Preserve all old/uncertain records.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -784,9 +784,15 @@
       "stage": "integrate",
       "status": "in_progress",
       "note": "News released and enabled. Protected settings compared exact. First actual Gemini4-argon call timed out; lease retained. Owner approved two fresh text attempts; fast-model discovery and retry policy deployed fa56283e. Actual voice/video/platform receipts still pending."
+    },
+    {
+      "at": "2026-11-29T13:35:24.910288+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "News pipeline deployed and enabled. Actual Gemini3.7 facts + Gemini3.6 approved review, local 46s1080x1920 H264/AAC voice/subtitles and website/Facebook/Instagram/Threads/YouTube receipts verified. 102 related tests plus actual FFmpeg fixture passed. Gold19:30 receipts and protected settings/source unchanged. TikTok consent, Groq401 and YouTubeTesting caveats documented."
     }
   ],
-  "updated_at": "2026-11-29T09:55:07.928930+00:00",
+  "updated_at": "2026-11-29T13:35:24.910288+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",

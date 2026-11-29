@@ -1,39 +1,48 @@
-# Tin tức API và video local — 29/11/2026
+# Tin tức API và video local — nghiệm thu 29/11/2026
 
-Phạm vi được chủ tiệm chốt: chỉ tin tức. Luồng giá vàng, sản phẩm, dữ liệu/công thức POS, kết nối và lịch giá giữ nguyên.
+Luồng tin đã bật trên website chính và local worker. Bản tin thật đầu tiên đã có đủ 7 bước, video dọc 46 giây và biên nhận website, Facebook, Instagram, Threads, YouTube. Luồng giá vàng, sản phẩm, dữ liệu/công thức POS và các kết nối được giữ nguyên.
 
-## Luồng mới
+## Kết quả thật
 
-1. Cron hiện có theo dõi RSS công khai mỗi 5 phút; giữ URL/thời điểm nguồn. Điểm tin 08:00 giờ Việt Nam, thêm sự kiện thị trường mới có liên quan. Khi bật lần đầu, tạo một lượt tại thời điểm thực tế để nghiệm thu.
-2. Đọc ít nhất hai bài trong 24 giờ, lưu nội dung, hash và thời điểm tải. RSS là đầu mối; không dùng tiêu đề RSS thay bài nguồn. Không đủ nguồn thì chờ, không bịa tin cho đủ lịch.
-3. Gemini/Groq hiện có viết JSON. Mỗi dữ kiện phải có trích đoạn liên tục tối đa 25 từ trong bài đã tải; số liệu ngoài dữ kiện bị chặn. Một model thuộc họ khác kiểm tra trong ngữ cảnh riêng. Đây là kiểm tra mô hình, không phải người duyệt hay bảo đảm tuyệt đối tính đúng.
-4. Windows dựng hai thẻ 1080×1920 từ mẫu local, có nguồn, thời điểm và nhãn đồ họa dữ liệu; không chờ AI tạo ảnh. Đối chiếu hash đầu vào và tệp thật trước khi dựng video.
-5. Worker hiện có dựng MP4 dọc, giọng đọc thật, phụ đề theo mốc giọng và kiểm tra ffprobe. Chỉ đăng sau khi đủ các tệp và các bước kiểm tra. Kênh đã chọn nhận video kèm caption/hashtag; Zalo dùng ảnh theo khả năng hiện có. TikTok vẫn chuẩn bị riêng và giữ cổng đồng ý cho từng video.
-6. Biên nhận được lưu riêng cho từng kênh. Giữ outbox/lease khi mất phản hồi; không đăng lại mù. Tin quá 6 giờ chưa xuất bản được giữ để đối chiếu khi chưa có việc dựng/đăng đang chạy hoặc outbox.
+Hồ sơ: `eec11c2bcd2fbd7b4ee1c15f9256a38b`. Nguồn chốt 16:57:39, xuất bản website 20:27:35 ngày 29/11/2026 sau khi sửa và nghiệm thu. Không coi đây là bằng chứng đã đăng đúng giờ 08:00 một ngày sau.
 
-## Bật và xem trạng thái
+- Website: https://tiemvangkimbaolam.id.vn/tin-tuc/eec11c2bcd2fbd7b4ee1c15f9256a38b
+- Facebook: https://www.facebook.com/reel/1538163684825170/
+- Instagram: https://www.instagram.com/reel/DgU78VQOdoO/
+- Threads: https://www.threads.com/@tiemvangkimbaolam.id.vn/post/DgU78vKOyS_
+- YouTube: https://www.youtube.com/watch?v=rHj9eS3d2rE
 
-Admin → Nội dung → **Tin tức hằng ngày · video local**. Nút bật chỉ đổi `newsAutomationPolicy` và mốc bật; không thay các cài đặt giá/sản phẩm. Kết quả nguồn/API, bước đang chạy và lỗi giữ tin hiện ở cùng khung. Không tải lại liên tục.
+Gemini 3.7 Flash viết dữ kiện; Gemini 3.6 Flash kiểm tra trong ngữ cảnh riêng, approved=true với từng dữ kiện. Đây là kiểm tra mô hình, không phải người duyệt độc lập. Groq hiện trả HTTP401: cần khóa hợp lệ nếu muốn sử dụng; luồng hiện chạy bằng Gemini. Không thay khóa hoặc tạo gói trả phí.
 
-Lane `api-news` và index mới 0006 tách các lượt mới khỏi hàng đợi Chrome cũ. Các bản cũ không bị xóa, gửi lại hoặc thay nội dung. Lỗi API không rõ giữ lease và chuyển riêng bản tin đó sang trạng thái kiểm tra; lượt mới ngày sau không bị nó chặn. Hạn mức 24 lần gọi text API mỗi ngày; không mua thêm quota. Máy Windows phải bật, worker có kết nối và dịch vụ giọng đọc phải trả âm thanh/mốc chữ. Edge TTS có thể trả 429; không coi bộ cài có sẵn là bằng chứng dịch vụ đang chạy.
+Video local: H.264/AAC, 1080×1920, 24fps, 46 giây, 1.078.980 bytes. Giọng Hoài My thật từ dịch vụ hiện có, phụ đề theo mốc chữ, hai thẻ dữ kiện local có nguồn/thời điểm/miễn trừ. Đã xem mẫu khung hình giây 5 và 26; phụ đề không che nguồn hay miền. Facebook hiển thị đúng Page và trạng thái Công khai; YouTube hiển thị đúng tên kênh, nội dung và thời lượng.
 
-## Kiểm chứng trước phát hành
+## Quy trình tự động
 
-70 kiểm thử SQLite/API giả lập đã qua, gồm 12 kiểm thử mới về nguồn, số liệu, model kiểm tra, lane, cạnh tranh nhận việc, timeout, giữ kết quả, bật riêng tin và chuỗi đến biên nhận website fixture. Build Cloudflare và kiểm tra kiểu backend qua. Thẻ FFmpeg thật đã dựng và xem bố cục tiếng Việt với dữ liệu gắn nhãn kiểm thử. Các kiểm tra này chưa phải bằng chứng tin/video đã được đăng thật; nghiệm thu thực tế ghi riêng sau triển khai.
+1. Cron hiện có khởi tạo điểm tin 08:00 giờ Việt Nam; theo dõi nguồn RSS mỗi 5 phút để nhận sự kiện thị trường mới. Việc xác minh, dựng và xử lý nền tảng diễn ra sau khi khởi tạo, phụ thuộc thời gian trả kết quả của dịch vụ. Không phát tin giả cho đủ lịch.
+2. Chọn bài trong 24 giờ, tải ít nhất hai URL, lưu nội dung, hash, ngày từ RSS và thời điểm tải. Tiêu đề RSS chỉ là đầu mối. Tin sự kiện phải dẫn đúng bài sự kiện đã chọn.
+3. API viết tiêu đề và 2–3 dữ kiện có trích đoạn liên tục tối đa 25 từ. Chặn số liệu ngoài trích đoạn. Hệ thống ghép lời đọc từ chính các dữ kiện đã kiểm tra và câu dẫn/miễn trừ cố định (`source-facts-template-v1`). Không dùng phần lời đọc tự do thêm dữ kiện của model.
+4. Model khác phiên bản/ID đối chiếu toàn bộ nội dung với bài nguồn. Bị từ chối thì giữ lại, không xuất bản. Windows dựng hai thẻ local; máy kiểm tra hash đầu vào và tệp thật, rồi dựng giọng đọc, phụ đề và video.
+5. Kênh đã chọn nhận video và caption/hashtag riêng. Zalo dùng ảnh theo khả năng OA. Kênh chưa nối được chuẩn bị sẵn; TikTok vẫn cần xem trước và đồng ý riêng từng video theo quy định nền tảng, chưa có biên nhận TikTok cho bản này.
+6. Chỉ ghi thành công khi có biên nhận từng kênh. Kênh đang chờ kết quả được đối soát riêng, không chiếm mọi bản tin ngày sau. Không gửi lại mù các outbox chưa rõ kết quả.
 
-Không thay DNS, auth, secrets, cron hoặc tài nguyên Cloudflare; không sửa migration cũ. Hoàn tác mã bằng commit phát hành trước đó, không xóa index/bản ghi mới và không tự phát lại lượt có kết quả chưa rõ.
+## Phục hồi và bảo vệ
 
-Bổ sung kiểm thử thứ 13: sau ba lỗi dựng tin, worker lưu toàn bộ lượt tại news-held, server giữ nguyên attention/lease và chặn riêng bản tin chưa có outbox/receipt. Các lượt giá vẫn có thể nhận việc. 71 kiểm thử liên quan đã qua; thêm một kiểm thử FFmpeg thật dùng giọng fixture đã qua, chưa phải dịch vụ giọng đọc thật.
+- Lane/index riêng `api-news` và migration 0006; hàng đợi Chrome cũ giữ nguyên, không tự nhận/đăng lại tin tồn khi đã chuyển API. Không thay hoặc xóa migration cũ.
+- Chủ tiệm đã cho phép tối đa hai lượt văn bản mới theo hồ sơ gốc khi API mất phản hồi; giữ lease/kết quả cũ, đổi model, trần 24 lần gọi/ngày. Ngoại lệ này không áp dụng cho bài/video/outbox chưa rõ biên nhận.
+- Sau ba lỗi dựng tin chưa có dấu vết xuất bản, worker giữ toàn bộ lượt trong `news-held`, server giữ attention/lease và chặn riêng bản tin đó; giá vàng vẫn nhận việc. Kết quả gửi lên mà mất ACK tiếp tục đối soát, không bị cơ chế này xóa.
+- Bản tin chưa xuất bản quá 6 giờ được giữ để kiểm tra khi không có việc dựng/đăng đang chạy hoặc outbox. Không thay thời điểm cũ để giả tin mới.
+- Không đổi auth, DNS, secrets, tài nguyên, cron, công thức hoặc dữ liệu POS. Cài đặt giá/sản phẩm trước và sau đối chiếu khớp; các module nguồn giá, lịch, mẫu giá, sản phẩm, giọng/phụ đề cũ và cấu hình Cloudflare khớp bản trước khi sửa. Bảng giá 19:30 cùng ngày vẫn có đủ biên nhận 4 kênh và website.
 
+## Vận hành
 
-Kiểm tra bổ sung: 95 kiểm thử liên quan đã qua (nguồn/API, quyền Admin/CSRF, hồi quy giá/sản phẩm, worker giữ lỗi và quota). Các lượt tin đã lên website nhưng còn chờ một kênh được đối soát riêng, không chiếm đầu hàng đợi của tin ngày sau. Không sửa/xóa outbox đang chờ. Đã phát hành bước đầu bản 35cfa391-da4e-4fc6-9c00-943c9b4d457a, bật riêng policy tin; đối chiếu cài đặt sau bật cho thấy mọi trường bảo vệ giữ nguyên. Worker ẩn đã được cập nhật ba tệp khi không có lượt dựng. Nghiệm thu video/biên nhận thật vẫn đang thực hiện.
+Admin → Bản tin & Video → Tin tức hằng ngày · video local. Có trạng thái nguồn/API, từng bước, bản tin bị giữ và số biên nhận. Không cần chạy Chrome AI cho tin mới. Máy Windows cần bật, worker ẩn có kết nối và dịch vụ giọng đọc trả được âm thanh/mốc chữ. Edge TTS có thể bị giới hạn; không coi cài bộ giọng là đảm bảo dịch vụ luôn trả âm thanh.
 
+Kết nối YouTube Google hiện vẫn giữ chế độ Testing và có rủi ro hết hạn quyền sau 7 ngày; không thay ứng dụng/quyền trong lượt sửa riêng tin này. TikTok còn cổng xác nhận theo nền tảng. Lịch 08:00 các ngày sau chưa được quan sát thực tế trong lần nghiệm thu này.
 
-Nghiệm thu thật phát hiện gemini-4-argon mất phản hồi ở lượt đầu. Nguồn và lease được giữ; chưa có video/bài đăng của lượt đó. Bộ chọn tin được sửa để lấy đầy đủ danh sách rồi ưu tiên Flash, không đổi giới hạn mặc định của tư vấn. Chủ tiệm cho phép tối đa hai lượt text mới theo hồ sơ gốc; policy riêng retain-and-reissue-v1 chỉ áp dụng tạo văn bản, không áp dụng outbox/đăng lại. Mỗi lượt mới đọc nguồn hiện tại, loại model lỗi, giữ hồ sơ cũ và dừng khi có dấu vết xuất bản.
+## Kiểm chứng và phục hồi mã
 
+102 kiểm thử liên quan đã qua, gồm nguồn/số liệu, quyền Admin/CSRF, SQLite, cạnh tranh nhận việc, giữ lease, root retry cap, native worker recovery, quota, hồi quy giá/sản phẩm và runtime workerd thật. Một kiểm thử FFmpeg thật dùng giọng fixture cũng qua; tách biệt với video/giọng thật và các biên nhận ở trên.
 
-Đính chính nghiệm thu 20:18 29/11: ba lỗi đầu là TypeError dựng Request do redirect=error không được workerd hỗ trợ, không phải model chậm. Thời gian đến lỗi 332–513 ms. Test workerd thật chứng minh 0 request gửi đi với tùy chọn cũ; bản sửa manual nhận JSON và trả 302 cho chuyển hướng, không chuyển khóa sang đích khác. Nguồn: https://developers.cloudflare.com/workers/runtime-apis/request/. Chỉ phục hồi lượt mới nhất đã chứng minh chưa gửi, lưu snapshot job/lease trước phục hồi; hai hồ sơ trước giữ nguyên. Không phát lại outbox/biên nhận nào. Bổ sung vùng trống phụ đề trên thẻ tin, không sửa mẫu giá vàng.
+Lỗi đầu tiên là `redirect:error` không được workerd hỗ trợ: Request bị từ chối trước khi gửi, không phải model xử lý chậm. Runtime thật tái hiện 0 request đi; đã sửa sang manual và từ chối 3xx, không chuyển khóa sang đích khác. Tài liệu: https://developers.cloudflare.com/workers/runtime-apis/request/. Snapshot job/lease trước phục hồi được giữ; chỉ lượt mới nhất đã chứng minh chưa gửi được phục hồi. Lời đọc đầu tiên có số ngoài dữ kiện cũng được giữ nguyên để đối chiếu trước khi chuẩn hóa và model khác kiểm tra.
 
-
-20:25 — API thật đã trả HTTP200. Bộ kiểm tra chặn lời đọc vì thêm số ngoài các dữ kiện đã đối chiếu. Bổ sung narrationPolicy=source-facts-template-v1: model viết tiêu đề/dữ kiện có trích đoạn, hệ thống ghép lời đọc từ đúng các dữ kiện đó và câu dẫn/miễn trừ cố định; không dùng đoạn lời đọc tự do của model. Dữ kiện vẫn phải qua kiểm tra trích đoạn/số liệu và model khác duyệt. Phản hồi gốc bị chặn giữ nguyên; chỉ chuẩn hóa trường hợp lỗi lời đọc đã xác định, không sửa dữ kiện thiếu chứng cứ. 101 kiểm thử liên quan đã qua.
-
+Bộ source ZIP không chứa cấu hình/token/ledger/ảnh khách/dữ liệu POS đang chạy. Không dùng source để cài lại database hoặc tạo lại kết nối. Hoàn tác bằng commit mã trước đó; không xóa index/bản ghi mới và không phát lại công việc chưa rõ kết quả.
