@@ -177,7 +177,7 @@ async function render({ job, lease, bridge, config, workDir }) {
     if (process.platform === 'win32')
         ass = ass.replace(/DejaVu Sans/g, 'Arial');
     if (snapshotCards) ass = ass.replace(/^Style: News,.*$/m, 'Style: News,Arial,42,&H002D4D9B,&H00432C10,&H00FBFDFF,&HFFFBFDFF,1,0,0,0,100,100,0,0,1,0,0,2,80,80,142,1');
-    if (apiNews) ass = ass.replace(/^Style: News,.*$/m, 'Style: News,Arial,48,&H00FFFFFF,&H0070AAD8,&H00432C10,&HFF432C10,1,0,0,0,100,100,0,0,1,2,0,2,84,84,340,1');
+    if (apiNews) ass = ass.replace(/^Style: News,.*$/m, require('./news-motion.cjs').CAPTION_STYLE);
     fs.writeFileSync(path.join(dir, 'captions.ass'), ass, 'utf8');
     const output = path.join(dir, 'video.mp4'), receiptFile = path.join(dir, 'render-receipt.json'), half = duration / images.length;
     const building = path.join(dir, renderer === 'remotion' ? 'video.remotion.mp4' : 'video.building.mp4');

@@ -18,3 +18,9 @@ Kiểm tra: kế hoạch cảnh liên tục đúng thời lượng, độ chồn
 - Worker chỉ được dừng/mở lại sau khi ledger cho thấy render-active=null. Tiến trình ẩn đã lên lại; máy chủ báo online và có cả image/render. Shortcut Windows hiện có đi qua `D:/KBL/KHOI_DONG_WORKER_AN.vbs` → worker-autostart.cjs → LocalWorker/launcher.cjs → KBL_WINDOWS.cjs, ưu tiên đúng bộ vừa cài. Không cần Codex giữ chat mở.
 - Gói tải worker đã phát hành trong Cloudflare version `15d843f2-627f-4c13-82ca-612857bc21b2`. Không đổi backend/lịch/nguồn giá. Ba ảnh và mã mới nằm trong bộ cài/source; không phụ thuộc thư mục generated_images của Codex lúc vận hành.
 - Những bản tin mới dùng layout mới tự động. Bản tin cũ đã đăng được giữ nguyên. Chưa chờ để quan sát lượt 08:00 ngày tiếp theo; không gọi bản mẫu local là bằng chứng đã đăng đúng giờ lượt tương lai. Hạn chế Groq401, quyền YouTube Testing và đồng ý từng bài TikTok của luồng trước vẫn được ghi nhận trong NEWS_API_LOCAL_20261129.md.
+
+## Nền sáng theo website
+
+Theo phản hồi tiếp theo của chủ tiệm, version `news-illustrated-motion-v2-ivory` đổi nền sang trắng ngà `#fffdfb`, nền kem `#fff2e9`, nhấn đồng `#9b4d2d`, đường viền `#ead1bf`. Dùng lại chính hằng màu của bộ thẻ hiện có, không sửa hằng màu của thẻ giá/sản phẩm. Ảnh được đặt trong khung 952×710 trên nền sáng, phụ đề chữ đậm thay cho chữ trắng trên navy. Giữ nguyên nguồn và lời đọc.
+
+Manifest ảnh vẫn là v1 vì ba ảnh không đổi. Version bộ dựng mới nằm trong inputHash để tách cache với video navy. Đã qua 5 kiểm thử bộ dựng và xem các khung vàng/kinh tế/tàu biển của MP4 thật 46 giây. Việc chọn ảnh/dựng là tự động trong worker; ảnh là bộ dùng lại đã cài sẵn do OpenAI image_gen tạo trước, không phải ảnh API sinh mới mỗi bản tin.

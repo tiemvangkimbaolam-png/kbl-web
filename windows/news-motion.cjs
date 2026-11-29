@@ -1,7 +1,9 @@
 'use strict';
 // Only the API-news lane uses this renderer. Illustrations never assert an event.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const VERSION='news-illustrated-motion-v1',FPS=24,TRANSITION=0.55;
+const VERSION='news-illustrated-motion-v2-ivory',ASSET_VERSION='news-illustrated-motion-v1',FPS=24,TRANSITION=0.55;
+const {THEME}=require('./cards.cjs');
+const CAPTION_STYLE='Style: News,Arial,48,&H00432C10,&H002D4D9B,&H00FBFDFF,&HFFFBFDFF,1,0,0,0,100,100,0,0,1,0,0,2,84,84,340,1';
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 const fold=s=>clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
 const token=s=>fold(s).replace(/[^a-z0-9]/g,'');
@@ -9,7 +11,7 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 function wrap(s,width){const out=[];let row='';for(const w of clean(s).split(' ')){if(row&&(row+' '+w).length>width){out.push(row);row=w;}else row+=(row?' ':'')+w;}if(row)out.push(row);return out.join('\n');}
 function short(s,max=150){s=clean(s);if(s.length<=max)return s;return s.slice(0,max).replace(/\s+\S*$/,'')+'…';}
 function theme(text){const t=fold(text);if(/hormuz|tau |van tai|dau tho|shipping|tanker/.test(t))return'shipping';if(/usd|do la|lai suat|fed|lam phat|tieu dung|kinh te|ty gia/.test(t)&&!/gia vang/.test(t))return'economy';return'gold';}
-function assets(){const dir=path.join(__dirname,'news-assets'),manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'));if(manifest.version!==VERSION||manifest.items?.length!==3)throw Error('Bộ ảnh tin chưa đủ manifest.');return manifest.items.map(row=>{if(!['gold','economy','shipping'].includes(row.topic)||row.file!==row.topic+'.png'||row.label!=='Ảnh minh họa AI · không phải ảnh sự kiện')throw Error('Nhãn ảnh tin không hợp lệ.');const file=path.join(dir,row.file);if(hash(fs.readFileSync(file))!==row.sha256)throw Error('Ảnh minh họa tin sai hash.');return{...row,path:file};});}
+function assets(){const dir=path.join(__dirname,'news-assets'),manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'));if(manifest.version!==ASSET_VERSION||manifest.items?.length!==3)throw Error('Bộ ảnh tin chưa đủ manifest.');return manifest.items.map(row=>{if(!['gold','economy','shipping'].includes(row.topic)||row.file!==row.topic+'.png'||row.label!=='Ảnh minh họa AI · không phải ảnh sự kiện')throw Error('Nhãn ảnh tin không hợp lệ.');const file=path.join(dir,row.file);if(hash(fs.readFileSync(file))!==row.sha256)throw Error('Ảnh minh họa tin sai hash.');return{...row,path:file};});}
 function signature(){return{version:VERSION,assets:assets().map(({topic,sha256})=>({topic,sha256}))};}
 function locate(timings,text){const wanted=clean(text).split(' ').map(token).filter(Boolean).slice(0,5),words=timings.map(w=>token(w.text));for(let i=0;i<=words.length-wanted.length;i++)if(wanted.length>=3&&wanted.every((w,k)=>words[i+k]===w))return timings[i].start;return null;}
 function plan({write,timings,duration}){
@@ -28,13 +30,13 @@ async function render({dir,ffmpeg,run,write,timings,duration,at}){
  const stamp=new Date(at).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour12:false});
  for(let i=0;i<shots.length;i++){
   const s=shots[i],image=pictures.find(p=>p.topic===s.topic);fs.copyFileSync(image.path,path.join(dir,'motion-photo-'+i+'.png'));
-  const zoom=s.direction?'1.065-on*0.00024':'1.015+on*0.00024',frames=Math.ceil(s.seconds*FPS),filters=[`scale=1188:2112:force_original_aspect_ratio=increase,crop=1188:2112,zoompan=z='${zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=${frames}:s=1080x1920:fps=${FPS}`,`trim=duration=${s.seconds.toFixed(5)},setpts=PTS-STARTPTS,setsar=1,format=yuv420p`];
-  filters.push('drawbox=x=0:y=0:w=1080:h=210:color=0x102c43@0.88:t=fill','drawbox=x=64:y=248:w=952:h=390:color=0x102c43@0.62:t=fill','drawbox=x=64:y=248:w=5:h=390:color=0xd8aa70:t=fill','drawbox=x=0:y=1390:w=1080:h=530:color=0x102c43@0.78:t=fill');
-  const draw=(name,text,x,y,size,color='white',bold=false,extra='')=>{const file=`motion-${i}-${name}.txt`;fs.writeFileSync(path.join(dir,file),text,'utf8');filters.push(`drawtext=fontfile=motion-${bold?'Bold':'Regular'}.ttf:textfile=${file}:expansion=none:x=${x}:y=${y}:fontsize=${size}:fontcolor=${color}:line_spacing=12${extra}`);};
-  draw('brand','KIM BẢO LÂM',74,88,45,'0xf0d3aa',true);draw('tag','TIN THỊ TRƯỜNG · '+stamp,74,157,22);
-  draw('label',s.label,94,282,23,'0xf0d3aa',true);draw('headline',wrap(s.text,31),94,338,46,'white',true,":alpha='min(1,t/0.35)'");
-  draw('sources','Nguồn: '+sources,74,1640,22);draw('domain','tiemvangkimbaolam.id.vn',74,1685,26,'0xf0d3aa',true);draw('ai','Ảnh minh họa AI · không phải ảnh sự kiện',74,1760,22);
-  filters.push('drawbox=x=74:y=1736:w=932:h=3:color=white@0.2:t=fill',`drawbox=x=74:y=1736:w=932:h=3:color=0xd8aa70:t=fill:enable='gte(t,0)'`);
+  const zoom=s.direction?'1.065-on*0.00024':'1.015+on*0.00024',frames=Math.ceil(s.seconds*FPS),filters=[`scale=1188:885:force_original_aspect_ratio=increase,crop=1188:885,zoompan=z='${zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=${frames}:s=952x710:fps=${FPS}`,`trim=duration=${s.seconds.toFixed(5)},setpts=PTS-STARTPTS,pad=1080:1920:64:650:color=${THEME.paper},setsar=1,format=yuv420p`];
+  filters.push(`drawbox=x=0:y=0:w=1080:h=210:color=${THEME.peach}:t=fill`,`drawbox=x=64:y=248:w=952:h=390:color=${THEME.peach}:t=fill`,`drawbox=x=64:y=248:w=5:h=390:color=${THEME.copper}:t=fill`,`drawbox=x=63:y=649:w=954:h=712:color=${THEME.line}:t=2`);
+  const draw=(name,text,x,y,size,color=THEME.ink,bold=false,extra='')=>{const file=`motion-${i}-${name}.txt`;fs.writeFileSync(path.join(dir,file),text,'utf8');filters.push(`drawtext=fontfile=motion-${bold?'Bold':'Regular'}.ttf:textfile=${file}:expansion=none:x=${x}:y=${y}:fontsize=${size}:fontcolor=${color}:line_spacing=12${extra}`);};
+  draw('brand','KIM BẢO LÂM',74,88,45,THEME.copper,true);draw('tag','TIN THỊ TRƯỜNG · '+stamp,74,157,22,THEME.muted);
+  draw('label',s.label,94,282,23,THEME.copper,true);draw('headline',wrap(s.text,31),94,338,46,THEME.ink,true,":alpha='min(1,t/0.35)'");
+  draw('sources','Nguồn: '+sources,74,1640,22,THEME.muted);draw('domain','tiemvangkimbaolam.id.vn',74,1685,26,THEME.copper,true);draw('ai','Ảnh minh họa AI · không phải ảnh sự kiện',74,1760,22,THEME.muted);
+  filters.push(`drawbox=x=74:y=1736:w=932:h=2:color=${THEME.line}:t=fill`);
   await run(ffmpeg,['-y','-nostdin','-threads','1','-filter_threads','1','-i','motion-photo-'+i+'.png','-vf',filters.join(','),'-an','-c:v','libx264','-threads','2','-preset','veryfast','-crf','24','-pix_fmt','yuv420p','-t',String(s.seconds),`motion-shot-${i}.mp4`],dir);
  }
  const graph=[];for(let i=0;i<shots.length;i++)graph.push(`[${i}:v]settb=AVTB,setpts=PTS-STARTPTS[v${i}]`);
@@ -44,4 +46,4 @@ async function render({dir,ffmpeg,run,write,timings,duration,at}){
  await run(ffmpeg,['-y','-nostdin','-filter_complex_threads','1',...shots.flatMap((_,i)=>['-i',`motion-shot-${i}.mp4`]),'-i','voice.mp3','-filter_complex',graph.join(';'),'-map','[v]','-map',`${shots.length}:a`,'-c:v','libx264','-threads','2','-preset','veryfast','-crf','24','-maxrate',maxRate+'k','-bufsize',(maxRate*2)+'k','-c:a','aac','-b:a','128k','-af','apad','-t',String(duration),'-movflags','+faststart','video.building.mp4'],dir);
  fs.writeFileSync(path.join(dir,'news-motion-receipt.json'),JSON.stringify({version:VERSION,assets:signature().assets,shots,duration,illustrationLabel:'Ảnh minh họa AI · không phải ảnh sự kiện'}));
 }
-module.exports={VERSION,signature,theme,plan,render};
+module.exports={VERSION,CAPTION_STYLE,signature,theme,plan,render};
