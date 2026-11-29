@@ -9,7 +9,7 @@ export function rankGemini(models:any[],image=false){
  }).map(m=>m.name.replace('models/',''));
 }
 const FALLBACK_CHAT=['gemini-3-flash-preview','gemini-3-pro-preview'];
-export async function geminiModels(image=false,fetcher:typeof fetch=fetch){
+export async function geminiModels(image=false,fetcher:typeof fetch=fetch,limit=4){
  const e=env as any,key=e.GEMINI_API_KEY;if(!key)return [];
  if(!cache||cache.key!==key||Date.now()-cache.at>3600000){
   const all:any[]=[];let token='';
@@ -17,6 +17,6 @@ export async function geminiModels(image=false,fetcher:typeof fetch=fetch){
  }
  const preferred=image?e.GEMINI_IMAGE_MODEL:e.GEMINI_CHAT_MODEL,ranked=rankGemini(cache?.key===key?(cache?.models||[]):[],image);
  const usable=preferred&&/^[a-zA-Z0-9._-]+$/.test(preferred)&&(image?ranked.includes(preferred):major('models/'+preferred)>=3)?[preferred]:[];
- return [...new Set([...usable,...ranked,...(image?[]:FALLBACK_CHAT)])].slice(0,4);
+ return [...new Set([...usable,...ranked,...(image?[]:FALLBACK_CHAT)])].slice(0,Math.max(1,Math.min(200,limit)));
 }
 export function invalidateGeminiModels(){cache=null;}

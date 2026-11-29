@@ -3,18 +3,35 @@ import {NEWS_LOCAL_POLICY,isApiNews,validateNewsDraft,validateNewsReview,newsCar
 import {newsTargets,callNewsJSON} from './news-api-provider';
 import {sourceURL} from './domain.mjs';
 import {oldestUnfinishedStoryId} from './story-order';
+import {publicationPlan} from './publication-plan';
 const str={type:'string'},obj=(properties:any)=>({type:'object',properties,required:Object.keys(properties)});
 const draftSchema=obj({headline:str,summary:str,script:str,claims:{type:'array',items:obj({fact:str,sourceUrl:str,quote:str})}});
 const reviewSchema=obj({approved:{type:'boolean'},reason:str,claimChecks:{type:'array',items:obj({index:{type:'integer'},supported:{type:'boolean'},reason:str})}});
 export async function enableNewsAutomation(){
  const at=Date.now();await S.sql().prepare("UPDATE records SET data=json_set(data,'$.newsAutomationPolicy',?,'$.newsAutomationEnabledAt',COALESCE(json_extract(data,'$.newsAutomationEnabledAt'),?)),version=version+1,updated_at=? WHERE kind='settings' AND id='main'").bind(NEWS_LOCAL_POLICY,at,at).run();return newsAutomationStatus();
 }
+export async function restartNewsAutomation(storyId:string,allowTextRetry=false){
+ const old=await S.get('story',storyId),at=Date.now();
+ if(!isApiNews(old)||old.status!=='blocked')throw Object.assign(Error('Chỉ tạo lượt mới từ bản tin đang được giữ để kiểm tra.'),{status:409});
+ if(await S.sql().prepare("SELECT id FROM receipts WHERE story_id=? UNION ALL SELECT id FROM records WHERE kind='publishing-outbox' AND json_extract(data,'$.storyId')=? LIMIT 1").bind(storyId,storyId).first())throw Object.assign(Error('Có dấu vết xuất bản; cần đối soát lượt cũ trước.'),{status:409});
+ const root=old.restartRoot||storyId,failed=(await S.sql().prepare("SELECT owner FROM jobs WHERE story_id=? AND status IN ('attention','blocked') AND owner LIKE 'news-api:%'").bind(storyId).all<any>()).results.map(j=>j.owner);
+ const sid=(await S.sha('KBL-FRESH-NEWS:'+storyId+':'+Math.floor(at/300000))).slice(0,32),plan=await publicationPlan();
+ const story={...plan,kind:'news',newsPolicy:NEWS_LOCAL_POLICY,newsMode:'daily-digest',status:'working',title:'Điểm tin cập nhật · '+new Date(at).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}),topic:'Bản tin mới từ nguồn công khai hiện tại. Giữ riêng mọi kết quả của lượt trước.',editionAt:at,sourceUrl:null,ownerRestartOf:storyId,restartRoot:root,excludedNewsModels:[...new Set([...(old.excludedNewsModels||[]),...failed])],publicationFormats:Object.fromEntries(Object.keys(plan.publicationConnections).map(p=>[p,p==='zalo'?['images']:['video']])),publicationSpacingMinutes:0};
+ await S.sql().batch([
+  S.sql().prepare("INSERT OR IGNORE INTO records(kind,id,data,created_at,updated_at) SELECT 'story',?,?,?,? WHERE (SELECT COUNT(*) FROM records WHERE kind='story')<1000 AND (SELECT COUNT(*) FROM records WHERE kind='story' AND json_extract(data,'$.restartRoot')=? )<2").bind(sid,JSON.stringify(story),at,at,root),
+  S.sql().prepare("INSERT OR IGNORE INTO jobs(id,story_id,stage,status,created_at,updated_at) SELECT ?,?,'research','queued',?,? WHERE EXISTS(SELECT 1 FROM records WHERE kind='story' AND id=?)").bind('KBL-'+sid+'-research',sid,at,at,sid)
+ ]);
+ if(!await S.get('story',sid))throw Object.assign(Error('Đã chạm giới hạn hai lần tạo mới; kiểm tra lỗi trước khi tiếp tục.'),{status:409});
+ if(allowTextRetry)await S.sql().prepare("UPDATE records SET data=json_set(data,'$.newsTextRetryPolicy','retain-and-reissue-v1'),version=version+1,updated_at=? WHERE kind='settings' AND id='main'").bind(at).run();
+ return {...await newsAutomationStatus(),newStoryId:sid};
+}
 export async function newsAutomationStatus(){
  const cfg=await S.settings(),head=await oldestUnfinishedStoryId('api-news'),story=head?await S.get('story',head):null;
  const jobs=head?(await S.sql().prepare('SELECT stage,status,owner,error,updated_at FROM jobs WHERE story_id=? ORDER BY created_at').bind(head).all<any>()).results:[];
  const last=await S.sql().prepare("SELECT s.id,json_extract(s.data,'$.title') title,json_extract(s.data,'$.editionAt') editionAt,MAX(r.at) receiptAt,COUNT(r.id) receiptCount FROM records s JOIN receipts r ON r.story_id=s.id WHERE s.kind='story' AND json_extract(s.data,'$.newsPolicy')=? GROUP BY s.id ORDER BY receiptAt DESC LIMIT 1").bind(NEWS_LOCAL_POLICY).first<any>();
  const recent=(await S.sql().prepare("SELECT id,json_extract(data,'$.title') title,json_extract(data,'$.status') status,json_extract(data,'$.message') message FROM records WHERE kind='story' AND json_extract(data,'$.newsPolicy')=? ORDER BY created_at DESC LIMIT 3").bind(NEWS_LOCAL_POLICY).all<any>()).results;
- return {enabled:cfg.newsAutomationPolicy===NEWS_LOCAL_POLICY,policy:NEWS_LOCAL_POLICY,dailyTime:'08:00',timezone:'Asia/Ho_Chi_Minh',mode:'API biên tập + lượt kiểm tra mô hình khác + thẻ/video local',head:story?{id:story.id,title:story.title,editionAt:story.editionAt}:null,jobs,recent,lastPublication:last||null,providers:(await S.list('news-api-health',12)).map(h=>({provider:h.provider,model:h.model,ok:h.ok,status:h.status,at:h.at})),sourceWatch:await S.get('news-watch','main'),note:'Các lượt Chrome cũ giữ riêng để đối soát. TikTok vẫn cần đồng ý cho từng video; kênh chưa nối không chặn kênh đã nối.'};
+ const targets=await newsTargets();
+ return {textRetryEnabled:cfg.newsTextRetryPolicy==='retain-and-reissue-v1',enabled:cfg.newsAutomationPolicy===NEWS_LOCAL_POLICY,policy:NEWS_LOCAL_POLICY,dailyTime:'08:00',timezone:'Asia/Ho_Chi_Minh',mode:'API biên tập + lượt kiểm tra mô hình khác + thẻ/video local',head:story?{id:story.id,title:story.title,editionAt:story.editionAt}:null,jobs,recent,targets:targets.map(t=>({provider:t.provider,model:t.model})),lastPublication:last||null,providers:(await S.list('news-api-health',12)).map(h=>({provider:h.provider,model:h.model,ok:h.ok,status:h.status,at:h.at})),sourceWatch:await S.get('news-watch','main'),note:'Các lượt Chrome cũ giữ riêng để đối soát. TikTok vẫn cần đồng ý cho từng video; kênh chưa nối không chặn kênh đã nối.'};
 }
 async function completeStage(job:any,result:any){
  const json=JSON.stringify(result),hash=await S.sha(json);
@@ -22,7 +39,16 @@ async function completeStage(job:any,result:any){
 }
 export async function processApiNews(sourceSnapshot:(url:string)=>Promise<any>){
  const cfg=await S.settings();if(!cfg.teamEnabled||!cfg.autoResearch||cfg.newsAutomationPolicy!==NEWS_LOCAL_POLICY)return;
- const head=await oldestUnfinishedStoryId('api-news');if(!head)return;
+ const head=await oldestUnfinishedStoryId('api-news');if(!head){
+  if(cfg.newsTextRetryPolicy==='retain-and-reissue-v1'){
+   const pending=await S.get('news-recovery-pending','main');
+   if(pending?.status==='pending'&&Date.now()-pending.at<6*3600000){
+    try{const fresh=await restartNewsAutomation(pending.storyId);await S.put('news-recovery-pending','main',{...pending,status:'created',newStoryId:fresh.newStoryId});}
+    catch(e:any){await S.put('news-recovery-pending','main',{...pending,status:'held',message:String(e.message).slice(0,300)});}
+   }
+  }
+  return;
+ }
  const story=await S.get('story',head);if(!isApiNews(story))return;
  const at=Date.now(),rows=(await S.sql().prepare('SELECT * FROM jobs WHERE story_id=? ORDER BY created_at').bind(head).all<any>()).results;
  if(story.status!=='published'&&at-story.editionAt>6*3600000){
@@ -45,7 +71,7 @@ export async function processApiNews(sourceSnapshot:(url:string)=>Promise<any>){
  const research=rows.find(j=>j.stage==='research'&&j.status==='complete'),writer=rows.find(j=>j.stage==='write'&&j.status==='complete');if(!research||job.stage==='review'&&!writer)return;
  const sources=JSON.parse(research.result).sourceEvidence;
  if(!Array.isArray(sources)||sources.length<2)return;
- const targets=await newsTargets(job.stage==='review'?writer.owner:undefined);
+ const targets=await newsTargets(job.stage==='review'?writer.owner:undefined,story.excludedNewsModels||[]);
  if(!targets.length){await S.sql().prepare("UPDATE jobs SET error=? WHERE id=? AND status='queued'").bind('Chưa có hai model API khả dụng để viết và kiểm tra tách biệt.',job.id).run();return;}
  const day=new Date(at+7*3600000).toISOString().slice(0,10);
  // Per-day cap covers attempted calls, including provider rejections.
@@ -69,6 +95,7 @@ export async function processApiNews(sourceSnapshot:(url:string)=>Promise<any>){
    await S.sql().prepare("UPDATE jobs SET status=?,error=?,updated_at=? WHERE id=? AND status='running' AND lease_hash=?").bind(status,String(e.message).slice(0,500),Date.now(),job.id,lease).run();
    if(knownHTTP){await S.sql().prepare("UPDATE jobs SET owner=NULL,lease_hash=NULL,lease_until=NULL WHERE id=? AND status='queued' AND lease_hash=?").bind(job.id,lease).run();continue;}
    if(status==='blocked'||status==='attention')await S.put('story',story.id,{...story,status:'blocked',message:(status==='attention'?'API mất phản hồi; giữ nguyên lượt chưa rõ, không tự gửi lại. ':'Kiểm tra nội dung API chưa đạt: ')+String(e.message).slice(0,300)},story.version);
+   if(status==='attention'||status==='blocked')await S.put('news-recovery-pending','main',{storyId:story.id,status:'pending',at:Date.now()});
    return;
   }
  }

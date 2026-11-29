@@ -2,10 +2,10 @@ import {env} from 'cloudflare:workers';
 import {geminiModels,invalidateGeminiModels} from './gemini-models';
 import * as S from './store';
 const family=(identity:string)=>identity.replace(/(gemini-\d+(?:\.\d+)?-(?:flash-lite|flash|pro)).*$/,'$1');
-export async function newsTargets(exclude?:string){
- const e=env as any,gemini=(await geminiModels(false)).sort((a,b)=>Number(/flash/.test(b))-Number(/flash/.test(a))).map(model=>({provider:'gemini',model,identity:'news-api:gemini:'+model}));
+export async function newsTargets(exclude?:string,failed:string[]=[]){
+ const e=env as any,gemini=(await geminiModels(false,fetch,200)).sort((a,b)=>Number(/flash/.test(b))-Number(/flash/.test(a))).map(model=>({provider:'gemini',model,identity:'news-api:gemini:'+model}));
  const groq=e.GROQ_API_KEY?[...new Set([e.GROQ_CHAT_MODEL||'openai/gpt-oss-120b','openai/gpt-oss-20b'])].map((model:any)=>({provider:'groq',model,identity:'news-api:groq:'+model})):[];
- return [...gemini,...groq].filter(t=>!exclude||family(t.identity)!==family(exclude)).sort((a,b)=>exclude?Number(a.provider==='gemini')-Number(b.provider==='gemini'):0).slice(0,6);
+ return [...gemini.slice(0,4),...groq,...gemini.slice(4)].filter(t=>(!exclude||family(t.identity)!==family(exclude))&&!failed.some(f=>family(f)===family(t.identity))).sort((a,b)=>exclude?Number(a.provider==='gemini')-Number(b.provider==='gemini'):0).slice(0,6);
 }
 export async function callNewsJSON(target:any,prompt:string,schema:any){
  const e=env as any,isGemini=target.provider==='gemini',at=Date.now();let response:Response;

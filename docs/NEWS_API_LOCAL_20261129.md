@@ -28,3 +28,6 @@ Bổ sung kiểm thử thứ 13: sau ba lỗi dựng tin, worker lưu toàn bộ
 
 Kiểm tra bổ sung: 95 kiểm thử liên quan đã qua (nguồn/API, quyền Admin/CSRF, hồi quy giá/sản phẩm, worker giữ lỗi và quota). Các lượt tin đã lên website nhưng còn chờ một kênh được đối soát riêng, không chiếm đầu hàng đợi của tin ngày sau. Không sửa/xóa outbox đang chờ. Đã phát hành bước đầu bản 35cfa391-da4e-4fc6-9c00-943c9b4d457a, bật riêng policy tin; đối chiếu cài đặt sau bật cho thấy mọi trường bảo vệ giữ nguyên. Worker ẩn đã được cập nhật ba tệp khi không có lượt dựng. Nghiệm thu video/biên nhận thật vẫn đang thực hiện.
 
+
+Nghiệm thu thật phát hiện gemini-4-argon mất phản hồi ở lượt đầu. Nguồn và lease được giữ; chưa có video/bài đăng của lượt đó. Bộ chọn tin được sửa để lấy đầy đủ danh sách rồi ưu tiên Flash, không đổi giới hạn mặc định của tư vấn. Chủ tiệm cho phép tối đa hai lượt text mới theo hồ sơ gốc; policy riêng retain-and-reissue-v1 chỉ áp dụng tạo văn bản, không áp dụng outbox/đăng lại. Mỗi lượt mới đọc nguồn hiện tại, loại model lỗi, giữ hồ sơ cũ và dừng khi có dấu vết xuất bản.
+

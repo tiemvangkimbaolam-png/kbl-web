@@ -27,7 +27,7 @@ import {unfinishedPublicationHeads} from './story-order';
 import {preferLatestGold} from './gold-queue';
 import {holdProductPhoto} from './product-photo-hold';
 import {productPublicationStatus} from './product-schedule';
-import {enableNewsAutomation,newsAutomationStatus} from './news-automation';
+import {enableNewsAutomation,newsAutomationStatus,restartNewsAutomation} from './news-automation';
 import * as POS from './pos';
 import { admin, worker } from './auth';
 import { readVcbRate, readWorldMarket } from './market.mjs';
@@ -189,7 +189,7 @@ export async function handle(req: Request): Promise<Response> {
             const actor = await admin(req);
             if(path[1]==='news-automation'){
                 if(method==='GET')return response(await newsAutomationStatus());
-                if(method==='POST'&&(await body(req)).enable===true)return response(await enableNewsAutomation());
+                if(method==='POST'){const v=await body(req);if(v.enable===true)return response(await enableNewsAutomation());if(v.confirm===true&&typeof v.restartStoryId==='string')return response(await restartNewsAutomation(v.restartStoryId,v.allowTextRetry===true));}
                 fail('Chỉ cho phép bật riêng luồng tin tức.',400);
             }
             if(path[1]==='gold-queue'&&path[2]==='latest'&&method==='POST'){const v=await body(req);if(v.confirm!==true)fail('Cần chọn rõ giữ bản đang làm và lưu bản chưa xử lý.',409);return response(await preferLatestGold());}
