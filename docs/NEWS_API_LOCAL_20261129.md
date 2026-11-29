@@ -25,3 +25,6 @@ Không thay DNS, auth, secrets, cron hoặc tài nguyên Cloudflare; không sử
 
 Bổ sung kiểm thử thứ 13: sau ba lỗi dựng tin, worker lưu toàn bộ lượt tại news-held, server giữ nguyên attention/lease và chặn riêng bản tin chưa có outbox/receipt. Các lượt giá vẫn có thể nhận việc. 71 kiểm thử liên quan đã qua; thêm một kiểm thử FFmpeg thật dùng giọng fixture đã qua, chưa phải dịch vụ giọng đọc thật.
 
+
+Kiểm tra bổ sung: 95 kiểm thử liên quan đã qua (nguồn/API, quyền Admin/CSRF, hồi quy giá/sản phẩm, worker giữ lỗi và quota). Các lượt tin đã lên website nhưng còn chờ một kênh được đối soát riêng, không chiếm đầu hàng đợi của tin ngày sau. Không sửa/xóa outbox đang chờ. Đã phát hành bước đầu bản 35cfa391-da4e-4fc6-9c00-943c9b4d457a, bật riêng policy tin; đối chiếu cài đặt sau bật cho thấy mọi trường bảo vệ giữ nguyên. Worker ẩn đã được cập nhật ba tệp khi không có lượt dựng. Nghiệm thu video/biên nhận thật vẫn đang thực hiện.
+

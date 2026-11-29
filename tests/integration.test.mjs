@@ -91,3 +91,13 @@ test('scheduled API consultation answers pending inbox work without Chrome and n
  globalThis.fetch=async(url,opts)=>{a.equal(String(url),'https://api.groq.com/openai/v1/chat/completions');a.equal(opts.headers.Authorization,'Bearer fixture-only-not-real');calls++;return Response.json({choices:[{message:{content:'Vui lòng gọi cửa hàng để xác nhận giờ mở cửa.'}}]});};
  try{const r=await call('admin/tick','POST',{});a.equal(r.status,200);const c=JSON.parse(DB.prepare("SELECT data FROM records WHERE kind='consultation' AND id=?").get(id).data);a.equal(c.status,'answered');a.equal(c.replySource,'ai-api');a.ok(!JSON.stringify(c).includes('fixture-only-not-real'));a.equal(calls,1);}finally{delete globalThis.__KBL_TEST_ENV.GROQ_API_KEY;globalThis.fetch=old;}
 });
+
+test('news automation is owner-only, rejects foreign origins and changes no gold/product settings',async()=>{
+ const before=JSON.parse(DB.prepare("SELECT data FROM records WHERE kind='settings' AND id='main'").get().data);
+ a.equal((await call('admin/news-automation','GET',undefined,{})).status,401);
+ a.equal((await call('admin/news-automation','POST',{enable:true},{...owner,'oai-authenticated-user-email':'other@example.test'})).status,403);
+ a.equal((await call('admin/news-automation','POST',{enable:true},{...owner,origin:'https://foreign.test'})).status,403);
+ a.equal((await call('admin/news-automation','POST',{enable:true})).status,200);
+ const after=JSON.parse(DB.prepare("SELECT data FROM records WHERE kind='settings' AND id='main'").get().data);a.equal(after.newsAutomationPolicy,'api-local-news-v1');delete after.newsAutomationPolicy;delete after.newsAutomationEnabledAt;a.deepEqual(after,before);
+ a.equal((await call('admin/news-automation','POST',{publicationEnabled:false})).status,400);
+});

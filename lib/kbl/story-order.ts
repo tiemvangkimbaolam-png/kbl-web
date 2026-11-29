@@ -9,6 +9,9 @@ export function unfinishedStoryHeadQuery(lane?: Lane) {
     const scope = lane==='api-news'?" AND json_extract(s.data,'$.newsPolicy')='api-local-news-v1'":lane==='editorial'?` AND (${laneSQL})='editorial' AND COALESCE(json_extract(s.data,'$.newsPolicy'),'')<>'api-local-news-v1'`:lane === 'gold' || lane === 'product' ? ` AND (${laneSQL})='${lane}'` : '';
     const activeIndex=lane==='api-news'?'story_api_news_order':'story_active_lane_order';
     const columns = `s.id,${prioritySQL} AS priority,s.created_at`;
+    // News already published on the website reconciles each social outbox in
+    // place; one unavailable channel must not reserve every following day.
+    if(lane==='api-news')return `SELECT s.id FROM records s INDEXED BY story_api_news_order WHERE s.kind='story' AND json_extract(s.data,'$.status') IN ('working','waiting-revision')${scope} ORDER BY ${prioritySQL},s.created_at,s.id LIMIT 1`;
     // Each arm returns only its first candidate. The second arm starts at the
     // unfinished publish jobs, not at all previously published stories.
     // The final sort retains the original priority/time/id order across both.

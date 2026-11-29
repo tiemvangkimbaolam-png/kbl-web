@@ -351,7 +351,7 @@ export async function publishWebsite(storyId: string) {
     if (!story) return { waiting: true, reason: 'Không tìm thấy hồ sơ xuất bản.' };
     if(isApiNews(story)&&story.status==='blocked')return {waiting:true,reason:story.message||'Bản tin đang được giữ để kiểm tra.'};
     const oldest = await oldestStoryId(story.kind,story.newsPolicy);
-    if (oldest && oldest !== storyId) return { waiting: true, reason: 'Chờ bản tin trước hoàn thành; bản tin mới đã được giữ trong hàng đợi.' };
+    if (oldest && oldest !== storyId && !(isApiNews(story)&&story.status==='published')) return { waiting: true, reason: 'Chờ bản tin trước hoàn thành; bản tin mới đã được giữ trong hàng đợi.' };
     const cfg = await settings();
     if (!cfg.publicationEnabled) return { waiting: true, reason: 'Xuất bản đang tắt.' };
     if(isApiNews(story)&&story.status!=='published'&&now()-story.editionAt>6*3600000)return {waiting:true,reason:'Bản tin đã quá 6 giờ kể từ chốt nguồn; giữ để đối soát, không đăng như tin mới.'};
