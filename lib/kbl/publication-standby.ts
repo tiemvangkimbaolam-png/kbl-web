@@ -1,5 +1,5 @@
 import * as S from './store';
-import {PUBLICATION_PLATFORMS,PUBLICATION_FORMATS,desiredPublicationChannels} from './publication-plan';
+import {PUBLICATION_PLATFORMS,PUBLICATION_FORMATS,desiredPublicationChannels,goldFormatFor} from './publication-plan';
 import {captionFor} from './social-caption.mjs';
 const bucketOf=(kind:string)=>kind==='gold'?'gold':kind==='product'?'product':'editorial';
 const labels:Record<string,string>={facebook:'Facebook',instagram:'Instagram',threads:'Threads',youtube:'YouTube',tiktok:'TikTok',telegram:'Telegram',zalo:'Zalo OA'};
@@ -55,6 +55,6 @@ export async function publicationStandbyStatus(){
  return {enabled:!!cfg.publicationStandbyEnabledAt,channels:PUBLICATION_PLATFORMS.map(platform=>{
   const c=connections.find(c=>c.id===cfg.publicationConnections?.[platform]);
   const status=!desired[platform]?'paused':!c?'waiting-connection':c.status!=='connected'||!c.targetId?'waiting-permission':platform==='tiktok'?'waiting-post-consent':'active';
-  return {platform,label:labels[platform],status,targetLabel:c?.targetLabel||null,formats:PUBLICATION_FORMATS[platform],goldFormat:['youtube','tiktok'].includes(platform)?'video':'images',prepared:ready.filter(r=>platform==='youtube'||platform==='tiktok'?r.variant==='video':platform==='zalo'?r.variant==='images':true),note:platform==='tiktok'?'Dựng sẵn video; cần xem trước và đồng ý từng bài theo yêu cầu TikTok.':platform==='zalo'?'Bài viết OA; cần quyền nội dung. Không tự gửi broadcast tính phí.':null};
+  return {platform,label:labels[platform],status,targetLabel:c?.targetLabel||null,formats:PUBLICATION_FORMATS[platform],goldFormat:goldFormatFor(platform),prepared:ready.filter(r=>platform==='youtube'||platform==='tiktok'?r.variant==='video':platform==='zalo'?r.variant==='images':true),note:platform==='tiktok'?'Dựng sẵn video; cần xem trước và đồng ý từng bài theo yêu cầu TikTok.':platform==='zalo'?'Bài viết OA; cần quyền nội dung. Không tự gửi broadcast tính phí.':null};
  }),tiktokDeliveries:(await S.list('tiktok-delivery',10)).map(d=>({id:d.id,storyId:d.storyId,status:d.status,reason:d.reason||null,url:d.url||null})),retention:'latest-approved-per-kind-and-format'};
 }

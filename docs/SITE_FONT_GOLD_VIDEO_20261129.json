@@ -1,0 +1,13 @@
+{
+  "checkedAtUTC":"2026-11-29T04:09:05Z",
+  "deployment":"2f6fc074-241d-482e-83df-6cd8ee0cd7b8",
+  "font":{"reference":"Bảng giá vàng hôm nay","family":"Georgia, Times New Roman, serif","liveLeafFamilies":1,"liveHorizontalOverflow":false,"mobile375Verified":true,"physicalPhone":"not_tested"},
+  "realRender":{"storyId":"fe3bb1cea2195755682763e585e106dd","durationSeconds":41,"width":1080,"height":1920,"videoCodec":"h264","audioCodec":"aac","audioSampleRate":24000,"voiceProfile":"vi-VN-HoaiMyNeural","localVideoHashVerified":true,"engine":"ffmpeg"},
+  "actualReceiptsBeforeChange":{"facebook":"https://www.facebook.com/122116788465441128/posts/122130267837441128","instagram":"https://www.instagram.com/p/DgTmlT_FcW1/","threads":"https://www.threads.com/@tiemvangkimbaolam.id.vn/post/DgTmmpuoeht","format":"images"},
+  "newGoldFormats":{"facebook":["video"],"threads":["video"],"youtube":["video"],"tiktok":["video"],"instagram":["images"],"telegram":["images"],"zalo":["images"]},
+  "cadenceVietnam":["08:00","13:00","19:30"],
+  "youtube":{"appConfigurationPresent":false,"selectedConnectionPresent":false,"newClient":"prepared-not-created-awaiting-owner-confirmation","providerDelivery":"not_tested"},
+  "tiktok":{"videoPreparation":"verified","perVideoConsentGate":"retained","newProviderDelivery":"not_tested"},
+  "validation":{"testsPassed":78,"testsFailed":0,"testsSkipped":0,"cloudflareBuild":"passed","backendTypes":"passed","newScheduledVideoReceipts":"not_tested"},
+  "protected":{"POSFilesChanged":false,"workerFilesChanged":false,"priceSourceChanged":false,"oldStoriesRewritten":false,"oldReceiptsRewritten":false,"migrationsApplied":false,"DNSChanged":false}
+}

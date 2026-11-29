@@ -402,16 +402,18 @@ test('latest-after-active policy defers a scheduled quote until previous receipt
  const results=await Promise.all([G.captureGoldSlot(later),G.captureGoldSlot(later)]);assert(results.every(r=>r.captured));assert.equal(results[0].storyId,results[1].storyId);assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,2);assert.equal(stored('story',results[0].storyId).priceSnapshot.rows[0].sell,12345678);
 });
 
-test('new gold plans route only YouTube/TikTok to video and all other selected channels to images, preserving legacy plans',async()=>{
+test('new gold plans route Facebook/Threads/YouTube/TikTok to one video and other channels to images, preserving frozen plans',async()=>{
  const selected=Object.fromEntries(['facebook','instagram','threads','telegram','youtube','tiktok'].map((p,i)=>[p,String(i+1).repeat(32)]));
  db.prepare("UPDATE records SET data=json_set(data,'$.publicationConnections',json(?)) WHERE kind='settings'").run(JSON.stringify(selected));
  const plan=await PLAN.publicationPlan('gold');
  assert.equal(plan.publicationPolicy,'gold-platform-v1');
  assert.deepEqual(plan.platforms,['website',...Object.keys(selected)]);
- for(const p of Object.keys(selected))assert.deepEqual(PLAN.publicationVariants(plan,p),['youtube','tiktok'].includes(p)?['video']:['images']);
+ for(const p of Object.keys(selected))assert.deepEqual(PLAN.publicationVariants(plan,p),['facebook','threads','youtube','tiktok'].includes(p)?['video']:['images']);
  const legacy=await PLAN.publicationPlan();
  assert.deepEqual(PLAN.publicationVariants(legacy,'facebook'),['images','video']);
  assert.deepEqual(PLAN.publicationVariants({publicationFormats:{facebook:['video']}},'facebook'),['video']);
+ assert.deepEqual(PLAN.publicationVariants({publicationFormats:{facebook:['images'],threads:['images']}},'facebook'),['images']);
+ assert.deepEqual(PLAN.publicationVariants({publicationFormats:{facebook:['images'],threads:['images']}},'threads'),['images']);
  await price();const {storyId}=await G.captureGoldSlot(at);
  assert.deepEqual(stored('story',storyId).publicationFormats,plan.publicationFormats);
 });
@@ -472,7 +474,10 @@ test('an unfinished Facebook photo upload keeps its fingerprint when the gold vi
  env.KBL_SOCIAL_ENCRYPTION_KEY=key;env.KBL_META_GRAPH_VERSION='v25.0';
  record('social-connection',connection,{platform:'facebook',status:'connected',targetId:'fixture-page',vault:await seal({tokens:{accessToken:'FIXTURE'}},key,'kbl-social:1:facebook:'+connection)});
  db.prepare("UPDATE records SET data=json_set(data,'$.publicationEnabled',json('true'),'$.publicationConnections',json(?)) WHERE kind='settings'").run(JSON.stringify({facebook:connection}));
- await price();const {storyId}=await G.captureGoldSlot(at);await P.tick({housekeeping:false});
+ await price();const {storyId}=await G.captureGoldSlot(at);
+ // Preserve a previously captured image plan after new plans switch to video.
+ db.prepare("UPDATE records SET data=json_set(data,'$.publicationFormats.facebook',json(?)) WHERE kind='story' AND id=?").run(JSON.stringify(['images']),storyId);
+ await P.tick({housekeeping:false});
  const ids=['a'.repeat(64),'b'.repeat(64)];for(const id of ids)db.prepare('INSERT INTO assets(id,story_id,mime,bytes,purpose,created_at) VALUES(?,?,?,?,?,?)').run(id,storyId,'image/jpeg',100,'news-image',at);
  let task=await claim(storyId,'image');await P.complete('win',task.job.id,task.lease,{rows:ids.map(assetId=>({assetId,caption:'Fixture card'}))});
  const calls=[];
@@ -530,11 +535,11 @@ test('a newly selected channel gets one fresh unchanged quote without retrofitti
  db.prepare("UPDATE records SET data=json_set(data,'$.publicationConnections',json(?)) WHERE kind='settings'").run(JSON.stringify({facebook:'a'.repeat(32)}));
  const [a,b]=await Promise.all([G.captureGoldFollowup(later),G.captureGoldFollowup(later)]);
  assert.equal(a.captured,true);assert.equal(a.storyId,b.storyId);assert.match(a.slot,/^channel:/);
- const next=stored('story',a.storyId);assert.deepEqual(next.platforms,['website','facebook']);assert.deepEqual(next.publicationFormats.facebook,['images']);
+ const next=stored('story',a.storyId);assert.deepEqual(next.platforms,['website','facebook']);assert.deepEqual(next.publicationFormats.facebook,['video']);
  assert.deepEqual(stored('story',first.storyId).priceSnapshot,frozen.priceSnapshot);assert.deepEqual(stored('story',first.storyId).platforms,['website']);
  assert.equal((await G.captureGoldFollowup(later+1)).reason,'awaiting-publication-receipts');
  await P.ensureJob(a.storyId,'publish');finishGoldFixture(a.storyId);
- db.prepare("INSERT INTO receipts(id,story_id,platform,variant,external_id,url,at) VALUES(?,?,'facebook','images','fixture-post','https://facebook.com/fixture-post',?)").run(a.storyId+':facebook:images',a.storyId,later);
+ db.prepare("INSERT INTO receipts(id,story_id,platform,variant,external_id,url,at) VALUES(?,?,'facebook','video','fixture-post','https://facebook.com/fixture-post',?)").run(a.storyId+':facebook:video',a.storyId,later);
  assert.equal((await G.captureGoldFollowup(later+2)).reason,'quote-unchanged');
  assert.equal(stored('settings','main').goldSchedule,undefined,'Default schedule was not rewritten');
  db.prepare("UPDATE records SET data=json_set(data,'$.publicationConnections',json('{}')) WHERE kind='settings'").run();

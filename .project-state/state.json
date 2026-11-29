@@ -17,15 +17,15 @@
     },
     "build": {
       "status": "done",
-      "note": "91tests,Cloudflare build and backend types passed. Full-repo unchanged Remotion issue recorded. Evidence finalized after deployment and live checks.",
+      "note": "29/11: shared Georgia typography and single gold video formats for FB/Threads/YT/TT; 78 tests/backend types/Cloudflare build pass.",
       "evidence": [
         {
-          "path": "docs\\PRICE_SOURCE_FRESHNESS_20261120.json",
-          "sha256": "88fe6df149d53dfb9f2dcbd92b241e511f9aa69b20489dc7d5967b010ef90cce",
-          "bytes": 1526
+          "path": "docs\\SITE_FONT_GOLD_VIDEO_20261129.json",
+          "sha256": "d845f093f70d366fa697c8b96a198a367ad45ca217c81e61368bf7893af64c1b",
+          "bytes": 1683
         }
       ],
-      "at": "2026-11-20T03:34:36.715465+00:00"
+      "at": "2026-11-29T04:10:05.515679+00:00"
     },
     "demonstrate": {
       "status": "in_progress",
@@ -52,7 +52,7 @@
       "at": "2026-11-20T03:32:49.028791+00:00"
     }
   },
-  "next_action": "Price freshness repair complete; future scheduled receipts remain separately observable, no forced publication.",
+  "next_action": "Finish owner-authorized Google client/Admin/OAuth setup; verify actual future video provider receipts without replaying old prices.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -701,9 +701,15 @@
       "stage": "build",
       "status": "done",
       "note": "91tests,Cloudflare build and backend types passed. Full-repo unchanged Remotion issue recorded. Evidence finalized after deployment and live checks."
+    },
+    {
+      "at": "2026-11-29T04:10:05.515679+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "29/11: shared Georgia typography and single gold video formats for FB/Threads/YT/TT; 78 tests/backend types/Cloudflare build pass."
     }
   ],
-  "updated_at": "2026-11-20T03:34:36.715465+00:00",
+  "updated_at": "2026-11-29T04:10:05.515679+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",

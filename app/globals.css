@@ -134,7 +134,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:var(--font-site);
 }
 
 /* New KBL application tokens are applied below the preserved starter utilities. */
@@ -185,7 +185,7 @@ html,body{overflow-x:clip;min-width:0}*{box-sizing:border-box}body{margin:0;back
 .kbl-social-connect-action{max-width:340px;text-align:right}.kbl-social-connect-action .notice{text-align:left;overflow-wrap:anywhere}.kbl-social-connect-action p{margin:8px 0}.kbl-social-connect-action a{white-space:normal}@media(max-width:600px){.kbl-social-connect-action{max-width:none;text-align:left}}
 
 /* The world reference occupies a separate band; the shop's saved TV design stays intact. */
-.tv-screen.tv-has-world{box-sizing:border-box;padding-bottom:54px}.tv-has-world .tv-screen-error{bottom:58px}.tv-world-ticker{position:absolute;inset:auto 0 0;min-height:54px;box-sizing:border-box;padding:8px 24px;display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;background:#fff8f3;border-top:1px solid #e7c9b8;color:#143343;font-family:Arial,sans-serif;font-size:16px}.tv-world-ticker strong{font-size:14px;letter-spacing:.06em;color:#a34f2e}.tv-world-ticker b{font-size:23px;font-variant-numeric:tabular-nums}.tv-world-ticker span,.tv-world-ticker small{font-size:13px;color:#697378}@media(max-width:700px){.tv-screen.tv-has-world{padding-bottom:90px}.tv-has-world .tv-screen-error{bottom:94px}.tv-world-ticker{min-height:90px;padding:8px 12px;gap:8px 14px}.tv-world-ticker b{font-size:20px}.tv-world-ticker span{flex-basis:100%;text-align:center}.tv-world-ticker small{display:none}}
+.tv-screen.tv-has-world{box-sizing:border-box;padding-bottom:54px}.tv-has-world .tv-screen-error{bottom:58px}.tv-world-ticker{position:absolute;inset:auto 0 0;min-height:54px;box-sizing:border-box;padding:8px 24px;display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;background:#fff8f3;border-top:1px solid #e7c9b8;color:#143343;font-family:var(--font-site);font-size:16px}.tv-world-ticker strong{font-size:14px;letter-spacing:.06em;color:#a34f2e}.tv-world-ticker b{font-size:23px;font-variant-numeric:tabular-nums}.tv-world-ticker span,.tv-world-ticker small{font-size:13px;color:#697378}@media(max-width:700px){.tv-screen.tv-has-world{padding-bottom:90px}.tv-has-world .tv-screen-error{bottom:94px}.tv-world-ticker{min-height:90px;padding:8px 12px;gap:8px 14px}.tv-world-ticker b{font-size:20px}.tv-world-ticker span{flex-basis:100%;text-align:center}.tv-world-ticker small{display:none}}
 
 /* Keep receiving-account labels readable beside their actions at narrow widths. */
 .kbl-social-connection>.description{flex:1 1 220px;min-width:min(220px,100%)}
