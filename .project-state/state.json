@@ -5,44 +5,39 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Owner approved new Google client and completed channel OAuth; latest request also covers TikTok reconnection. Audience production change remains separately pending.",
+      "note": "Owner scoped work to daily news video using existing Gemini/Groq APIs and local worker; approved at most two fresh text attempts retaining original. Gold, products, POS, credentials and uncertain publication jobs protected.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "35640895f1ee3b1b7131abfdf767ac9d07c1651c2b7fc2f77d47df93b2038b8d",
-          "bytes": 23136
+          "sha256": "306bc59a0df97115b14109de105d2205d4080ea4b8c9dedfe20ec3f2f7654b74",
+          "bytes": 24377
         }
       ],
-      "at": "2026-11-29T08:02:07.293416+00:00"
+      "at": "2026-11-29T13:39:50.142390+00:00"
     },
     "build": {
-      "status": "in_progress",
-      "note": "News API/local code and 70 fixture tests passed; no production changes yet. Gold/product regression checks passed.",
+      "status": "done",
+      "note": "102 related tests passed, backend types and Cloudflare build/deploy passed; actual workerd reproduces unsent redirect error and validates fix. Canonical facts, separate-version model review, local cards, voice/subtitles and lease-preserving recovery integrated.",
       "evidence": [
         {
-          "path": "tests\\news-local.test.mjs",
-          "sha256": "3e7b23e1010706fdd837bc8f0a6f34ebaf683a525a4dcf466784c47b6a2abd84",
-          "bytes": 13116
+          "path": "docs\\NEWS_API_LOCAL_20261129.md",
+          "sha256": "fcccf148dc11d56d4bb908b208cfff9b6b339ad0f83dd1389eaab21e700a5630",
+          "bytes": 7099
         }
       ],
-      "at": "2026-11-29T09:35:38.936180+00:00"
+      "at": "2026-11-29T13:39:50.234490+00:00"
     },
     "demonstrate": {
-      "status": "in_progress",
-      "note": "Actual13:00 quote video42s reached FB/Threads/YT at14:48 after TTS429 retry; IG image posted. TikTok refresh/profile verified but no current individual upload consent. Physical phone and offline Vietnamese TTS not_tested.",
+      "status": "done",
+      "note": "Actual 46s H264/AAC local news video with real speech/subtitles produced; frames5/26 inspected. Website plus Facebook/Instagram/Threads/YouTube published receipts verified, Facebook public/Page and YouTube channel/title checked in browser. Future08:00 observation and physical phone not_tested. TikTok remains per-post consent.",
       "evidence": [
         {
-          "path": "docs\\evidence\\VIDEO_CHANNELS_LIVE_20261129.png",
-          "sha256": "b93e595e18c5185cb51f69f16684c2fd9b4feedbd33021fc9ce64b3e797ea0dd",
-          "bytes": 42472
-        },
-        {
-          "path": "docs\\SITE_FONT_GOLD_VIDEO_20261129.json",
-          "sha256": "5e4dfaef4f5c2d46d3b3c82cf59e11c15bd54a72d57ae6753364aced1659c426",
-          "bytes": 3826
+          "path": "docs\\NEWS_API_LOCAL_20261129.md",
+          "sha256": "fcccf148dc11d56d4bb908b208cfff9b6b339ad0f83dd1389eaab21e700a5630",
+          "bytes": 7099
         }
       ],
-      "at": "2026-11-29T08:02:07.521011+00:00"
+      "at": "2026-11-29T13:39:50.352027+00:00"
     },
     "integrate": {
       "status": "done",
@@ -57,7 +52,7 @@
       "at": "2026-11-29T13:35:24.910288+00:00"
     }
   },
-  "next_action": "Keep existing cron and hidden worker running; next08:00 is future observation. TikTok still requires platform post consent; replace Groq key only if owner chooses. Preserve all old/uncertain records.",
+  "next_action": "Preserve current cron/hidden worker and all uncertain records; no more changes to gold/products. Deliver source package and report provider/OAuth caveats.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -790,9 +785,27 @@
       "stage": "integrate",
       "status": "done",
       "note": "News pipeline deployed and enabled. Actual Gemini3.7 facts + Gemini3.6 approved review, local 46s1080x1920 H264/AAC voice/subtitles and website/Facebook/Instagram/Threads/YouTube receipts verified. 102 related tests plus actual FFmpeg fixture passed. Gold19:30 receipts and protected settings/source unchanged. TikTok consent, Groq401 and YouTubeTesting caveats documented."
+    },
+    {
+      "at": "2026-11-29T13:39:50.142390+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner scoped work to daily news video using existing Gemini/Groq APIs and local worker; approved at most two fresh text attempts retaining original. Gold, products, POS, credentials and uncertain publication jobs protected."
+    },
+    {
+      "at": "2026-11-29T13:39:50.234490+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "102 related tests passed, backend types and Cloudflare build/deploy passed; actual workerd reproduces unsent redirect error and validates fix. Canonical facts, separate-version model review, local cards, voice/subtitles and lease-preserving recovery integrated."
+    },
+    {
+      "at": "2026-11-29T13:39:50.352027+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual 46s H264/AAC local news video with real speech/subtitles produced; frames5/26 inspected. Website plus Facebook/Instagram/Threads/YouTube published receipts verified, Facebook public/Page and YouTube channel/title checked in browser. Future08:00 observation and physical phone not_tested. TikTok remains per-post consent."
     }
   ],
-  "updated_at": "2026-11-29T13:35:24.910288+00:00",
+  "updated_at": "2026-11-29T13:39:50.352027+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
