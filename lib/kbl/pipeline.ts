@@ -119,6 +119,7 @@ export async function claim(workerId: string, accountId: string | null, capabili
         if(candidate.stage==='consult')continue;
         if(accountId&&['gold','product'].includes(candidate.story_kind))continue;
         const candidateStory=candidate.story_kind==='news'||candidate.stage==='image'?await get('story',candidate.story_id):null;
+        if(accountId&&candidate.story_kind==='news'&&cfg.newsAutomationPolicy==='api-local-news-v1')continue;
         if(accountId&&isApiNews(candidateStory))continue;
         if(candidate.stage==='image'){const st=candidateStory;if(!accountId&&st?.kind!=='gold'&&!isApiNews(st))continue;if(accountId&&st?.kind==='gold')continue;}
         if (candidate.stage !== 'consult' && heads.length && !heads.includes(candidate.story_id)) continue;
@@ -353,6 +354,7 @@ export async function publishWebsite(storyId: string) {
     const oldest = await oldestStoryId(story.kind,story.newsPolicy);
     if (oldest && oldest !== storyId && !(isApiNews(story)&&story.status==='published')) return { waiting: true, reason: 'Chờ bản tin trước hoàn thành; bản tin mới đã được giữ trong hàng đợi.' };
     const cfg = await settings();
+    if(story.kind==='news'&&story.newsPolicy!=='api-local-news-v1'&&cfg.newsAutomationPolicy==='api-local-news-v1'&&story.status!=='published')return {waiting:true,reason:'Luồng tin Chrome cũ được giữ để đối soát; không tự phát lại khi đã chuyển sang API.'};
     if (!cfg.publicationEnabled) return { waiting: true, reason: 'Xuất bản đang tắt.' };
     if(isApiNews(story)&&story.status!=='published'&&now()-story.editionAt>6*3600000)return {waiting:true,reason:'Bản tin đã quá 6 giờ kể từ chốt nguồn; giữ để đối soát, không đăng như tin mới.'};
     if (story.kind === 'product' && story.status !== 'published') {
