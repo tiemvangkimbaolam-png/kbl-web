@@ -41,18 +41,18 @@
     },
     "integrate": {
       "status": "done",
-      "note": "News pipeline deployed and enabled. Actual Gemini3.7 facts + Gemini3.6 approved review, local 46s1080x1920 H264/AAC voice/subtitles and website/Facebook/Instagram/Threads/YouTube receipts verified. 102 related tests plus actual FFmpeg fixture passed. Gold19:30 receipts and protected settings/source unchanged. TikTok consent, Groq401 and YouTubeTesting caveats documented.",
+      "note": "Installed API-news illustrated renderer and three hashed reusable AI illustrations. Actual installed renderer produced46s1080x1920 H264/AAC nine-shot video using real cached speech/boundaries and local-only upload adapter; 107 tests passed. Hidden worker restarted idle, online/render capability and existing startup shortcut verified. Download package deployed15d843f2. No old public news reposted; next08:00 not_tested. Gold/products/POS preserved.",
       "evidence": [
         {
-          "path": "docs\\NEWS_API_LOCAL_20261129.md",
-          "sha256": "fcccf148dc11d56d4bb908b208cfff9b6b339ad0f83dd1389eaab21e700a5630",
-          "bytes": 7099
+          "path": "docs\\NEWS_MOTION_20261129.md",
+          "sha256": "b40e4907dbf3df8338bbad404800d167cdebda473ac99688af72aa05d8433e66",
+          "bytes": 3931
         }
       ],
-      "at": "2026-11-29T13:35:24.910288+00:00"
+      "at": "2026-11-29T13:56:23.525636+00:00"
     }
   },
-  "next_action": "Preserve current cron/hidden worker and all uncertain records; no more changes to gold/products. Deliver source package and report provider/OAuth caveats.",
+  "next_action": "Keep native hidden worker and existing cron running. No Codex needed for new news. Observe future scheduled receipts through normal Admin; preserve OAuth/TikTok gates and uncertain records.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -803,9 +803,15 @@
       "stage": "demonstrate",
       "status": "done",
       "note": "Actual 46s H264/AAC local news video with real speech/subtitles produced; frames5/26 inspected. Website plus Facebook/Instagram/Threads/YouTube published receipts verified, Facebook public/Page and YouTube channel/title checked in browser. Future08:00 observation and physical phone not_tested. TikTok remains per-post consent."
+    },
+    {
+      "at": "2026-11-29T13:56:23.525636+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Installed API-news illustrated renderer and three hashed reusable AI illustrations. Actual installed renderer produced46s1080x1920 H264/AAC nine-shot video using real cached speech/boundaries and local-only upload adapter; 107 tests passed. Hidden worker restarted idle, online/render capability and existing startup shortcut verified. Download package deployed15d843f2. No old public news reposted; next08:00 not_tested. Gold/products/POS preserved."
     }
   ],
-  "updated_at": "2026-11-29T13:39:50.352027+00:00",
+  "updated_at": "2026-11-29T13:56:23.525636+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",

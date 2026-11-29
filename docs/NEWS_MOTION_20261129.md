@@ -11,3 +11,10 @@ Không đổi lịch giá, bộ ảnh/giọng/công thức giá, luồng sản p
 Mã chính: windows/news-motion.cjs và nhánh API-news trong windows/render.cjs. Manifest và prompt của ảnh ở windows/news-assets. Thiếu ảnh/sai hash thì dừng riêng việc tin để đối soát; không âm thầm trở về bản chữ rồi ghi thành công. Luồng giữ việc/lease hiện có được giữ nguyên.
 
 Kiểm tra: kế hoạch cảnh liên tục đúng thời lượng, độ chồng chuyển cảnh, mốc chữ thật, chủ đề minh họa, hash/nhãn ảnh và nhánh giá/sản phẩm; FFmpeg thật dựng MP4 46 giây. Xem báo cáo nghiệm thu kèm bộ nguồn để biết trạng thái cài đặt và bản mẫu.
+
+## Nghiệm thu cài đặt 29/11/2026
+
+- 107 kiểm thử liên quan qua. FFmpeg trên chính bộ cài `D:/KBL/LocalWorker/render.cjs` tự dựng lại từ đầu bằng giọng/mốc chữ thật trong cache: 46 giây, 1080×1920, H.264/AAC, 9 cảnh, 5.225.206 bytes. Đã xem khung vàng/kinh tế/tàu biển, khung chuyển cảnh và xác nhận vùng ảnh đổi giữa hai giây bằng hash frame. Kiểm chứng dùng bridge local thay upload, không có bài công khai mới hoặc reset job cũ.
+- Worker chỉ được dừng/mở lại sau khi ledger cho thấy render-active=null. Tiến trình ẩn đã lên lại; máy chủ báo online và có cả image/render. Shortcut Windows hiện có đi qua `D:/KBL/KHOI_DONG_WORKER_AN.vbs` → worker-autostart.cjs → LocalWorker/launcher.cjs → KBL_WINDOWS.cjs, ưu tiên đúng bộ vừa cài. Không cần Codex giữ chat mở.
+- Gói tải worker đã phát hành trong Cloudflare version `15d843f2-627f-4c13-82ca-612857bc21b2`. Không đổi backend/lịch/nguồn giá. Ba ảnh và mã mới nằm trong bộ cài/source; không phụ thuộc thư mục generated_images của Codex lúc vận hành.
+- Những bản tin mới dùng layout mới tự động. Bản tin cũ đã đăng được giữ nguyên. Chưa chờ để quan sát lượt 08:00 ngày tiếp theo; không gọi bản mẫu local là bằng chứng đã đăng đúng giờ lượt tương lai. Hạn chế Groq401, quyền YouTube Testing và đồng ý từng bài TikTok của luồng trước vẫn được ghi nhận trong NEWS_API_LOCAL_20261129.md.
