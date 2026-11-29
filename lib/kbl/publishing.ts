@@ -2,7 +2,7 @@ import {socialEnvironment} from './social-config';
 import { env } from 'cloudflare:workers';
 import * as S from './store';
 import { socialCredentials,inspectFacebookConnection } from './social';
-import { advancePublication, providerRequest, publicationContent,recoverableFacebookDraft } from './publishing-core.mjs';
+import { advancePublication, providerRequest, publicationContent,recoverableFacebookDraft,publicationPermalink } from './publishing-core.mjs';
 
 type Variant='images'|'video';
 type PublicationInput={origin:string,videoId:string,headline:string,caption:string,legacyCaption?:string,imageIds?:string[],variant?:Variant,mediaType?:string};
@@ -64,7 +64,7 @@ export async function publishSocialStory(storyId:string,platform:string,connecti
   return{waiting:true,status:next.phase,reason:next.reason,variant};
  }finally{await S.sql().prepare("DELETE FROM records WHERE kind='publishing-lock' AND id=?").bind(key).run();}
 }
-export async function publishingStatus(){return(await S.list('publishing-outbox',100)).map((r:any)=>({id:r.id,storyId:r.storyId,platform:r.platform,connectionId:r.connectionId,variant:r.variant||r.state?.variant||'video',status:r.state?.phase,reason:r.state?.reason,externalId:r.state?.externalId,url:r.state?.url,updatedAt:r.updatedAt}));}
+export async function publishingStatus(){return(await S.list('publishing-outbox',100)).map((r:any)=>({id:r.id,storyId:r.storyId,platform:r.platform,connectionId:r.connectionId,variant:r.variant||r.state?.variant||'video',status:r.state?.phase,reason:r.state?.reason,externalId:r.state?.externalId,url:publicationPermalink(r.platform,r.state?.url),updatedAt:r.updatedAt}));}
 export async function inspectPublication(id:string,recover=false){
  if(!/^[a-f0-9]{64}$/.test(id))throw Error('Mã xuất bản không hợp lệ.');
  const saved=await S.get('publishing-outbox',id);if(!saved)throw Error('Không tìm thấy lượt xuất bản.');

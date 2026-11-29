@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {advancePublication,providerRequest} from '../lib/kbl/publishing-core.mjs';
+import {advancePublication,providerRequest,publicationPermalink} from '../lib/kbl/publishing-core.mjs';
 const input={platform:'instagram',token:'TOKEN',targetId:'ig01',graphVersion:'v25.0',mediaUrl:'https://store.example/video',caption:'Tin thử',headline:'Tin'};
 function io(responses){const calls=[],saved=[];return{calls,saved,now:()=>1000,checkpoint:async s=>saved.push(structuredClone(s)),readVideo:async()=>new Uint8Array([1,2,3]),request:async(...a)=>{calls.push(a);const r=responses.shift();if(r instanceof Error)throw r;return r;},upload:async(...a)=>{calls.push(a);const r=responses.shift();if(r instanceof Error)throw r;return r;}};}
 test('Instagram creates container, polls readiness, publishes once and requires permalink before receipt',async()=>{const state={},t=io([{id:'container'},{status_code:'IN_PROGRESS'},{status_code:'FINISHED'},{id:'post'},{id:'post',permalink:'https://www.instagram.com/p/post'}]);await advancePublication(state,input,t);assert.equal(state.phase,'container');await advancePublication(state,input,t);assert.equal(t.calls.length,2);await advancePublication(state,input,t);assert.equal(state.phase,'permalink');await advancePublication(state,input,t);assert.equal(state.phase,'published');assert.equal(t.calls.filter(c=>c[0].endsWith('/media_publish')).length,1);await advancePublication(state,input,t);assert.equal(t.calls.length,5);});
@@ -29,4 +29,19 @@ test('Zalo permission rejection and ambiguous create never become receipts or re
   await advancePublication(state,v,t);assert.equal(state.phase,'attention');assert.equal(JSON.stringify(state).includes('TOKEN'),false);
   await advancePublication(state,v,t);assert.equal(t.calls.length,1);assert.equal(state.externalId,undefined);
  }
+});
+
+test('a processed Facebook relative Reel receipt resolves to Facebook without another post',async()=>{
+ const s={},t=io([{id:'1687331056433336'},{status:{video_status:'ready'},permalink_url:'/reel/1687331056433336/'}]);
+ await advancePublication(s,{...input,platform:'facebook'},t);
+ await advancePublication(s,{...input,platform:'facebook'},t);
+ assert.equal(s.phase,'published');assert.equal(s.url,'https://www.facebook.com/reel/1687331056433336/');
+ await advancePublication(s,{...input,platform:'facebook'},t);assert.equal(t.calls.length,2);
+});
+test('displaying an old relative Facebook Reel receipt preserves raw evidence and other platform links',()=>{
+ const saved={platform:'facebook',state:{url:'/reel/1687331056433336/'}};
+ assert.equal(publicationPermalink(saved.platform,saved.state.url),'https://www.facebook.com/reel/1687331056433336/');
+ assert.equal(saved.state.url,'/reel/1687331056433336/');
+ for(const url of ['https://www.facebook.com/page/posts/1','//elsewhere.example/reel/1/','/reel/../1/'])assert.equal(publicationPermalink('facebook',url),url);
+ assert.equal(publicationPermalink('website','/tin-tuc/1'),'/tin-tuc/1');
 });

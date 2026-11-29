@@ -1,13 +1,117 @@
 {
-  "checkedAtUTC":"2026-11-29T04:09:05Z",
-  "deployment":"2f6fc074-241d-482e-83df-6cd8ee0cd7b8",
-  "font":{"reference":"Bảng giá vàng hôm nay","family":"Georgia, Times New Roman, serif","liveLeafFamilies":1,"liveHorizontalOverflow":false,"mobile375Verified":true,"physicalPhone":"not_tested"},
-  "realRender":{"storyId":"fe3bb1cea2195755682763e585e106dd","durationSeconds":41,"width":1080,"height":1920,"videoCodec":"h264","audioCodec":"aac","audioSampleRate":24000,"voiceProfile":"vi-VN-HoaiMyNeural","localVideoHashVerified":true,"engine":"ffmpeg"},
-  "actualReceiptsBeforeChange":{"facebook":"https://www.facebook.com/122116788465441128/posts/122130267837441128","instagram":"https://www.instagram.com/p/DgTmlT_FcW1/","threads":"https://www.threads.com/@tiemvangkimbaolam.id.vn/post/DgTmmpuoeht","format":"images"},
-  "newGoldFormats":{"facebook":["video"],"threads":["video"],"youtube":["video"],"tiktok":["video"],"instagram":["images"],"telegram":["images"],"zalo":["images"]},
-  "cadenceVietnam":["08:00","13:00","19:30"],
-  "youtube":{"appConfigurationPresent":false,"selectedConnectionPresent":false,"newClient":"prepared-not-created-awaiting-owner-confirmation","providerDelivery":"not_tested"},
-  "tiktok":{"videoPreparation":"verified","perVideoConsentGate":"retained","newProviderDelivery":"not_tested"},
-  "validation":{"testsPassed":78,"testsFailed":0,"testsSkipped":0,"cloudflareBuild":"passed","backendTypes":"passed","newScheduledVideoReceipts":"not_tested"},
-  "protected":{"POSFilesChanged":false,"workerFilesChanged":false,"priceSourceChanged":false,"oldStoriesRewritten":false,"oldReceiptsRewritten":false,"migrationsApplied":false,"DNSChanged":false}
+  "checkedAtUTC": "2026-11-29T07:58:30Z",
+  "deployment": "4e3c096f-1c78-4436-ba79-60bb4d2d2bb0",
+  "font": {
+    "reference": "Bảng giá vàng hôm nay",
+    "family": "Georgia, Times New Roman, serif",
+    "liveLeafFamilies": 1,
+    "liveHorizontalOverflow": false,
+    "mobile375Verified": true,
+    "physicalPhone": "not_tested"
+  },
+  "realRender": {
+    "storyId": "fe3bb1cea2195755682763e585e106dd",
+    "durationSeconds": 41,
+    "width": 1080,
+    "height": 1920,
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "audioSampleRate": 24000,
+    "voiceProfile": "vi-VN-HoaiMyNeural",
+    "localVideoHashVerified": true,
+    "engine": "ffmpeg"
+  },
+  "actualReceiptsBeforeChange": {
+    "facebook": "https://www.facebook.com/122116788465441128/posts/122130267837441128",
+    "instagram": "https://www.instagram.com/p/DgTmlT_FcW1/",
+    "threads": "https://www.threads.com/@tiemvangkimbaolam.id.vn/post/DgTmmpuoeht",
+    "format": "images"
+  },
+  "newGoldFormats": {
+    "facebook": [
+      "video"
+    ],
+    "threads": [
+      "video"
+    ],
+    "youtube": [
+      "video"
+    ],
+    "tiktok": [
+      "video"
+    ],
+    "instagram": [
+      "images"
+    ],
+    "telegram": [
+      "images"
+    ],
+    "zalo": [
+      "images"
+    ]
+  },
+  "cadenceVietnam": [
+    "08:00",
+    "13:00",
+    "19:30"
+  ],
+  "youtube": {
+    "appConfigurationPresent": true,
+    "credentialsStoredEncrypted": true,
+    "selectedConnectionPresent": true,
+    "connectionId": "d1962e046ca040c79f07018719abd73d",
+    "target": "Tiệm Vàng Kim Bảo Lâm",
+    "newClient": "created-after-exact-step-owner-confirmation",
+    "ownerOAuthConfirmed": true,
+    "offlineRefreshVerified": true,
+    "providerDelivery": "verified-public-video",
+    "url": "https://www.youtube.com/watch?v=TSMLhcTPSkY",
+    "googlePublishingStatus": "Testing",
+    "productionChange": "auto-review-rejected-awaiting-owner-audience-confirmation"
+  },
+  "tiktok": {
+    "videoPreparation": "verified",
+    "perVideoConsentGate": "retained",
+    "newProviderDelivery": "not_tested-no-current-per-video-consent",
+    "connectionId": "70fdcf49ec7346aab86b8e78ed67fcc3",
+    "tokenRefresh": "verified",
+    "profileQuery": "verified-correct-shop",
+    "selectedForNewPublications": true
+  },
+  "validation": {
+    "testsPassed": 80,
+    "testsFailed": 0,
+    "testsSkipped": 0,
+    "cloudflareBuild": "passed",
+    "backendTypes": "passed",
+    "newScheduledVideoReceipts": "verified-Facebook-Threads-YouTube",
+    "youtubePublicPage": "verified-title-13:00:36-and-duration42s",
+    "facebookRelativePermalink": "live-admin-verified-absolute-Facebook-link",
+    "offlineVietnameseVoice": "not_installed; no OS modification performed"
+  },
+  "protected": {
+    "POSFilesChanged": false,
+    "workerFilesChanged": false,
+    "priceSourceChanged": false,
+    "oldStoriesRewritten": false,
+    "oldReceiptsRewritten": false,
+    "migrationsApplied": false,
+    "DNSChanged": false
+  },
+  "scheduledVideoDelivery": {
+    "storyId": "4ea75ac3e329888d12a5a5d9787017f4",
+    "quoteTimestampVietnam": "2026-11-29 13:00:36",
+    "durationSeconds": 42,
+    "voiceProfile": "vi-VN-HoaiMyNeural",
+    "renderStatus": "complete",
+    "youtubeReceiptUTC": "2026-11-29T07:48:46.284Z",
+    "youtubeReceiptVietnam": "2026-11-29 14:48:46",
+    "delayCause": "Edge TTS 429 retained in job error; later completed successfully",
+    "facebook": "https://www.facebook.com/reel/1687331056433336/",
+    "facebookRawReceipt": "/reel/1687331056433336/",
+    "threads": "https://www.threads.com/@tiemvangkimbaolam.id.vn/post/DgUU7sWJ3s9",
+    "instagram": "https://www.instagram.com/p/DgUUyBiFBVF/",
+    "instagramFormat": "images",
+    "rawReceiptsPreserved": true
+  }
 }
