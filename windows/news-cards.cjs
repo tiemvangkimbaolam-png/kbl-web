@@ -17,10 +17,12 @@ async function createNewsImages({job,lease,bridge,config,workDir}){
   draw('brand','KIM BẢO LÂM',64,72,49,'0x9b4d2d','bold');draw('kind',c.label,64,151,22,'0x9b4d2d','bold');
   draw('title',wrap(c.title,c.title.length>100?34:30),64,290,c.title.length>100?42:50,'0x102c43','bold');
   draw('body',wrap(c.body,c.body.length>430?43:38),98,560,c.body.length>430?36:42);
-  draw('sources','Nguồn: '+[...new Set(c.sources)].join(' · '),64,1460,23,'0x65717d');
-  draw('time','Chốt tin: '+new Date(c.at).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour12:false}),64,1535,25,'0x65717d');
-  draw('label','Đồ họa dữ liệu · không phải ảnh sự kiện',64,1610,24,'0x65717d');
-  draw('note',wrap(c.disclaimer,57),64,1690,24,'0x9b4d2d');draw('domain','tiemvangkimbaolam.id.vn',64,1802,27,'0x9b4d2d','bold');
+  draw('sources','Nguồn: '+[...new Set(c.sources)].join(' · '),64,1410,23,'0x65717d');
+  draw('time','Chốt tin: '+new Date(c.at).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour12:false}),64,1475,25,'0x65717d');
+  draw('label','Đồ họa dữ liệu · không phải ảnh sự kiện',64,1540,24,'0x65717d');
+  draw('domain','tiemvangkimbaolam.id.vn',64,1600,27,'0x9b4d2d','bold');
+  // Leave 1650–1800 clear for the existing timed subtitle overlay.
+  draw('note',wrap(c.disclaimer,57),64,1830,24,'0x9b4d2d');
   const output=prefix+'.jpg';await run(tools.ffmpeg,['-y','-nostdin','-threads','1','-filter_threads','1','-f','lavfi','-i','color=c=0xfffdfb:s=1080x1920','-vf',filters.join(','),'-frames:v','1','-q:v','2',output],dir);
   const bytes=fs.readFileSync(path.join(dir,output)),expected=crypto.createHash('sha256').update(bytes).digest('hex');
   const saved=await bridge.request('/api/worker/assets?storyId='+job.storyId+'&purpose=news-image','POST',bytes,{'Content-Type':'image/jpeg','x-kbl-job-id':job.id,'x-kbl-job-lease':lease});if(saved.assetId!==expected)throw Error('Thẻ tin chưa có xác nhận đúng hash.');

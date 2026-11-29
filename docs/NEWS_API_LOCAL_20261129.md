@@ -31,3 +31,6 @@ Kiểm tra bổ sung: 95 kiểm thử liên quan đã qua (nguồn/API, quyền 
 
 Nghiệm thu thật phát hiện gemini-4-argon mất phản hồi ở lượt đầu. Nguồn và lease được giữ; chưa có video/bài đăng của lượt đó. Bộ chọn tin được sửa để lấy đầy đủ danh sách rồi ưu tiên Flash, không đổi giới hạn mặc định của tư vấn. Chủ tiệm cho phép tối đa hai lượt text mới theo hồ sơ gốc; policy riêng retain-and-reissue-v1 chỉ áp dụng tạo văn bản, không áp dụng outbox/đăng lại. Mỗi lượt mới đọc nguồn hiện tại, loại model lỗi, giữ hồ sơ cũ và dừng khi có dấu vết xuất bản.
 
+
+Đính chính nghiệm thu 20:18 29/11: ba lỗi đầu là TypeError dựng Request do redirect=error không được workerd hỗ trợ, không phải model chậm. Thời gian đến lỗi 332–513 ms. Test workerd thật chứng minh 0 request gửi đi với tùy chọn cũ; bản sửa manual nhận JSON và trả 302 cho chuyển hướng, không chuyển khóa sang đích khác. Nguồn: https://developers.cloudflare.com/workers/runtime-apis/request/. Chỉ phục hồi lượt mới nhất đã chứng minh chưa gửi, lưu snapshot job/lease trước phục hồi; hai hồ sơ trước giữ nguyên. Không phát lại outbox/biên nhận nào. Bổ sung vùng trống phụ đề trên thẻ tin, không sửa mẫu giá vàng.
+
