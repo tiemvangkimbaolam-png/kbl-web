@@ -44,7 +44,7 @@
     "note": "Presets do not apply to API requests; the adapter explicitly sends the same disclosure fields."
   },
   "pending": [
-    "Publer Business API entitlement and cost approval",
+    "Closed by owner choice: Business API requires paid entitlement; do not request card or activate trial.",
     "create provider API key with explicit owner authorization",
     "save encrypted key and enable exact account in production",
     "actual TikTok publication receipt",
@@ -55,5 +55,16 @@
   ],
   "paid_purchase": "none",
   "production_publishing_enabled": false,
-  "real_tiktok_receipt": null
+  "real_tiktok_receipt": null,
+  "owner_decision": "Owner declined paid services on 2026-11-30. Stop Publer Business/trial setup; keep module disabled.",
+  "production_deployment": "76293a2d-0c80-4ff3-8b32-005a169db9e8",
+  "production_checks": {
+    "health": "HTTP 200, database and files ready",
+    "admin_without_auth": "HTTP 302 to Cloudflare Access",
+    "d1_rows_read": 2,
+    "d1_rows_written": 0,
+    "publer_config_records": 0,
+    "publer_delivery_records": 0
+  },
+  "billing_verified": "Actual Billing page: Publer Free / Status Free. No subscription, payment method or trial submitted. Checkout exited."
 }

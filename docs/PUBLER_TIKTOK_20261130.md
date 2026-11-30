@@ -29,3 +29,9 @@ Mục tiêu: worker hiện có tự dựng MP4, website chuyển video đã duy�
 - https://publer.com/plans
 
 Buffer được khảo sát trước nhưng chưa chọn vì API tài liệu hiện chưa có trường own-brand promotion. Publer có `details.promotional` và `details.ai_generated`; API thuộc Business/Enterprise. Các kênh bổ sung đang được khảo sát, chưa coi là đã liên kết chỉ từ danh sách logo.
+
+## Chốt của chủ tiệm — dừng phương án có phí
+
+Ngày 30/11/2026, chủ tiệm xác nhận chỉ dùng miễn phí, không tiếp tục nếu mất phí. Đã thoát checkout; Billing thực tế hiện Publer Free, Status Free. Không nhập thẻ, không gửi đơn đăng ký dùng thử, không mua gói. API Business không được kích hoạt; không tạo/lưu API key và không bật nhánh đăng Publer. TikTok Connected trong Publer chưa phải tự đăng hoạt động.
+
+Mã nguồn nhánh riêng đã phát hành ở version `76293a2d-0c80-4ff3-8b32-005a169db9e8`, mặc định tắt. Kiểm tra production: health HTTP200, Admin vô danh HTTP302 về Cloudflare Access; truy vấn giới hạn có 0 config/0 delivery, 2 rows_read/0 rows_written. Không có biên nhận TikTok thật. Google/Pinterest/Telegram chưa hoàn tất; adapter bổ sung chưa triển khai. Giữ nguyên các luồng hiện có, không tự chuyển sang nhà cung cấp trả phí khác.

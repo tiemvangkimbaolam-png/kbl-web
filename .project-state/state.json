@@ -5,54 +5,54 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Owner authorized supported publisher plus useful website traffic channels; cost and consent gates recorded.",
+      "note": "Owner declines paid Publer/trial. Stop paid setup; preserve existing workflows.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "129ce3d038386046c84e6420bc57e43fad8ed8bdbc1e035aa781693323c7cc5d",
-          "bytes": 28066
+          "sha256": "674a06e0b95e8492f85f24b0e49c6278c2114d433d559979f72aff577fb85ea3",
+          "bytes": 28520
         }
       ],
-      "at": "2026-11-30T09:40:53.029580+00:00"
+      "at": "2026-11-30T09:49:26.422939+00:00"
     },
     "build": {
       "status": "done",
-      "note": "Publer TikTok source ready:117 fixture checks passed, final Cloudflare build passed; TikTok connected in actual Publer Free UI; API entitlement pending owner choice.",
+      "note": "117 fixture tests and final Cloudflare build passed; source deployed inactive.",
       "evidence": [
         {
           "path": "docs\\PUBLER_VERIFICATION_20261130.json",
-          "sha256": "0522a6176e1d285d4199faa29eb3e1f433277f6ba88ebf3c03532883fa87fb3e",
-          "bytes": 2468
+          "sha256": "c53436a5e6064797dd85cc0e4a7789b0e8955b2b8f92bb032f030eaedbea0877",
+          "bytes": 3119
         }
       ],
-      "at": "2026-11-30T09:40:26.082568+00:00"
+      "at": "2026-11-30T09:49:26.550072+00:00"
     },
     "demonstrate": {
-      "status": "in_progress",
-      "note": "Actual Publer TikTok Connected and presets saved; Google consent/Pinterest signup and API Business pending.",
+      "status": "not_tested",
+      "note": "TikTok Connected UI verified; real provider publishing not tested because owner declines paid API.",
       "evidence": [
         {
           "path": "docs\\PUBLER_VERIFICATION_20261130.json",
-          "sha256": "0522a6176e1d285d4199faa29eb3e1f433277f6ba88ebf3c03532883fa87fb3e",
-          "bytes": 2468
+          "sha256": "c53436a5e6064797dd85cc0e4a7789b0e8955b2b8f92bb032f030eaedbea0877",
+          "bytes": 3119
         }
       ],
-      "at": "2026-11-30T09:40:53.143006+00:00"
+      "at": "2026-11-30T09:49:26.656500+00:00"
     },
     "integrate": {
-      "status": "in_progress",
-      "note": "117 checks and final Cloudflare build passed; provider remains inactive until actual API key and explicit owner enable.",
+      "status": "blocked",
+      "note": "Inactive deployment healthy; Publer API is paid, owner declines. Billing confirmed Free, no order or credentials.",
       "evidence": [
         {
           "path": "docs\\PUBLER_VERIFICATION_20261130.json",
-          "sha256": "0522a6176e1d285d4199faa29eb3e1f433277f6ba88ebf3c03532883fa87fb3e",
-          "bytes": 2468
+          "sha256": "c53436a5e6064797dd85cc0e4a7789b0e8955b2b8f92bb032f030eaedbea0877",
+          "bytes": 3119
         }
       ],
-      "at": "2026-11-30T09:40:53.260656+00:00"
+      "at": "2026-11-30T09:49:26.775895+00:00"
     }
   },
-  "next_action": "Publish inactive module and verify production Admin/auth boundaries.",
+  "next_action": "Paid Publer route stopped by owner. Do not activate trial, request card or enable delivery. Existing workflows retained.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -905,9 +905,33 @@
       "stage": "integrate",
       "status": "in_progress",
       "note": "117 checks and final Cloudflare build passed; provider remains inactive until actual API key and explicit owner enable."
+    },
+    {
+      "at": "2026-11-30T09:49:26.422939+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner declines paid Publer/trial. Stop paid setup; preserve existing workflows."
+    },
+    {
+      "at": "2026-11-30T09:49:26.550072+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "117 fixture tests and final Cloudflare build passed; source deployed inactive."
+    },
+    {
+      "at": "2026-11-30T09:49:26.656500+00:00",
+      "stage": "demonstrate",
+      "status": "not_tested",
+      "note": "TikTok Connected UI verified; real provider publishing not tested because owner declines paid API."
+    },
+    {
+      "at": "2026-11-30T09:49:26.775895+00:00",
+      "stage": "integrate",
+      "status": "blocked",
+      "note": "Inactive deployment healthy; Publer API is paid, owner declines. Billing confirmed Free, no order or credentials."
     }
   ],
-  "updated_at": "2026-11-30T09:40:53.260656+00:00",
+  "updated_at": "2026-11-30T09:49:26.775895+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
