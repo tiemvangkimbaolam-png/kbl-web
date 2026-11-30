@@ -5,59 +5,59 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Owner-approved Openverse and truthful gold charts integrated into current source; gold/products/POS protected.",
+      "note": "Owner-authorized quote repair; recorded contract and actual acceptance complete.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "b467905b88273fe81f73e17472d9e4db2b0f74d2c34f7f19b684af6e1a10e896",
-          "bytes": 26427
+          "sha256": "b60c6085540a94e55e36862aadfcdcb54dd73a09c2ffb489283775753c1c21a3",
+          "bytes": 27036
         }
       ],
-      "at": "2026-11-30T01:04:21.019518+00:00"
+      "at": "2026-11-30T02:09:04.097937+00:00"
     },
     "build": {
       "status": "done",
-      "note": "89 related checks passed across final suite and added calendar cases; Cloudflare build success; old Remotion TS error remains.",
+      "note": "94 related tests and Cloudflare build passed; quote normalization and bounded semantic adjudication retain originals.",
       "evidence": [
         {
-          "path": "docs\\NEWS_OPENVERSE_INTEGRATION_20261130.md",
-          "sha256": "0810579e9d7a85592e83631694e3288f645628d86b217f24a2fa66fb9f9888f0",
-          "bytes": 6646
+          "path": "docs\\NEWS_QUOTE_RECOVERY_VERIFICATION_20261130.json",
+          "sha256": "633000fe8581865025bb981e8ae12f97af388721103cff84f345c6719c8f8cbb",
+          "bytes": 6433
         }
       ],
-      "at": "2026-11-30T01:04:21.126655+00:00"
+      "at": "2026-11-30T02:08:37.366866+00:00"
     },
     "demonstrate": {
       "status": "done",
-      "note": "Actual installed renderer55s,288publicpoints,real cached HoaiMy voice and3stock scenes verified; sample not published.",
+      "note": "Installed native worker autonomously rendered actual64s MP4; inspected chart/photo frames and ffprobe; five production receipts verified.",
       "evidence": [
         {
-          "path": "docs\\NEWS_OPENVERSE_VERIFICATION_20261130.json",
-          "sha256": "c3a8f5d43cf38624847f9a4b45ff34a5ec09fc620d2633698765af32178b5ed5",
-          "bytes": 504
+          "path": "docs\\NEWS_QUOTE_RECOVERY_VERIFICATION_20261130.json",
+          "sha256": "633000fe8581865025bb981e8ae12f97af388721103cff84f345c6719c8f8cbb",
+          "bytes": 6433
         }
       ],
-      "at": "2026-11-30T01:04:21.230779+00:00"
+      "at": "2026-11-30T02:08:37.502580+00:00"
     },
     "integrate": {
       "status": "done",
-      "note": "Installed idle,hidden worker online,deployed53fded84. Future08:30 receipts not_tested; detector off until permitted fresh intraday feed.",
+      "note": "Cloudflare deployment74e6cd14; actual publish job complete with website/Facebook/Instagram/Threads/YouTube receipts. TikTok consent unchanged.",
       "evidence": [
         {
-          "path": "docs\\NEWS_OPENVERSE_INTEGRATION_20261130.md",
-          "sha256": "0810579e9d7a85592e83631694e3288f645628d86b217f24a2fa66fb9f9888f0",
-          "bytes": 6646
+          "path": "docs\\NEWS_QUOTE_RECOVERY_20261130.md",
+          "sha256": "6cc4f8900190d27455c538b33af5b1a09adb3b121e72aad8c0a7dff6742d7c41",
+          "bytes": 4501
         },
         {
-          "path": "docs\\NEWS_OPENVERSE_VERIFICATION_20261130.json",
-          "sha256": "c3a8f5d43cf38624847f9a4b45ff34a5ec09fc620d2633698765af32178b5ed5",
-          "bytes": 504
+          "path": "docs\\NEWS_QUOTE_RECOVERY_VERIFICATION_20261130.json",
+          "sha256": "633000fe8581865025bb981e8ae12f97af388721103cff84f345c6719c8f8cbb",
+          "bytes": 6433
         }
       ],
-      "at": "2026-11-30T01:04:21.335635+00:00"
+      "at": "2026-11-30T02:08:37.645227+00:00"
     }
   },
-  "next_action": "Observe first future scheduled news receipts through normal queue; no blind repost or TikTok consent bypass.",
+  "next_action": "Operate existing autonomous news schedules; keep original unknown jobs and platform consent gates.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -856,9 +856,39 @@
       "stage": "integrate",
       "status": "done",
       "note": "Installed idle,hidden worker online,deployed53fded84. Future08:30 receipts not_tested; detector off until permitted fresh intraday feed."
+    },
+    {
+      "at": "2026-11-30T01:54:43.755106+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner authorized quote repair and autonomous news recovery; gold/POS remain protected."
+    },
+    {
+      "at": "2026-11-30T02:08:37.366866+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "94 related tests and Cloudflare build passed; quote normalization and bounded semantic adjudication retain originals."
+    },
+    {
+      "at": "2026-11-30T02:08:37.502580+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Installed native worker autonomously rendered actual64s MP4; inspected chart/photo frames and ffprobe; five production receipts verified."
+    },
+    {
+      "at": "2026-11-30T02:08:37.645227+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Cloudflare deployment74e6cd14; actual publish job complete with website/Facebook/Instagram/Threads/YouTube receipts. TikTok consent unchanged."
+    },
+    {
+      "at": "2026-11-30T02:09:04.097937+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner-authorized quote repair; recorded contract and actual acceptance complete."
     }
   ],
-  "updated_at": "2026-11-30T01:04:21.335635+00:00",
+  "updated_at": "2026-11-30T02:09:04.097937+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
@@ -1140,5 +1170,28 @@
     "scheduledNewReceiptObserved": false,
     "goldWorkflowModified": false,
     "detectorEnabled": false
+  },
+  "newsQuoteRecovery": {
+    "status": "deployed_actual_video_and_five_receipts_verified",
+    "date": "2026-11-30",
+    "source": "docs/NEWS_QUOTE_RECOVERY_20261130.md",
+    "verification": "docs/NEWS_QUOTE_RECOVERY_VERIFICATION_20261130.json",
+    "cloudflareVersion": "74e6cd14-6c4b-4225-a58c-5c910702df76",
+    "storyId": "172d2aba18f4aa7b788919182cef4400",
+    "tests": 94,
+    "videoSeconds": 64,
+    "publishComplete": true,
+    "receiptPlatforms": [
+      "website",
+      "facebook",
+      "instagram",
+      "threads",
+      "youtube"
+    ],
+    "goldCodeChanged": false,
+    "posChanged": false,
+    "workerRestarted": false,
+    "thirdTextEditionCreated": false,
+    "firstRejectedReviewRetained": true
   }
 }

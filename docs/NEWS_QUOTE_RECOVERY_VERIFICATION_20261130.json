@@ -1,0 +1,227 @@
+{
+  "date": "2026-11-30",
+  "storyId": "172d2aba18f4aa7b788919182cef4400",
+  "cloudflareVersion": "74e6cd14-6c4b-4225-a58c-5c910702df76",
+  "testsPassed": 94,
+  "testsScope": "Real application SQLite fixtures; FFmpeg smoke tests. Actual scheduled production recovery/render separate below.",
+  "actualRender": {
+    "storyId": "172d2aba18f4aa7b788919182cef4400",
+    "video": "C:/Users/84985/AppData/Local/KBL-New/worker-9bc7af0ddf0f43fe8cf92b19b6460b83/render/172d2aba18f4aa7b788919182cef4400/8053db1e0c6ecbab4e1c7fbf7932786ddd98045cb7f152077b068760da801074/video.mp4",
+    "sha256": "1956a754bdae8008c7dff87fbe428d02f33ee6d64ca47f51a1ffa88233975cb3",
+    "bytes": 9088588,
+    "mediaHash": "6c1e6c0b17774caddf59eacd6e89bbfacc7bd7fc905a6a411c9a841bf5ff99dd",
+    "segments": [
+      {
+        "type": "context",
+        "topic": "economy",
+        "price": null,
+        "photo": {
+          "source": "https://commons.wikimedia.org/wiki/File:Hanjin_container_ship.jpeg",
+          "creator": "Flickr user Ingrid Taylar",
+          "license": {
+            "id": "by",
+            "name": "CC BY 2.0",
+            "url": "https://creativecommons.org/licenses/by/2.0/"
+          },
+          "hash": "9e1736cecbc16980f65c16476cb17fd21e1bfd568cd6fb80ac07975920fc8ad9"
+        }
+      },
+      {
+        "type": "price",
+        "topic": null,
+        "price": {
+          "points": 288,
+          "from": 1795915531727,
+          "to": 1796001632227,
+          "direction": 1,
+          "sourceUrl": "https://giavang.org/the-gioi/"
+        },
+        "photo": null
+      },
+      {
+        "type": "context",
+        "topic": "economy",
+        "price": null,
+        "photo": {
+          "source": "https://commons.wikimedia.org/wiki/File:Hanjin_container_ship.jpeg",
+          "creator": "Flickr user Ingrid Taylar",
+          "license": {
+            "id": "by",
+            "name": "CC BY 2.0",
+            "url": "https://creativecommons.org/licenses/by/2.0/"
+          },
+          "hash": "9e1736cecbc16980f65c16476cb17fd21e1bfd568cd6fb80ac07975920fc8ad9"
+        }
+      },
+      {
+        "type": "context",
+        "topic": "economy",
+        "price": null,
+        "photo": {
+          "source": "https://commons.wikimedia.org/wiki/File:Hanjin_container_ship.jpeg",
+          "creator": "Flickr user Ingrid Taylar",
+          "license": {
+            "id": "by",
+            "name": "CC BY 2.0",
+            "url": "https://creativecommons.org/licenses/by/2.0/"
+          },
+          "hash": "9e1736cecbc16980f65c16476cb17fd21e1bfd568cd6fb80ac07975920fc8ad9"
+        }
+      },
+      {
+        "type": "context",
+        "topic": null,
+        "price": null,
+        "photo": null
+      }
+    ],
+    "preview": false,
+    "fixture": false
+  },
+  "actualJobs": [
+    {
+      "stage": "research",
+      "status": "complete",
+      "owner": "news-http-reader",
+      "attempt": 1,
+      "error": null,
+      "approved": null,
+      "videoId": null,
+      "duration": null,
+      "mediaHash": null
+    },
+    {
+      "stage": "write",
+      "status": "complete",
+      "owner": "news-api:gemini:gemini-3.7-flash",
+      "attempt": 1,
+      "error": null,
+      "approved": null,
+      "videoId": null,
+      "duration": null,
+      "mediaHash": null
+    },
+    {
+      "stage": "review",
+      "status": "complete",
+      "owner": "news-api:gemini:gemini-3.8-flash",
+      "attempt": 6,
+      "error": null,
+      "approved": 1,
+      "videoId": null,
+      "duration": null,
+      "mediaHash": null
+    },
+    {
+      "stage": "image",
+      "status": "complete",
+      "owner": "9bc7af0ddf0f43fe8cf92b19b6460b83",
+      "attempt": 1,
+      "error": null,
+      "approved": null,
+      "videoId": null,
+      "duration": null,
+      "mediaHash": null
+    },
+    {
+      "stage": "image-review",
+      "status": "complete",
+      "owner": "local-news-card-validator",
+      "attempt": 0,
+      "error": null,
+      "approved": 1,
+      "videoId": null,
+      "duration": null,
+      "mediaHash": null
+    },
+    {
+      "stage": "render",
+      "status": "complete",
+      "owner": "9bc7af0ddf0f43fe8cf92b19b6460b83",
+      "attempt": 1,
+      "error": null,
+      "approved": null,
+      "videoId": "1956a754bdae8008c7dff87fbe428d02f33ee6d64ca47f51a1ffa88233975cb3",
+      "duration": 64,
+      "mediaHash": "6c1e6c0b17774caddf59eacd6e89bbfacc7bd7fc905a6a411c9a841bf5ff99dd"
+    },
+    {
+      "stage": "publish",
+      "status": "queued",
+      "owner": null,
+      "attempt": 0,
+      "error": null,
+      "approved": null,
+      "videoId": null,
+      "duration": null,
+      "mediaHash": null
+    }
+  ],
+  "receipts": [
+    {
+      "platform": "facebook",
+      "variant": "video",
+      "external_id": "1200692859299078",
+      "url": "https://www.facebook.com/reel/1200692859299078/",
+      "at": 1796004283989
+    },
+    {
+      "platform": "instagram",
+      "variant": "video",
+      "external_id": "18136655725774949",
+      "url": "https://www.instagram.com/reel/DgWSmGTxXnP/",
+      "at": 1796004407801
+    },
+    {
+      "platform": "threads",
+      "variant": "video",
+      "external_id": "18161161465516847",
+      "url": "https://www.threads.com/@tiemvangkimbaolam.id.vn/post/DgWSgjVvU4X",
+      "at": 1796004412975
+    },
+    {
+      "platform": "website",
+      "variant": "website",
+      "external_id": "172d2aba18f4aa7b788919182cef4400",
+      "url": "/tin-tuc/172d2aba18f4aa7b788919182cef4400",
+      "at": 1796004226940
+    },
+    {
+      "platform": "youtube",
+      "variant": "video",
+      "external_id": "dNOOwqiER_g",
+      "url": "https://www.youtube.com/watch?v=dNOOwqiER_g",
+      "at": 1796004363170
+    }
+  ],
+  "protected": {
+    "goldSchedule": [
+      "08:00",
+      "13:00",
+      "19:30"
+    ],
+    "newsTime": "08:30",
+    "weekly": "Sunday18:00",
+    "posMutated": false,
+    "goldCodeMutated": false,
+    "workerRestarted": false,
+    "unknownLeaseReset": false,
+    "additionalFreshTextEditions": 0,
+    "originalRejectedReviewRetained": true
+  },
+  "remaining": [
+    "TikTok excluded from this frozen story and still requires per-video consent. Groq key returns401; Gemini multi-model review succeeds."
+  ],
+  "publishJob": {
+    "stage": "publish",
+    "status": "complete",
+    "error": null
+  },
+  "runtimeSettings": {
+    "policy": "api-local-news-v1",
+    "teamEnabled": 1,
+    "autoResearch": 1,
+    "publicationEnabled": 1
+  },
+  "verifiedAt": "2026-11-30T02:08:11.238Z"
+}
