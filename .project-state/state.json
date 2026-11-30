@@ -5,54 +5,59 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Owner requested clear automation/image provenance and website-matching ivory/copper background. Native worker selects from three pre-generated reusable AI illustrations; no new image per story. Preserve news content, schedules, gold/products/POS and existing receipts.",
+      "note": "Owner-approved Openverse and truthful gold charts integrated into current source; gold/products/POS protected.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "0674ac92a8a5d5d78bb5754808d3433bfdc5e96d9eec7977938910330f1e24d5",
-          "bytes": 25601
+          "sha256": "b467905b88273fe81f73e17472d9e4db2b0f74d2c34f7f19b684af6e1a10e896",
+          "bytes": 26427
         }
       ],
-      "at": "2026-11-29T14:11:10.994070+00:00"
+      "at": "2026-11-30T01:04:21.019518+00:00"
     },
     "build": {
       "status": "done",
-      "note": "102 related tests passed, backend types and Cloudflare build/deploy passed; actual workerd reproduces unsent redirect error and validates fix. Canonical facts, separate-version model review, local cards, voice/subtitles and lease-preserving recovery integrated.",
+      "note": "89 related checks passed across final suite and added calendar cases; Cloudflare build success; old Remotion TS error remains.",
       "evidence": [
         {
-          "path": "docs\\NEWS_API_LOCAL_20261129.md",
-          "sha256": "fcccf148dc11d56d4bb908b208cfff9b6b339ad0f83dd1389eaab21e700a5630",
-          "bytes": 7099
+          "path": "docs\\NEWS_OPENVERSE_INTEGRATION_20261130.md",
+          "sha256": "0810579e9d7a85592e83631694e3288f645628d86b217f24a2fa66fb9f9888f0",
+          "bytes": 6646
         }
       ],
-      "at": "2026-11-29T13:39:50.234490+00:00"
+      "at": "2026-11-30T01:04:21.126655+00:00"
     },
     "demonstrate": {
       "status": "done",
-      "note": "Actual 46s H264/AAC local news video with real speech/subtitles produced; frames5/26 inspected. Website plus Facebook/Instagram/Threads/YouTube published receipts verified, Facebook public/Page and YouTube channel/title checked in browser. Future08:00 observation and physical phone not_tested. TikTok remains per-post consent.",
+      "note": "Actual installed renderer55s,288publicpoints,real cached HoaiMy voice and3stock scenes verified; sample not published.",
       "evidence": [
         {
-          "path": "docs\\NEWS_API_LOCAL_20261129.md",
-          "sha256": "fcccf148dc11d56d4bb908b208cfff9b6b339ad0f83dd1389eaab21e700a5630",
-          "bytes": 7099
+          "path": "docs\\NEWS_OPENVERSE_VERIFICATION_20261130.json",
+          "sha256": "c3a8f5d43cf38624847f9a4b45ff34a5ec09fc620d2633698765af32178b5ed5",
+          "bytes": 504
         }
       ],
-      "at": "2026-11-29T13:39:50.352027+00:00"
+      "at": "2026-11-30T01:04:21.230779+00:00"
     },
     "integrate": {
       "status": "done",
-      "note": "Ivory/copper v2 installed idle and hidden worker restarted. Actual installed renderer produced46s1080x1920 H264/AAC preview,3,988,548bytes with unchanged real cached voice/captions. Five motion tests passed; actual frame visually inspected. Download package deployed33449f34. No old story reposted; future08:00 not_tested.",
+      "note": "Installed idle,hidden worker online,deployed53fded84. Future08:30 receipts not_tested; detector off until permitted fresh intraday feed.",
       "evidence": [
         {
-          "path": "docs\\NEWS_MOTION_20261129.md",
-          "sha256": "39287b9c317251399740b0fb76e9bdbb0ce27a2d91644aced87892057a9f1eed",
-          "bytes": 5297
+          "path": "docs\\NEWS_OPENVERSE_INTEGRATION_20261130.md",
+          "sha256": "0810579e9d7a85592e83631694e3288f645628d86b217f24a2fa66fb9f9888f0",
+          "bytes": 6646
+        },
+        {
+          "path": "docs\\NEWS_OPENVERSE_VERIFICATION_20261130.json",
+          "sha256": "c3a8f5d43cf38624847f9a4b45ff34a5ec09fc620d2633698765af32178b5ed5",
+          "bytes": 504
         }
       ],
-      "at": "2026-11-29T14:11:11.101290+00:00"
+      "at": "2026-11-30T01:04:21.335635+00:00"
     }
   },
-  "next_action": "Native worker uses ivory/copper automatically for future API news; keep machine/network available. Image set reused, not freshly generated per article. Existing OAuth/TikTok gates retained.",
+  "next_action": "Observe first future scheduled news receipts through normal queue; no blind repost or TikTok consent bypass.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -821,9 +826,39 @@
       "stage": "integrate",
       "status": "done",
       "note": "Ivory/copper v2 installed idle and hidden worker restarted. Actual installed renderer produced46s1080x1920 H264/AAC preview,3,988,548bytes with unchanged real cached voice/captions. Five motion tests passed; actual frame visually inspected. Download package deployed33449f34. No old story reposted; future08:00 not_tested."
+    },
+    {
+      "at": "2026-11-30T01:03:50.020370+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Integrated only future-news policy into current API-news; installed idle and deployed53fded84. Actual installed renderer55s/288realpoints/voice/photos verified. Future08:30 receipts not_tested; intraday drop detector remains off."
+    },
+    {
+      "at": "2026-11-30T01:04:21.019518+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner-approved Openverse and truthful gold charts integrated into current source; gold/products/POS protected."
+    },
+    {
+      "at": "2026-11-30T01:04:21.126655+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "89 related checks passed across final suite and added calendar cases; Cloudflare build success; old Remotion TS error remains."
+    },
+    {
+      "at": "2026-11-30T01:04:21.230779+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual installed renderer55s,288publicpoints,real cached HoaiMy voice and3stock scenes verified; sample not published."
+    },
+    {
+      "at": "2026-11-30T01:04:21.335635+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Installed idle,hidden worker online,deployed53fded84. Future08:30 receipts not_tested; detector off until permitted fresh intraday feed."
     }
   ],
-  "updated_at": "2026-11-29T14:11:11.101290+00:00",
+  "updated_at": "2026-11-30T01:04:21.335635+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
@@ -1083,5 +1118,27 @@
     "scheduledFutureReceipts": "not_tested",
     "productPhotography": "still_missing",
     "tikTokUnattendedConsent": false
+  },
+  "newsOpenverseIntegration": {
+    "actualPublicPricePoints": 288,
+    "priceDirection": 1,
+    "downloadedImages": 3,
+    "actualVoice": "vi-VN-HoaiMyNeural",
+    "width": 1080,
+    "height": 1920,
+    "duration": 55,
+    "bytes": 7490311,
+    "codecs": [
+      "h264",
+      "yuv420p",
+      "aac"
+    ],
+    "published": false,
+    "cloudflareVersion": "53fded84-e39a-4d12-8c9a-6478750e8915",
+    "installed": true,
+    "workerOnline": true,
+    "scheduledNewReceiptObserved": false,
+    "goldWorkflowModified": false,
+    "detectorEnabled": false
   }
 }

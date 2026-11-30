@@ -1,4 +1,6 @@
 import {scheduleNews} from './news-watch';
+import {NEWS_VISUAL_POLICY,validateNewsVisualResult} from './news-visual-core.mjs';
+import {publicNewsCredits,newsNearGold} from './news-public.mjs';
 import {isApiNews,newsCards} from './news-local-core.mjs';
 import {processApiNews,validateNewsCardImages} from './news-automation';
 import {CADENCE_POLICY} from './publication-schedule.mjs';
@@ -241,6 +243,7 @@ export async function complete(workerId: string, jobId: string, lease: string, r
         await verifyAssets(result.rows.map((r: any) => r.assetId), job.story_id, ['image/']);
     if (job.stage === 'render') {
         const st=await get('story',job.story_id);if(st?.productSnapshots&&(!Array.isArray(result.posterIds)||result.posterIds.length!==productImageCount(st)||new Set(result.posterIds).size!==productImageCount(st)))fail('Cần đủ thẻ ảnh đúng bộ sản phẩm đã chốt.',409);if(result.posterIds)await verifyAssets(result.posterIds,job.story_id,['image/']);
+        if(st?.newsVisualPolicy===NEWS_VISUAL_POLICY){const writeRow=await sql().prepare("SELECT result FROM jobs WHERE story_id=? AND stage='write' AND status='complete'").bind(st.id).first<any>();if(!writeRow)fail('Thiếu lời đọc đã duyệt.',409);validateNewsVisualResult(result.newsMedia,JSON.parse(writeRow.result),st.editionAt);const {hash,...manifest}=result.newsMedia;if(hash!==result.newsMediaHash||hash!==await sha(JSON.stringify(manifest)))fail('Hash nguồn ảnh/biểu đồ không khớp.',409);if(result.posterIds?.length!==result.newsMedia.segments.length)fail('Thẻ tin chưa đủ cảnh đã chốt.',409);}
         await verifyAssets([result.videoId], job.story_id, ['video/mp4']);
         await verifyAssets([result.audioId], job.story_id, ['audio/']);
         await verifyAssets([result.captionsId], job.story_id, ['text/', 'application/x-subrip']);
@@ -350,6 +353,7 @@ export async function advance(job: any) {
 export async function publishWebsite(storyId: string) {
     const story = await get('story', storyId);
     if (!story) return { waiting: true, reason: 'Không tìm thấy hồ sơ xuất bản.' };
+    if(story.newsVisualPolicy===NEWS_VISUAL_POLICY){if(now()<Number(story.newsPublishAfter||0)||newsNearGold(now()))return {waiting:true,reason:'Tin chờ đúng giờ và giãn cách bảng giá.'};if(story.status!=='published'){const prior=await get('news-last-publication','main');if(prior&&prior.storyId!==storyId&&now()-prior.at<18*60000)return {waiting:true,reason:'Giãn cách giữa hai bản tin.'};}}
     if(isApiNews(story)&&story.status==='blocked')return {waiting:true,reason:story.message||'Bản tin đang được giữ để kiểm tra.'};
     const oldest = await oldestStoryId(story.kind,story.newsPolicy);
     if (oldest && oldest !== storyId && !(isApiNews(story)&&story.status==='published')) return { waiting: true, reason: 'Chờ bản tin trước hoàn thành; bản tin mới đã được giữ trong hàng đợi.' };
@@ -369,14 +373,15 @@ export async function publishWebsite(storyId: string) {
         return { waiting: true, reason: 'Chưa đủ 7 bước và hai duyệt.' };
     const renderReady=jobs.some(j=>j.stage==='render'&&j.status==='complete');
     const outputs = out('render'), write = out('write'), images = out('image').rows || [], imageIds = independentGold?images.slice(0,1).map((r:any)=>r.assetId):(outputs.posterIds?.length ? outputs.posterIds : images.map((r: any) => r.assetId));
+    const storyMedia=story.newsVisualPolicy===NEWS_VISUAL_POLICY?{...story,newsMediaVersion:1,newsMedia:outputs.newsMedia}:story;
     const label = (v: string) => v === 'images' ? 'ảnh' : 'video', reasons: string[] = [];
     let allPending = false;
     // Validated local gold cards can publish while the narrated video renders.
     // Captured legacy plans and editorial review gates remain unchanged.
     const article = await sql().prepare("SELECT id FROM records WHERE kind='article' AND id=?").bind(storyId).first<any>();
     if (!article) {
-        const publishedImages=localKind(story)?imageIds.map((assetId:string,i:number)=>({assetId,caption:images[i]?.caption||story.title})):images;
-        const content = { headline: write.headline, summary: write.summary, script: write.script, sourceUrls: write.sourceUrls, images:publishedImages, videoId: outputs.videoId, editionAt: story.editionAt, conceptIllustration: !['product', 'gold'].includes(story.kind)&&!isApiNews(story), publishedAt: now() };
+        const publishedImages=story.newsVisualPolicy===NEWS_VISUAL_POLICY?imageIds.map((assetId:string,i:number)=>({assetId,caption:outputs.newsMedia?.segments[i]?.photo?'Ảnh minh họa · '+outputs.newsMedia.segments[i].photo.title:'Đồ họa local · Dữ kiện và biểu đồ theo nguồn, thời điểm ghi trên thẻ.'})):localKind(story)?imageIds.map((assetId:string,i:number)=>({assetId,caption:images[i]?.caption||story.title})):images;
+        const content = { headline: write.headline, summary: write.summary, script: write.script, sourceUrls: write.sourceUrls, images:publishedImages, ...(story.newsVisualPolicy===NEWS_VISUAL_POLICY?{mediaCredits:publicNewsCredits(storyMedia),newsVisualPolicy:NEWS_VISUAL_POLICY}:{}),videoId: outputs.videoId, editionAt: story.editionAt, conceptIllustration: !['product', 'gold'].includes(story.kind)&&!isApiNews(story), publishedAt: now() };
         await sql().prepare("INSERT OR IGNORE INTO records(kind,id,data,created_at,updated_at) VALUES('article',?,?,?,?)").bind(storyId, JSON.stringify(content), now(), now()).run();
         await sql().batch([sql().prepare('UPDATE assets SET public=1 WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(publishedImages.map((x: any) => x.assetId))), sql().prepare('INSERT OR IGNORE INTO receipts(id,story_id,platform,variant,external_id,url,at) VALUES(?,?,?,?,?,?,?)').bind(storyId + ':website', storyId, 'website', 'website', storyId, '/tin-tuc/' + storyId, now())]);
     }
@@ -384,8 +389,9 @@ export async function publishWebsite(storyId: string) {
         await put('story', storyId, { ...story, status: 'published' });
         if (story.kind === 'product') await sql().prepare("UPDATE records SET data=json_set(data,'$.status','published','$.publishedAt',?) WHERE kind='product-used' AND json_extract(data,'$.storyId')=?").bind(now(), storyId).run();
         await event('published', 'Đã xuất bản lên website.', storyId);
+        if(story.newsVisualPolicy===NEWS_VISUAL_POLICY)await put('news-last-publication','main',{storyId,at:now()});
     }
-    await preparePublicationStandby(story,write,imageIds,renderReady?outputs.videoId:undefined);
+    await preparePublicationStandby(storyMedia,write,imageIds,renderReady?outputs.videoId:undefined);
     const platforms: string[] = (Array.isArray(story.platforms) ? story.platforms : []).filter((p: string) => p !== 'website' && (p !== 'zalo'||story.preparationPolicy==='all-platforms-v1'));
     for (const platform of platforms) {
         const connectionId = story.publicationConnections?.[platform];
@@ -411,7 +417,7 @@ export async function publishWebsite(storyId: string) {
                 }
             }
             try {
-                const result = await publishSocialStory(storyId, platform, connectionId, { origin: publicBase(env), videoId: independentGold&&v==='images'?'':outputs.videoId, headline: write.headline, caption: captionFor({ ...story, id: storyId }, write, platform), legacyCaption: write.summary, imageIds, variant: v as any });
+                const result = await publishSocialStory(storyId, platform, connectionId, { origin: publicBase(env), videoId: independentGold&&v==='images'?'':outputs.videoId, headline: write.headline, caption: captionFor({ ...storyMedia, id: storyId }, write, platform), legacyCaption: write.summary, imageIds, variant: v as any });
                 if (result.published) {
                     if (!got.some((r: any) => r.variant === v)) got.push({ variant: v, at: Date.now() });
                 }

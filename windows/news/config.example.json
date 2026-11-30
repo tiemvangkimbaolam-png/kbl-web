@@ -1,0 +1,13 @@
+{
+  "root": "kbl-news-work",
+  "ffmpeg": "ffmpeg",
+  "ffprobe": "ffprobe",
+  "models": {
+    "writer": {"provider": "gemini", "model": "replace-with-existing-writer-model-id"},
+    "reviewer": {"provider": "groq", "model": "replace-with-existing-independent-reviewer-id"}
+  },
+  "voice": null,
+  "extraFeeds": [],
+  "detector": {"enabled": false},
+  "feed": null
+}
