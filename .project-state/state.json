@@ -5,54 +5,54 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Owner declines paid Publer/trial. Stop paid setup; preserve existing workflows.",
+      "note": "Executable newsroom8 categories, daily/weekly/event policy authorized; paid Publer remains stopped.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "674a06e0b95e8492f85f24b0e49c6278c2114d433d559979f72aff577fb85ea3",
-          "bytes": 28520
+          "sha256": "3573588a6f04c7c82b28ac297b60c0366d5806a1f301ead1819225b57b9e300f",
+          "bytes": 29121
         }
       ],
-      "at": "2026-11-30T09:49:26.422939+00:00"
+      "at": "2026-11-30T10:10:48.393661+00:00"
     },
     "build": {
       "status": "done",
-      "note": "117 fixture tests and final Cloudflare build passed; source deployed inactive.",
+      "note": "132 meaningful regression/SQLite fixture tests and final Cloudflare build passed.",
       "evidence": [
         {
-          "path": "docs\\PUBLER_VERIFICATION_20261130.json",
-          "sha256": "c53436a5e6064797dd85cc0e4a7789b0e8955b2b8f92bb032f030eaedbea0877",
-          "bytes": 3119
+          "path": "docs\\NEWS_EDITORIAL_VERIFICATION_20261130.json",
+          "sha256": "290f474f1d95e55842ed17099ced2b05a455f0be24f29661fcba1f6262e13c42",
+          "bytes": 1648
         }
       ],
-      "at": "2026-11-30T09:49:26.550072+00:00"
+      "at": "2026-11-30T10:10:48.511000+00:00"
     },
     "demonstrate": {
-      "status": "not_tested",
-      "note": "TikTok Connected UI verified; real provider publishing not tested because owner declines paid API.",
+      "status": "in_progress",
+      "note": "Real official BEA/Fed documents parsed; no public test post, future scheduled receipt not observed.",
       "evidence": [
         {
-          "path": "docs\\PUBLER_VERIFICATION_20261130.json",
-          "sha256": "c53436a5e6064797dd85cc0e4a7789b0e8955b2b8f92bb032f030eaedbea0877",
-          "bytes": 3119
+          "path": "docs\\NEWS_EDITORIAL_VERIFICATION_20261130.json",
+          "sha256": "290f474f1d95e55842ed17099ced2b05a455f0be24f29661fcba1f6262e13c42",
+          "bytes": 1648
         }
       ],
-      "at": "2026-11-30T09:49:26.656500+00:00"
+      "at": "2026-11-30T10:10:48.614863+00:00"
     },
     "integrate": {
-      "status": "blocked",
-      "note": "Inactive deployment healthy; Publer API is paid, owner declines. Billing confirmed Free, no order or credentials.",
+      "status": "in_progress",
+      "note": "Native2.2.1 responds; production existing news enabled, source ready for deployment.",
       "evidence": [
         {
-          "path": "docs\\PUBLER_VERIFICATION_20261130.json",
-          "sha256": "c53436a5e6064797dd85cc0e4a7789b0e8955b2b8f92bb032f030eaedbea0877",
-          "bytes": 3119
+          "path": "docs\\NEWS_EDITORIAL_VERIFICATION_20261130.json",
+          "sha256": "290f474f1d95e55842ed17099ced2b05a455f0be24f29661fcba1f6262e13c42",
+          "bytes": 1648
         }
       ],
-      "at": "2026-11-30T09:49:26.775895+00:00"
+      "at": "2026-11-30T10:10:48.720958+00:00"
     }
   },
-  "next_action": "Paid Publer route stopped by owner. Do not activate trial, request card or enable delivery. Existing workflows retained.",
+  "next_action": "Deploy tested newsroom code; verify live cron/health without creating public test content.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -929,9 +929,33 @@
       "stage": "integrate",
       "status": "blocked",
       "note": "Inactive deployment healthy; Publer API is paid, owner declines. Billing confirmed Free, no order or credentials."
+    },
+    {
+      "at": "2026-11-30T10:10:48.393661+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Executable newsroom8 categories, daily/weekly/event policy authorized; paid Publer remains stopped."
+    },
+    {
+      "at": "2026-11-30T10:10:48.511000+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "132 meaningful regression/SQLite fixture tests and final Cloudflare build passed."
+    },
+    {
+      "at": "2026-11-30T10:10:48.614863+00:00",
+      "stage": "demonstrate",
+      "status": "in_progress",
+      "note": "Real official BEA/Fed documents parsed; no public test post, future scheduled receipt not observed."
+    },
+    {
+      "at": "2026-11-30T10:10:48.720958+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Native2.2.1 responds; production existing news enabled, source ready for deployment."
     }
   ],
-  "updated_at": "2026-11-30T09:49:26.775895+00:00",
+  "updated_at": "2026-11-30T10:10:48.720958+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",

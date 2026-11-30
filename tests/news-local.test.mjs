@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';import {createRequire} from 'node:module';import {DatabaseSync} from 'node:sqlite';
 import {NEWS_LOCAL_POLICY,sourcePool,validateNewsDraft,validateNewsReview,newsCards,composeNewsDraft,compactNewsQuotes,wordingOnlyReview,validateNewsSecondReview} from '../lib/kbl/news-local-core.mjs';
 import {captionFor} from '../lib/kbl/social-caption.mjs';
+import {NEWS_EDITORIAL_POLICY,editorialBrief} from '../lib/kbl/news-editorial.mjs';
 const {build}=createRequire(fs.realpathSync('node_modules/wrangler/package.json'))('esbuild'),env={};let N,P,W,O,M,db;
 const realFetch=fetch,realNow=Date.now,at=Date.parse('2026-11-29T02:00:00Z');
 const u1='https://vnexpress.net/gia-vang-fixture-123.html',u2='https://vnexpress.net/lai-suat-fixture-456.html';
@@ -20,6 +21,45 @@ beforeEach(()=>{Date.now=()=>at;db=new DatabaseSync(':memory:');for(const f of f
 afterEach(()=>{db.close();Date.now=realNow;globalThis.fetch=realFetch;});
 async function research(sid='api-fixture'){await N.enableNewsAutomation();story(sid);seed('news-source-pool','main',{items:evidence.map(e=>({...e,publishedAt:at-60000}))});await N.processApiNews(async url=>({...evidence.find(e=>e.url===url),fetchedAt:at,contentHash:'fixture-hash'}));await P.advance(job(sid,'research'));}
 async function written(){await research();await N.processApiNews(()=>{throw Error('must not refetch');});await P.advance(job('api-fixture','write'));}
+test('new daily story freezes newsroom brief while retained story and gold settings remain unchanged',async()=>{
+ await N.enableNewsAutomation();db.prepare("UPDATE records SET data=json_set(data,'$.newsAutomationEnabledAt',1) WHERE kind='settings' AND id='main'").run();story('retained',{status:'published'});const prior=stored('settings','main');globalThis.fetch=async()=>new Response('<rss></rss>',{headers:{'content-type':'application/xml'}});
+ await W.scheduleNews(Date.parse('2026-11-30T01:20:00Z'));const s=JSON.parse(db.prepare("SELECT data FROM records WHERE kind='story' AND json_extract(data,'$.newsMode')='daily-digest'").get().data);
+ assert.equal(s.newsEditorialPolicy,NEWS_EDITORIAL_POLICY);assert.equal(s.newsEditorialBrief.categories.length,8);assert.equal(stored('story','retained').newsEditorialPolicy,undefined);assert.deepEqual(stored('settings','main'),prior);
+});
+test('both API writer and reviewer receive frozen newsroom instructions, legacy prompt remains separate',async()=>{
+ await research();const s=stored('story','api-fixture');db.prepare("UPDATE records SET data=? WHERE kind='story' AND id='api-fixture'").run(JSON.stringify({...s,newsEditorialPolicy:NEWS_EDITORIAL_POLICY,newsEditorialBrief:editorialBrief('daily-digest'),newsMode:'daily-digest'}));
+ const prompts=[];globalThis.fetch=apiFetch((url,opts)=>{const body=JSON.parse(opts.body),prompt=JSON.stringify(body);prompts.push(prompt);return prompts.length===1?draft():review();});
+ await N.processApiNews(()=>{throw Error('no refetch');});await P.advance(job('api-fixture','write'));await N.processApiNews(()=>{throw Error('no refetch');});
+ assert.equal(prompts.length,2);assert(prompts.every(p=>p.includes('gold-newsroom-v1')&&p.includes('vietnam-policy')));assert.equal(job('api-fixture','review').status,'complete');
+});
+test('expired preview cannot publish or restart, retains jobs and no external receipt is fabricated',async()=>{
+ await N.enableNewsAutomation();story('expired-preview',{newsEditorialPolicy:NEWS_EDITORIAL_POLICY,newsMode:'event-preview',newsExpiresAt:at-1});const before=job('expired-preview','research');
+ assert.match((await P.publishWebsite('expired-preview')).reason,/quá hạn/);await N.processApiNews(()=>{throw Error('must not read expired sources');});assert.equal(stored('story','expired-preview').status,'blocked');assert.deepEqual(job('expired-preview','research'),before);
+ await assert.rejects(N.restartNewsAutomation('expired-preview'),/hết thời hạn/);assert.equal(db.prepare('SELECT COUNT(*) n FROM receipts').get().n,0);
+});
+test('official event prepares once, follow-up waits for actual official result and preview deadline is event time',async()=>{
+ await N.enableNewsAutomation();db.prepare("UPDATE records SET data=json_set(data,'$.newsAutomationEnabledAt',1) WHERE kind='settings' AND id='main'").run();const e={id:'pce-fixture',type:'pce',at:at+60*60000,title:'Personal Income and Outlays',url:'https://www.bea.gov/news/schedule',verifiedAt:at,calendarSource:'https://www.bea.gov/news/schedule'};
+ seed('news-event-calendar','main',{checkedAt:at,events:[e]});globalThis.fetch=async()=>new Response('<rss></rss>',{headers:{'content-type':'application/xml'}});await W.scheduleNews(at);await W.scheduleNews(at);
+ const before=JSON.parse(db.prepare("SELECT data FROM records WHERE kind='story' AND json_extract(data,'$.newsMode')='event-preview'").get().data);assert.equal(before.newsExpiresAt,e.at);assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,1);
+ await W.scheduleNews(e.at);assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,1);
+ const releaseAt=e.at+5*60000,release='https://www.bea.gov/news/2026/personal-income-and-outlays-fixture';globalThis.fetch=async()=>new Response('<rss><item><title>Personal Income and Outlays, November 2026</title><link>'+release+'</link><pubDate>'+new Date(releaseAt).toUTCString()+'</pubDate></item></rss>',{headers:{'content-type':'application/xml'}});
+ await W.scheduleNews(releaseAt);await W.scheduleNews(releaseAt+5*60000);const posts=db.prepare("SELECT data FROM records WHERE kind='story' AND json_extract(data,'$.newsMode')='event-followup'").all();assert.equal(posts.length,1);assert.equal(JSON.parse(posts[0].data).sourceUrl,release);
+});
+test('fresh continuous price history creates one bounded signal, later tick does not duplicate it',async()=>{
+ await N.enableNewsAutomation();db.prepare("UPDATE records SET data=json_set(data,'$.newsAutomationEnabledAt',1) WHERE kind='settings' AND id='main'").run();for(let i=0;i<=24;i++){const t=at-120*60000+i*300000;db.prepare('INSERT INTO records(kind,id,data,created_at,updated_at) VALUES(?,?,?,?,?)').run('history-world','point-'+i,JSON.stringify({at:t,xauUsd:4000-i*4,source:'https://giavang.org/the-gioi/'}),t,t);}
+ globalThis.fetch=async()=>new Response('<rss></rss>',{headers:{'content-type':'application/xml'}});await W.scheduleNews(at);await W.scheduleNews(at+5*60000);const rows=db.prepare("SELECT data FROM records WHERE kind='story' AND json_extract(data,'$.newsMode')='price-move'").all();assert.equal(rows.length,1);assert.equal(JSON.parse(rows[0].data).newsPriceSignal.direction,-1);assert.equal(stored('news-watch','main').movement.direction,-1);
+});
+test('daily caps block excess editions without removing queued work and breaking cap does not consume morning slot',async()=>{
+ await N.enableNewsAutomation();db.prepare("UPDATE records SET data=json_set(data,'$.newsAutomationEnabledAt',1) WHERE kind='settings' AND id='main'").run();for(let i=0;i<3;i++)seed('story','breaking-'+i,{newsPolicy:NEWS_LOCAL_POLICY,newsEditorialPolicy:NEWS_EDITORIAL_POLICY,newsMode:'market-impact',status:'blocked'});
+ const rss=host=>'<rss><item><title>Giá vàng lao dốc sau tin thị trường</title><link>https://'+host+'/gold-fixture.html</link><pubDate>'+new Date(at-1000).toUTCString()+'</pubDate></item></rss>';
+ globalThis.fetch=async u=>new Response(rss(String(u).includes('tuoitre')?'tuoitre.vn':'vnexpress.net'),{headers:{'content-type':'application/xml'}});await W.scheduleNews(at);assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,3);
+ globalThis.fetch=async()=>new Response('<rss></rss>',{headers:{'content-type':'application/xml'}});await W.scheduleNews(Date.parse('2026-11-29T01:20:00Z'));assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,4);
+ for(let i=0;i<2;i++)seed('story','scheduled-'+i,{newsPolicy:NEWS_LOCAL_POLICY,newsEditorialPolicy:NEWS_EDITORIAL_POLICY,newsMode:'event-preview',status:'working'});await W.scheduleNews(Date.parse('2026-11-29T10:50:00Z'));assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,6);assert.equal(stored('story','breaking-0').status,'blocked');
+});
+test('calendar source failure retains only fresh previously verified events and never triggers unverified old cache',async()=>{
+ await N.enableNewsAutomation();db.prepare("UPDATE records SET data=json_set(data,'$.newsAutomationEnabledAt',1) WHERE kind='settings' AND id='main'").run();seed('news-event-calendar','main',{checkedAt:at-7*3600000,events:[{id:'fresh-cpi',type:'cpi',at:at+3600000,url:'https://www.bls.gov/schedule/news_release/cpi.htm',calendarSource:'https://www.bls.gov/schedule/news_release/bls.ics',verifiedAt:at-7*3600000},{id:'old-jobs',type:'jobs',at:at+3600000,url:'https://www.bls.gov/schedule/news_release/empsit.htm',calendarSource:'https://www.bls.gov/schedule/news_release/bls.ics',verifiedAt:at-25*3600000}]});
+ globalThis.fetch=async()=>new Response('unavailable',{status:503});await W.scheduleNews(at);const cal=stored('news-event-calendar','main');assert.equal(cal.events.length,1);assert.equal(cal.events[0].id,'fresh-cpi');assert.equal(cal.sourceStatus[0].ok,false);const stories=db.prepare("SELECT data FROM records WHERE kind='story'").all().map(r=>JSON.parse(r.data));assert.equal(stories.length,1);assert.equal(stories[0].newsCalendar[0].id,'fresh-cpi');
+});
 test('fresh relevant pool excludes lottery, old/future leads and duplicate URLs',()=>{const a={title:'Giá vàng và lãi suất',url:u1,publishedAt:at-1000};assert.equal(sourcePool([a,a,{...a,url:u2,title:'Trúng xổ số mua vàng'},{...a,url:u2,publishedAt:at-90000000},{...a,url:u2,publishedAt:at+61000}],at).length,1);});
 test('quote provenance, numeric evidence and full review checks are mandatory',()=>{const d=draft();assert.equal(validateNewsDraft(d,evidence).sourceUrls.length,2);assert.throws(()=>validateNewsDraft({...d,script:d.script+' Giá tăng 999.'},evidence),/số liệu/);assert.throws(()=>validateNewsDraft({...d,claims:[{...d.claims[0],quote:'Trích đoạn không có trong nguồn.'},d.claims[1]]},evidence),/trích đoạn/);assert.throws(()=>validateNewsReview({...review(),claimChecks:[review().claimChecks[0],review().claimChecks[0]]},d),/Chỉ số/);assert.throws(()=>validateNewsReview({...review(),claimChecks:review().claimChecks.map(c=>({...c,supported:false}))},d),/Không thể duyệt/);});
 test('long real quotes compact without changing facts, numbers, source provenance or raw input',()=>{

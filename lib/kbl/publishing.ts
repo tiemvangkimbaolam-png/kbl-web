@@ -33,7 +33,7 @@ export async function publishSocialStory(storyId:string,platform:string,connecti
   const saved=await S.get('publishing-outbox',key),state:any=saved?.state||{phase:'ready'};
   // A held mutation needs reconciliation, not identical writes/provider checks
   // every cron minute. Preserve its original checkpoint until explicit repair.
-  if(['attention','manual'].includes(state.phase))return{waiting:true,status:state.phase,reason:state.reason,variant};
+  if(['attention','manual','expired'].includes(state.phase))return{waiting:true,status:state.phase,reason:state.reason,variant};
   if(platform==='tiktok'){
    if(!['uploaded','session','sending','published'].includes(state.phase)&&(!consented||delivery.consentExpiresAt<at))return{waiting:true,status:'manual',reason:'Cần xem trước, chọn quyền riêng tư và đồng ý còn hiệu lực cho video TikTok này.',variant};
    if(consented&&(cfg.publicationConnections?.tiktok!==connectionId||cfg.publicationAutomation?.tiktok!==true))return{waiting:true,status:'disabled',variant};
@@ -56,7 +56,7 @@ export async function publishSocialStory(storyId:string,platform:string,connecti
   await checkpoint(state);
   const authToken=auth.selected?.accessToken||auth.tokens.accessToken;
   const upload=async(url:string,bytes:Uint8Array,headers:Record<string,string>)=>{const r=await fetch(url,{method:'PUT',headers,body:bytes as any,redirect:'manual',signal:AbortSignal.timeout(120000)});return{status:r.status};};
-  const next=await advancePublication(state,{...input,platform,token:authToken,targetId:auth.connection.targetId,graphVersion:(await socialEnvironment()).KBL_META_GRAPH_VERSION,mediaUrl,imageUrls,variant,mediaType:variant,...(consented?{tiktokOptions:delivery.options}:{})},{checkpoint,now:Date.now,request:providerRequest,upload,readVideo:async()=>{if(!env.BUCKET)throw Error('Kho media chưa kết nối.');const obj=await env.BUCKET.get(asset!.id);if(!obj)throw Error('Không đọc được video.');return new Uint8Array(await obj.arrayBuffer());}});
+  const next=await advancePublication(state,{...input,platform,token:authToken,targetId:auth.connection.targetId,graphVersion:(await socialEnvironment()).KBL_META_GRAPH_VERSION,mediaUrl,imageUrls,variant,mediaType:variant,...(story.newsEditorialPolicy==='gold-newsroom-v1'&&story.newsExpiresAt?{expiresAt:story.newsExpiresAt}:{}),...(consented?{tiktokOptions:delivery.options}:{})},{checkpoint,now:Date.now,request:providerRequest,upload,readVideo:async()=>{if(!env.BUCKET)throw Error('Kho media chưa kết nối.');const obj=await env.BUCKET.get(asset!.id);if(!obj)throw Error('Không đọc được video.');return new Uint8Array(await obj.arrayBuffer());}});
   if(next.phase==='published'){
    await S.sql().prepare('INSERT OR IGNORE INTO receipts(id,story_id,platform,variant,external_id,url,at) VALUES(?,?,?,?,?,?,?)').bind(receiptId,storyId,platform,variant,next.externalId,next.url,Date.now()).run();
    return{published:true,status:'published',externalId:next.externalId,url:next.url,variant};

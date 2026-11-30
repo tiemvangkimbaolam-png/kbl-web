@@ -356,6 +356,7 @@ export async function publishWebsite(storyId: string) {
     if (!story) return { waiting: true, reason: 'Không tìm thấy hồ sơ xuất bản.' };
     if(story.newsVisualPolicy===NEWS_VISUAL_POLICY){if(now()<Number(story.newsPublishAfter||0)||newsNearGold(now()))return {waiting:true,reason:'Tin chờ đúng giờ và giãn cách bảng giá.'};if(story.status!=='published'){const prior=await get('news-last-publication','main');if(prior&&prior.storyId!==storyId&&now()-prior.at<18*60000)return {waiting:true,reason:'Giãn cách giữa hai bản tin.'};}}
     if(isApiNews(story)&&story.status==='blocked')return {waiting:true,reason:story.message||'Bản tin đang được giữ để kiểm tra.'};
+    if(story.newsEditorialPolicy==='gold-newsroom-v1'&&story.status!=='published'&&story.newsExpiresAt&&now()>=story.newsExpiresAt)return {waiting:true,reason:'Tin đã quá hạn sự kiện; giữ kết quả để đối soát, không đăng bản xem trước sau khi tin đã ra.'};
     const oldest = await oldestStoryId(story.kind,story.newsPolicy);
     if (oldest && oldest !== storyId && !(isApiNews(story)&&story.status==='published')) return { waiting: true, reason: 'Chờ bản tin trước hoàn thành; bản tin mới đã được giữ trong hàng đợi.' };
     const cfg = await settings();

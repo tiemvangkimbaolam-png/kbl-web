@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-30",
+  "policy": "gold-newsroom-v1",
+  "status": "source_ready_production_deployment_pending",
+  "tests": {
+    "regressionPassed": 132,
+    "lastExpiryGateTests": "passed",
+    "typecheck": "pre-existing windows/remotion/src/Root.tsx:7 TS2558 only; no new diagnostics",
+    "cloudflareBuild": "passed final build"
+  },
+  "actualSourceChecks": {
+    "beaSchedule": "HTTP200; parsed national GDP and PCE on 2026-12-23, excluding county/state-only releases",
+    "beaRSS": "HTTP200 official linked apps.bea.gov/rss/rss.xml",
+    "fedSchedule": "HTTP200; 54 meeting events parsed including December2026",
+    "blsCalendar": "HTTP403 from this machine, source outage explicitly retained",
+    "tuoitreRSS": "HTTP200 text/xml, about42KB",
+    "vietnamnetRSS": "excluded: greater than bounded400KB feed allowance"
+  },
+  "beforeDeployProductionReadOnly": {
+    "newsPolicy": "api-local-news-v1",
+    "teamEnabled": true,
+    "autoResearch": true,
+    "publicationEnabled": true,
+    "cadence": "scheduled-and-events-v1",
+    "publerConfigs": 0,
+    "publerDeliveries": 0,
+    "recentWorldPoints": 26,
+    "rowsRead": 30,
+    "rowsWritten": 0
+  },
+  "nativeHealth": {
+    "protocol": "kbl-chrome-bridge-v1",
+    "release": "2.2.1",
+    "restarted": false
+  },
+  "protected": [
+    "gold cadence, price source and formulas",
+    "POS, product flow and data",
+    "connection secrets",
+    "old stories, leases, unknown results and receipts",
+    "Publer remains inactive, no paid service"
+  ],
+  "actualNewEditorialReceipt": null,
+  "actualNextSlotObserved": false,
+  "deployment": null
+}
