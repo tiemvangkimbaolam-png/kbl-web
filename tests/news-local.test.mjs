@@ -39,7 +39,7 @@ test('expired preview cannot publish or restart, retains jobs and no external re
 });
 test('official event prepares once, follow-up waits for actual official result and preview deadline is event time',async()=>{
  await N.enableNewsAutomation();db.prepare("UPDATE records SET data=json_set(data,'$.newsAutomationEnabledAt',1) WHERE kind='settings' AND id='main'").run();const e={id:'pce-fixture',type:'pce',at:at+60*60000,title:'Personal Income and Outlays',url:'https://www.bea.gov/news/schedule',verifiedAt:at,calendarSource:'https://www.bea.gov/news/schedule'};
- seed('news-event-calendar','main',{checkedAt:at,events:[e]});globalThis.fetch=async()=>new Response('<rss></rss>',{headers:{'content-type':'application/xml'}});await W.scheduleNews(at);await W.scheduleNews(at);
+ seed('news-event-calendar','main',{policy:NEWS_EDITORIAL_POLICY,checkedAt:at,events:[e]});globalThis.fetch=async()=>new Response('<rss></rss>',{headers:{'content-type':'application/xml'}});await W.scheduleNews(at);await W.scheduleNews(at);
  const before=JSON.parse(db.prepare("SELECT data FROM records WHERE kind='story' AND json_extract(data,'$.newsMode')='event-preview'").get().data);assert.equal(before.newsExpiresAt,e.at);assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,1);
  await W.scheduleNews(e.at);assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,1);
  const releaseAt=e.at+5*60000,release='https://www.bea.gov/news/2026/personal-income-and-outlays-fixture';globalThis.fetch=async()=>new Response('<rss><item><title>Personal Income and Outlays, November 2026</title><link>'+release+'</link><pubDate>'+new Date(releaseAt).toUTCString()+'</pubDate></item></rss>',{headers:{'content-type':'application/xml'}});

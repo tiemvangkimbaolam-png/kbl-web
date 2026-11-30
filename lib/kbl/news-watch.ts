@@ -62,14 +62,14 @@ export async function scheduleNews(at=Date.now()){
  const verifiedPool:Array<{title:string,url:string,publishedAt:number,description:string}>=sourcePool(results.flatMap(r=>r.items),at);
  if(api){const old=await S.get('news-source-pool','main');const combined=[...verifiedPool,...(old?.items||[])].filter(i=>at-i.publishedAt<=7*86400000&&i.publishedAt<=at).filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i).sort((a,b)=>b.publishedAt-a.publishedAt).slice(0,80);await S.put('news-source-pool','main',{items:combined,at});}
  let calendar:any=api?await S.get('news-event-calendar','main'):null;
- if(api&&(!calendar||at-calendar.checkedAt>6*3600000)){
+ if(api&&(!calendar||calendar.policy!==NEWS_EDITORIAL_POLICY||at-calendar.checkedAt>6*3600000)){
   const urls=['https://www.bls.gov/schedule/news_release/bls.ics','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm','https://www.bea.gov/news/schedule'],parsers=[parseBls,parseFed,parseBea];
   const reads=await Promise.allSettled(urls.map(u=>readFeed(u,1000000,true)));
   const parsed=reads.flatMap((r,i)=>r.status==='fulfilled'?parsers[i](r.value).map(e=>({...e,verifiedAt:at,calendarSource:urls[i]})):[]);
   // A failed source cannot erase the other official calendars. Retained events
   // stop triggering after 24h without successful verification.
   const retained=(calendar?.events||[]).filter((e:any)=>e.verifiedAt&&at-e.verifiedAt<86400000&&!parsed.some(p=>p.id===e.id)&&reads[urls.indexOf(e.calendarSource)]?.status==='rejected');
-  calendar={checkedAt:at,events:[...parsed,...retained].filter(e=>e.at>=at-4*3600000&&e.at<=at+21*86400000).sort((a,b)=>a.at-b.at).slice(0,50),sources:urls,sourceStatus:reads.map((r,i)=>({url:urls[i],ok:r.status==='fulfilled',events:r.status==='fulfilled'?parsers[i](r.value).length:0}))};await S.put('news-event-calendar','main',calendar);
+  calendar={policy:NEWS_EDITORIAL_POLICY,checkedAt:at,events:[...parsed,...retained].filter(e=>e.at>=at-4*3600000&&e.at<=at+21*86400000).sort((a,b)=>a.at-b.at).slice(0,50),sources:urls,sourceStatus:reads.map((r,i)=>({url:urls[i],ok:r.status==='fulfilled',events:r.status==='fulfilled'?parsers[i](r.value).length:0}))};await S.put('news-event-calendar','main',calendar);
  }
  let eventCreated=0;
  if(api)for(const e of calendar?.events||[]){
