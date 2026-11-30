@@ -19,6 +19,7 @@ import { servePublishingMedia, publishingStatus,inspectPublication } from './pub
 import { handleSocialAdmin } from './social';
 import {publicationStandbyStatus,enablePublicationStandby} from './publication-standby';
 import {previewTikTok,approveTikTok} from './tiktok-delivery';
+import {publerStatus,configurePubler} from './publer';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod';
 import * as S from './store';
@@ -214,6 +215,10 @@ export async function handle(req: Request): Promise<Response> {
                 const v=await body(req,12000);
                 if(path[2]==='preview')return response(await previewTikTok(v.kind,actor.uid));
                 if(path[2]==='approve')return response(await approveTikTok(v,actor.uid));
+            }
+            if(path[1]==='publication-publer'){
+                if(method==='GET')return response(await publerStatus());
+                if(method==='POST'){await rate(req,'publer-config',15);return response(await configurePubler(await body(req,6000)));}
             }
             if(path[1]==='product-publication'&&method==='GET')return response(await productPublicationStatus());
             if(path[1]==='product-photo-hold'&&method==='POST')return response(await holdProductPhoto(await body(req),actor.email));

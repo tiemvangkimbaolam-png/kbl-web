@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-30",
+  "scope": "Separate Publer TikTok adapter reading existing approved local MP4s; no change to gold schedules, sources, POS, product/news creation or existing social adapters",
+  "branch": "feat/tiktok-publer-20261130",
+  "unit_and_sqlite_fixture_checks": {
+    "related": 29,
+    "regression_gold_news_product_schedule": 88,
+    "total_passed": 117,
+    "real_provider_receipts": false
+  },
+  "tested_failures": [
+    "ambiguous upload retained",
+    "lost publish response reconciled read-only",
+    "restart at sending checkpoint",
+    "duplicate/mismatched/private-site links rejected",
+    "queued upload is not publication",
+    "provider read failure retains job",
+    "atomic receipt write rollback followed by read-only recovery",
+    "concurrent ticks submit once",
+    "pending media retained by cleanup",
+    "owner-only credentials encrypted and redacted",
+    "legacy unresolved TikTok mutation blocks provider activation",
+    "expired or preactivation gold never sent"
+  ],
+  "typescript": {
+    "new_module_errors": [],
+    "whole_repo": "failed on pre-existing windows/remotion/src/Root.tsx:7 TS2558; protected worker file not modified"
+  },
+  "cloudflare_build": "passed final Cloudflare build, exit 0",
+  "observed_account_state": {
+    "publer_email": "tiemvangkimbaolam@gmail.com",
+    "workspace": "Tiệm Vàng Kim Bảo Lâm",
+    "plan": "Free",
+    "tiktok": "Connected, actual provider UI",
+    "publer_tiktok_account_id": "6b0d42e3fa62366ebd3977c0",
+    "presets": {
+      "audience": "Everyone",
+      "own_brand": true,
+      "paid_partnership": false,
+      "ai_generated": true,
+      "duet": false,
+      "stitch": false
+    },
+    "note": "Presets do not apply to API requests; the adapter explicitly sends the same disclosure fields."
+  },
+  "pending": [
+    "Publer Business API entitlement and cost approval",
+    "create provider API key with explicit owner authorization",
+    "save encrypted key and enable exact account in production",
+    "actual TikTok publication receipt",
+    "Google Business consent and choose verified existing shop profile",
+    "Pinterest business account, claim website and select board",
+    "Telegram account/channel eligibility",
+    "additional provider adapters only after accounts and plan are settled"
+  ],
+  "paid_purchase": "none",
+  "production_publishing_enabled": false,
+  "real_tiktok_receipt": null
+}

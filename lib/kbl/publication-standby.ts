@@ -46,7 +46,7 @@ export async function preparePublicationStandby(story:any,write:any,imageIds:str
 }
 
 export async function publicationStandbyStatus(){
- const cfg=await S.settings(),desired=desiredPublicationChannels(cfg),connections=await S.list('social-connection',100),prepared=await S.list('publication-prepared',6);
+ const cfg=await S.settings(),desired=desiredPublicationChannels(cfg),connections=await S.list('social-connection',100),prepared=await S.list('publication-prepared',6),publer=await S.get('publer-config','tiktok');
  const ready:any[]=[];
  for(const row of prepared){
   const valid=await Promise.all(row.assetIds.map((id:string)=>S.sql().prepare('SELECT id FROM assets WHERE id=? AND deleted_at IS NULL').bind(id).first()));
@@ -54,6 +54,7 @@ export async function publicationStandbyStatus(){
  }
  return {enabled:!!cfg.publicationStandbyEnabledAt,channels:PUBLICATION_PLATFORMS.map(platform=>{
   const c=connections.find(c=>c.id===cfg.publicationConnections?.[platform]);
+  if(platform==='tiktok'&&publer?.enabled)return{platform,label:labels[platform],status:'active',targetLabel:publer.accountName||null,formats:['video'],goldFormat:'video',prepared:ready.filter(r=>r.variant==='video'),note:'Video local mới đăng qua Publer; chỉ xác nhận khi có biên nhận TikTok thật.'};
   const status=!desired[platform]?'paused':!c?'waiting-connection':c.status!=='connected'||!c.targetId?'waiting-permission':platform==='tiktok'?'waiting-post-consent':'active';
   return {platform,label:labels[platform],status,targetLabel:c?.targetLabel||null,formats:PUBLICATION_FORMATS[platform],goldFormat:goldFormatFor(platform),prepared:ready.filter(r=>platform==='youtube'||platform==='tiktok'?r.variant==='video':platform==='zalo'?r.variant==='images':true),note:platform==='tiktok'?'Dựng sẵn video; cần xem trước và đồng ý từng bài theo yêu cầu TikTok.':platform==='zalo'?'Bài viết OA; cần quyền nội dung. Không tự gửi broadcast tính phí.':null};
  }),tiktokDeliveries:(await S.list('tiktok-delivery',10)).map(d=>({id:d.id,storyId:d.storyId,status:d.status,reason:d.reason||null,url:d.url||null})),retention:'latest-approved-per-kind-and-format'};

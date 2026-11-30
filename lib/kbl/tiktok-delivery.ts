@@ -7,6 +7,7 @@ import {productPhotoHoldKey} from './product-batch.mjs';
 const fail=(message:string,status=409)=>{throw Object.assign(Error(message),{status});};
 const PRIVACY=['PUBLIC_TO_EVERYONE','MUTUAL_FOLLOW_FRIENDS','FOLLOWER_OF_CREATOR','SELF_ONLY'];
 async function receiver(){
+ if((await S.get('publer-config','tiktok'))?.enabled)fail('TikTok đang nhận video mới qua Publer; không gửi thêm bằng luồng trực tiếp.');
  const cfg=await S.settings(),id=cfg.publicationConnections?.tiktok;
  if(!cfg.publicationEnabled||!cfg.publicationAutomation?.tiktok||!id)fail('Kết nối và bật nhận bài TikTok trước.');
  const auth=await socialCredentials(id);if(auth.connection.platform!=='tiktok'||!auth.connection.targetId)fail('Chưa có đúng tài khoản TikTok.');return auth;

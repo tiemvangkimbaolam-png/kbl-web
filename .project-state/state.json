@@ -5,59 +5,54 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Owner-authorized quote repair; recorded contract and actual acceptance complete.",
+      "note": "Owner authorized supported publisher plus useful website traffic channels; cost and consent gates recorded.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "b60c6085540a94e55e36862aadfcdcb54dd73a09c2ffb489283775753c1c21a3",
-          "bytes": 27036
+          "sha256": "129ce3d038386046c84e6420bc57e43fad8ed8bdbc1e035aa781693323c7cc5d",
+          "bytes": 28066
         }
       ],
-      "at": "2026-11-30T02:09:04.097937+00:00"
+      "at": "2026-11-30T09:40:53.029580+00:00"
     },
     "build": {
       "status": "done",
-      "note": "94 related tests and Cloudflare build passed; quote normalization and bounded semantic adjudication retain originals.",
+      "note": "Publer TikTok source ready:117 fixture checks passed, final Cloudflare build passed; TikTok connected in actual Publer Free UI; API entitlement pending owner choice.",
       "evidence": [
         {
-          "path": "docs\\NEWS_QUOTE_RECOVERY_VERIFICATION_20261130.json",
-          "sha256": "633000fe8581865025bb981e8ae12f97af388721103cff84f345c6719c8f8cbb",
-          "bytes": 6433
+          "path": "docs\\PUBLER_VERIFICATION_20261130.json",
+          "sha256": "0522a6176e1d285d4199faa29eb3e1f433277f6ba88ebf3c03532883fa87fb3e",
+          "bytes": 2468
         }
       ],
-      "at": "2026-11-30T02:08:37.366866+00:00"
+      "at": "2026-11-30T09:40:26.082568+00:00"
     },
     "demonstrate": {
-      "status": "done",
-      "note": "Installed native worker autonomously rendered actual64s MP4; inspected chart/photo frames and ffprobe; five production receipts verified.",
+      "status": "in_progress",
+      "note": "Actual Publer TikTok Connected and presets saved; Google consent/Pinterest signup and API Business pending.",
       "evidence": [
         {
-          "path": "docs\\NEWS_QUOTE_RECOVERY_VERIFICATION_20261130.json",
-          "sha256": "633000fe8581865025bb981e8ae12f97af388721103cff84f345c6719c8f8cbb",
-          "bytes": 6433
+          "path": "docs\\PUBLER_VERIFICATION_20261130.json",
+          "sha256": "0522a6176e1d285d4199faa29eb3e1f433277f6ba88ebf3c03532883fa87fb3e",
+          "bytes": 2468
         }
       ],
-      "at": "2026-11-30T02:08:37.502580+00:00"
+      "at": "2026-11-30T09:40:53.143006+00:00"
     },
     "integrate": {
-      "status": "done",
-      "note": "Cloudflare deployment74e6cd14; actual publish job complete with website/Facebook/Instagram/Threads/YouTube receipts. TikTok consent unchanged.",
+      "status": "in_progress",
+      "note": "117 checks and final Cloudflare build passed; provider remains inactive until actual API key and explicit owner enable.",
       "evidence": [
         {
-          "path": "docs\\NEWS_QUOTE_RECOVERY_20261130.md",
-          "sha256": "6cc4f8900190d27455c538b33af5b1a09adb3b121e72aad8c0a7dff6742d7c41",
-          "bytes": 4501
-        },
-        {
-          "path": "docs\\NEWS_QUOTE_RECOVERY_VERIFICATION_20261130.json",
-          "sha256": "633000fe8581865025bb981e8ae12f97af388721103cff84f345c6719c8f8cbb",
-          "bytes": 6433
+          "path": "docs\\PUBLER_VERIFICATION_20261130.json",
+          "sha256": "0522a6176e1d285d4199faa29eb3e1f433277f6ba88ebf3c03532883fa87fb3e",
+          "bytes": 2468
         }
       ],
-      "at": "2026-11-30T02:08:37.645227+00:00"
+      "at": "2026-11-30T09:40:53.260656+00:00"
     }
   },
-  "next_action": "Operate existing autonomous news schedules; keep original unknown jobs and platform consent gates.",
+  "next_action": "Publish inactive module and verify production Admin/auth boundaries.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -886,9 +881,33 @@
       "stage": "specify",
       "status": "done",
       "note": "Owner-authorized quote repair; recorded contract and actual acceptance complete."
+    },
+    {
+      "at": "2026-11-30T09:40:26.082568+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "Publer TikTok source ready:117 fixture checks passed, final Cloudflare build passed; TikTok connected in actual Publer Free UI; API entitlement pending owner choice."
+    },
+    {
+      "at": "2026-11-30T09:40:53.029580+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner authorized supported publisher plus useful website traffic channels; cost and consent gates recorded."
+    },
+    {
+      "at": "2026-11-30T09:40:53.143006+00:00",
+      "stage": "demonstrate",
+      "status": "in_progress",
+      "note": "Actual Publer TikTok Connected and presets saved; Google consent/Pinterest signup and API Business pending."
+    },
+    {
+      "at": "2026-11-30T09:40:53.260656+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "117 checks and final Cloudflare build passed; provider remains inactive until actual API key and explicit owner enable."
     }
   ],
-  "updated_at": "2026-11-30T02:09:04.097937+00:00",
+  "updated_at": "2026-11-30T09:40:53.260656+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
