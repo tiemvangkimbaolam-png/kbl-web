@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-01",
+  "status": "installed_renderer_scope_complete",
+  "renderer": "kbl-news-motion-4.0",
+  "tests": {
+    "renderAndMotion": 20,
+    "goldScheduleNewsRegression": 90,
+    "totalPassed": 110,
+    "realFFmpegRenders": true
+  },
+  "preview": {
+    "duration": 62.448,
+    "bytes": 2694308,
+    "sha256": "f07bab159a00cec1069f6597216c01738c001abe3cff30b04430771600e38a55",
+    "preview": true,
+    "published": false,
+    "voiceReused": true,
+    "originalMediaHash": "6c1e6c0b17774caddf59eacd6e89bbfacc7bd7fc905a6a411c9a841bf5ff99dd"
+  },
+  "pixelCheck": {
+    "chart": [
+      {
+        "t": 9,
+        "copperPixels": 274
+      },
+      {
+        "t": 15,
+        "copperPixels": 1664
+      },
+      {
+        "t": 24,
+        "copperPixels": 7824
+      }
+    ],
+    "headerMeanPixelDifference": 1.1675026455026456,
+    "photoSplitMeanPixelDifference": 0.3981081349206349,
+    "realVoiceReused": true,
+    "notPublished": true
+  },
+  "installedHashes": {
+    "news-layer-motion.cjs": "633111d68b7a50bbca3d1f174fd2d7f173b0299867b1d2ebe24c2222ae9910ae",
+    "news-motion-data.cjs": "1fa6ed8783499accb304800bcbf5af5ef90715646477e4b3fa3751725148277a"
+  },
+  "protectedFileHashesUnchanged": true,
+  "workerRelease": "2.2.1",
+  "workerOnlineAfterInstall": true,
+  "temporaryRenderDelayRestored": true,
+  "oldAttentionRunsRetained": 2,
+  "automaticNewPublicationObserved": false,
+  "cloudflareRedeployed": false,
+  "goldProductPosChanged": false,
+  "priorNewsroomOpen": [
+    "BLS official-source outage",
+    "future scheduled native receipt observation"
+  ],
+  "signatureNote": "Installed captions differ only in CRLF; normalized source is identical, untouched."
+}

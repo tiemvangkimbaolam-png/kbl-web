@@ -5,54 +5,54 @@
   "stages": {
     "specify": {
       "status": "done",
-      "note": "Executable newsroom8 categories, daily/weekly/event policy authorized; paid Publer remains stopped.",
+      "note": "News visual animation only; historical preview, protect gold/product/POS/receipts.",
       "evidence": [
         {
           "path": ".project-state\\contract.md",
-          "sha256": "3573588a6f04c7c82b28ac297b60c0366d5806a1f301ead1819225b57b9e300f",
-          "bytes": 29121
+          "sha256": "109cb8b19e7bbbbd4a9f7244286a9ead5ce634eceebb3fc99959c6bdac29acff",
+          "bytes": 29715
         }
       ],
-      "at": "2026-11-30T10:10:48.393661+00:00"
+      "at": "2026-12-01T00:40:53.429924+00:00"
     },
     "build": {
       "status": "done",
-      "note": "132 regression tests passed; final42 news checks and Cloudflare build passed; evidence updated with live cron.",
+      "note": "Layered renderer4.0;110 relevant checks passed including actual FFmpeg native-entry fixtures.",
       "evidence": [
         {
-          "path": "docs\\NEWS_EDITORIAL_VERIFICATION_20261130.json",
-          "sha256": "e1faca07678854866ecc0f6cdef4bc23e3bf430fcad2116d5b50c3cb452caa72",
-          "bytes": 4802
+          "path": "docs\\NEWS_LAYER_MOTION_VERIFICATION_20261201.json",
+          "sha256": "957f35ff9d5e4ade66807ddddf9994508e7286d1487200784febc8dc62cc3898",
+          "bytes": 1739
         }
       ],
-      "at": "2026-11-30T10:17:20.670281+00:00"
+      "at": "2026-12-01T00:40:53.545061+00:00"
     },
     "demonstrate": {
       "status": "done",
-      "note": "Actual17:15 cron recognized gold-newsroom-v1,6 RSS, official Fed/BEA parsers and explicit BLS outage; no public test content.",
+      "note": "62.448s real-voice historical preview visually inspected; chart pixel progress and static header/split-photo checks passed.",
       "evidence": [
         {
-          "path": "docs\\NEWS_EDITORIAL_VERIFICATION_20261130.json",
-          "sha256": "e1faca07678854866ecc0f6cdef4bc23e3bf430fcad2116d5b50c3cb452caa72",
-          "bytes": 4802
+          "path": "docs\\NEWS_LAYER_MOTION_VERIFICATION_20261201.json",
+          "sha256": "957f35ff9d5e4ade66807ddddf9994508e7286d1487200784febc8dc62cc3898",
+          "bytes": 1739
         }
       ],
-      "at": "2026-11-30T10:16:58.963068+00:00"
+      "at": "2026-12-01T00:40:53.657833+00:00"
     },
     "integrate": {
-      "status": "in_progress",
-      "note": "Deployed a97ffae1; healthy DB/files, native worker online. Rules run autonomously. BLS calendar unavailable and next real video receipt remain open.",
+      "status": "done",
+      "note": "Two news renderer files installed idle; exact worker restarted healthy and heartbeat online; prior local claim timing restored. No republish.",
       "evidence": [
         {
-          "path": "docs\\NEWS_EDITORIAL_VERIFICATION_20261130.json",
-          "sha256": "e1faca07678854866ecc0f6cdef4bc23e3bf430fcad2116d5b50c3cb452caa72",
-          "bytes": 4802
+          "path": "docs\\NEWS_LAYER_MOTION_VERIFICATION_20261201.json",
+          "sha256": "957f35ff9d5e4ade66807ddddf9994508e7286d1487200784febc8dc62cc3898",
+          "bytes": 1739
         }
       ],
-      "at": "2026-11-30T10:16:59.081859+00:00"
+      "at": "2026-12-01T00:40:53.771865+00:00"
     }
   },
-  "next_action": "Newsroom deployed and actual cron confirmed. Preserve all workflows; BLS source availability and future real scheduled receipts remain open. Do not enable paid Publer.",
+  "next_action": "Renderer enhancement completed and installed. Prior newsroom BLS availability and a future real publication observation remain separate open items. Do not republish preview or activate paid provider.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -971,9 +971,33 @@
       "stage": "build",
       "status": "done",
       "note": "132 regression tests passed; final42 news checks and Cloudflare build passed; evidence updated with live cron."
+    },
+    {
+      "at": "2026-12-01T00:40:53.429924+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "News visual animation only; historical preview, protect gold/product/POS/receipts."
+    },
+    {
+      "at": "2026-12-01T00:40:53.545061+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "Layered renderer4.0;110 relevant checks passed including actual FFmpeg native-entry fixtures."
+    },
+    {
+      "at": "2026-12-01T00:40:53.657833+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "62.448s real-voice historical preview visually inspected; chart pixel progress and static header/split-photo checks passed."
+    },
+    {
+      "at": "2026-12-01T00:40:53.771865+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Two news renderer files installed idle; exact worker restarted healthy and heartbeat online; prior local claim timing restored. No republish."
     }
   ],
-  "updated_at": "2026-11-30T10:17:20.670281+00:00",
+  "updated_at": "2026-12-01T00:40:53.771865+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",

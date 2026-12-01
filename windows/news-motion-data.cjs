@@ -4,13 +4,13 @@ const path=require('node:path');
 const {digest,clean,MEDIA_VERSION,timestamp,number,HOUR,isTime}=require('./news/core.cjs');
 const {checkPhoto,localAsset}=require('./news/media.cjs');
 
-const VERSION='kbl-news-motion-3.0';
+const VERSION='kbl-news-motion-4.0';
 const CAPTION_STYLE='Style: News,Be Vietnam Pro,40,&H00FFFFFF,&H00BFD1EA,&H00432C10,&H00432C10,1,0,0,0,100,100,0,0,1,2,0,2,98,98,164,1';
 const theme=Object.freeze({paper:'#fffdfb',peach:'#fff2e9',copper:'#9b4d2d',ink:'#102c43',muted:'#65717d',line:'#ead1bf'});
 const FPS=24, FADE=13, MAX=180-2*FADE, WIDTH=1080, HEIGHT=1920;
 const formatDate=(at,time)=>timestamp(at,time?{hour:'2-digit',minute:'2-digit'}:{});
 function signature() {
-    return digest([VERSION,CAPTION_STYLE,theme,...[__filename,'news/core.cjs','news/media.cjs',
+    return digest([VERSION,CAPTION_STYLE,theme,...[__filename,'news-layer-motion.cjs','news/core.cjs','news/media.cjs',
         'runtime/kbl-bulletin-captions.js','card-assets/BeVietnamPro-Regular.ttf','card-assets/BeVietnamPro-Bold.ttf']
         .map(name=>digest(fs.readFileSync(path.resolve(__dirname,name))))]);
 }
@@ -80,7 +80,7 @@ function wrap(text, max, rows=3) {
     }
     return out.length>rows?[...out.slice(0,rows-1),out[rows-1].slice(0,max-1)+'…'].join('\n'):out.join('\n');
 }
-function raster(price) {
+function raster(price, drawData=true) {
     const w=900,h=550,pixels=Buffer.alloc(w*h*3);
     const rgb=key=>Buffer.from(theme[key].slice(1),'hex');
     const background=rgb('paper'), line=rgb('line'), copper=rgb('copper');
@@ -101,7 +101,7 @@ function raster(price) {
     const ticks=Array.from({length:5},(_,i)=>max-(max-min)*i/4);
     for(const v of ticks) segment(x0,y(v),x1,y(v),line,1);
     segment(x0,y0,x0,y1,line,1);
-    points.forEach((p,i)=>{
+    if(drawData)points.forEach((p,i)=>{
         if (i) segment(x(points[i-1].at),y(points[i-1].value),x(p.at),y(p.value),copper,2);
         dot(x(p.at),y(p.value),copper,points.length>90?3:6);
     });
@@ -186,15 +186,14 @@ async function render({dir,ffmpeg,run,write,timings,duration,at,media,mediaRoot,
     for (const [index,row] of media.segments.entries()) {
         cards.push(await card({dir,ffmpeg,run,write,at,row,index,mediaRoot,fixture:media.fixture,preview:media.preview}));
     }
-    const args=shots.flatMap(({i})=>['-i',cards[i]]);
-    const filters=shots.map((shot,i)=>{
-        const speed=shot.price?.00010:.00021, z=shot.j%2?'1.035-on*'+speed:'1.008+on*'+speed;
-        return `[${i}:v]scale=1404:2496:in_range=full:out_range=tv,zoompan=z='${z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=${shot.frames}:s=${WIDTH}x${HEIGHT}:fps=${FPS},setsar=1,format=yuv420p[v${i}]`;
-    });
+    const clips=await require('./news-layer-motion.cjs').renderShots({dir,ffmpeg,run,write,media,shots,cards,FPS,theme,raster,wrap});
+    const args=clips.flatMap(file=>['-i',file]);
+    const filters=shots.map((shot,i)=>`[${i}:v]setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v${i}]`);
     let prev='v0';
     for(let i=1;i<shots.length;i++){
         const next='x'+i;
-        filters.push(`[${prev}][v${i}]xfade=transition=fade:duration=${(FADE/FPS).toFixed(6)}:offset=${(shots[i].from/FPS).toFixed(6)}[${next}]`);
+        const transition=shotTransition(shots,i);
+        filters.push(`[${prev}][v${i}]xfade=transition=${transition}:duration=${(FADE/FPS).toFixed(6)}:offset=${(shots[i].from/FPS).toFixed(6)}[${next}]`);
         prev=next;
     }
     filters.push(`[${prev}]subtitles=filename=captions.ass:fontsdir=news-fonts[v]`);
@@ -205,4 +204,5 @@ async function render({dir,ffmpeg,run,write,timings,duration,at,media,mediaRoot,
         '-c:a','aac','-b:a','96k','-af','apad','-movflags','+faststart','video.building.mp4'],dir);
     return {building:path.join(dir,'video.building.mp4'),posters:cards.map(file=>path.join(dir,file)),mediaHash:hash};
 }
-module.exports={VERSION,CAPTION_STYLE,theme,signature,plan,checkMedia,render};
+function shotTransition(shots,i){return shots[i].price||shots[i-1].price||shots[i].i===shots[i-1].i?'fade':i%2?'smoothleft':'smoothright';}
+module.exports={VERSION,CAPTION_STYLE,theme,signature,plan,checkMedia,render,raster,wrap,shotTransition};
