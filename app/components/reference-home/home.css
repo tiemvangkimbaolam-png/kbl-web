@@ -52,3 +52,4 @@
 .home-market-time{min-height:42px}.home-fx{min-height:126px}@media(max-width:760px){.home-price-table tbody th{white-space:normal;overflow-wrap:normal}}
 
 .home-footer-company>a{display:flex;align-items:center;min-height:32px}
+.home-subcategories{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 20px;padding:4px 0}.home-subcategories button{font-size:13px;padding:7px 14px;min-height:38px;border:1px solid #ead5c5;border-radius:999px;background:#fffaf6;color:#5a4638}.home-subcategories button[aria-pressed=true]{background:var(--home-copper);color:#fff;border-color:var(--home-copper);font-weight:600}

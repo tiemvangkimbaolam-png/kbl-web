@@ -5,7 +5,7 @@ const POLICY = 'api-local-news-v1';
 const MEDIA_VERSION = 1;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
-const TOPICS = ['economy', 'usd', 'oil', 'shipping', 'rates'];
+const TOPICS = ['economy', 'usd', 'oil', 'shipping', 'rates', 'gold', 'vault', 'markets', 'inflation', 'jobs', 'geopolitics'];
 const UNITS = { 'XAU/USD': ['USD/oz'], 'VANG-VN': ['VND/chỉ'] };
 const HASH = /^[0-9a-f]{64}$/;
 const digest = value => crypto.createHash('sha256').update(Buffer.isBuffer(value) ? value : JSON.stringify(value)).digest('hex');

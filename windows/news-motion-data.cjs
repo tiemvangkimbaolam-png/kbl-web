@@ -157,9 +157,11 @@ async function card({dir,ffmpeg,run,write,at,row,index,mediaRoot,fixture,preview
         text('period','Khoảng đo '+formatDate(p.from,times)+' – '+formatDate(p.to,times),82,1461,25,'muted');
     } else if (row.photo) {
         const p=row.photo;
+        const host=new URL(p.sourceUrl).hostname.replace(/^www\./,'');
+        const sourceLabel=host==='commons.wikimedia.org'?'Wikimedia Commons':host==='flickr.com'?'Flickr':host==='rawpixel.com'?'Rawpixel':host==='wordpress.org'?'WordPress Photos':host==='stocksnap.io'?'StockSnap':host;
         overlay(localAsset(mediaRoot,p.hash,p.ext),'scale=916:709:force_original_aspect_ratio=decrease,pad=916:709:(ow-iw)/2:(oh-ih)/2:'+ffColor('peach')+',setsar=1',82,470);
         text('context','ẢNH MINH HỌA',82,1215,29,'copper',true);
-        text('image-credit',wrap(p.creator+' · Wikimedia Commons · '+p.license.name,60,3),82,1285,24,'muted');
+        text('image-credit',wrap(p.creator+' · '+sourceLabel+' · '+p.license.name,60,3),82,1285,24,'muted');
         text('source-title',wrap(p.title+' · '+p.changes,61,3),82,1400,24,'muted');
     } else {
         box(82,468,916,650,'peach');

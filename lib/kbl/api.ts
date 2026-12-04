@@ -242,7 +242,7 @@ export async function handle(req: Request): Promise<Response> {
                 const rows=(kind:string,limit:number,...names:string[])=>needs(...names)?S.list(kind,limit):Promise.resolve([]);
                 const query=(q:string,...names:string[])=>needs(...names)?S.sql().prepare(q).all():Promise.resolve({results:[]});
                 const [cfg, accounts, workers, products, stories, prices, orders, consultations, channels, commands, jobs, events, receipts, storage, editions, aiHealth] = await Promise.all([
-                    S.settings(),S.list('account',20),S.list('worker',20),rows('product',5000,'san-pham'),rows('story',80,'tong-quan','ai-team','noi-dung'),rows('price',40,'bang-gia'),rows('order',100,'don-hang'),rows('consultation',100,'tu-van'),rows('channel',20,'ket-noi'),rows('command',30,'ai-team','ket-noi'),
+                    S.settings(),S.list('account',20),S.list('worker',20),needs('san-pham')?S.sql().prepare("SELECT id,data,version,created_at,updated_at FROM records WHERE kind='product' ORDER BY created_at DESC,id ASC LIMIT 5000").all<any>().then(r=>r.results.map((x:any)=>({...JSON.parse(x.data),id:x.id,version:x.version,createdAt:x.created_at,updatedAt:x.updated_at}))):Promise.resolve([]),rows('story',80,'tong-quan','ai-team','noi-dung'),rows('price',40,'bang-gia'),rows('order',100,'don-hang'),rows('consultation',100,'tu-van'),rows('channel',20,'ket-noi'),rows('command',30,'ai-team','ket-noi'),
                     query('SELECT id,story_id,stage,status,owner,exclude_account,lease_until,attempt,error,created_at,updated_at FROM jobs ORDER BY created_at DESC LIMIT 250','tong-quan','ai-team','noi-dung'),
                     query('SELECT * FROM events ORDER BY id DESC LIMIT 80','tong-quan','ai-team'),query('SELECT * FROM receipts ORDER BY at DESC LIMIT 100','noi-dung'),
                     needs('luu-tru')?S.sql().prepare('SELECT COALESCE(SUM(bytes),0) bytes,COUNT(*) files FROM assets WHERE deleted_at IS NULL').first():null,
@@ -302,7 +302,7 @@ export async function handle(req: Request): Promise<Response> {
                 return response({ id: wid, token, serverUrl: u.origin, protocol: 'kbl-worker-v2', serviceAccessBearer: (env as any).SITES_SERVICE_TOKEN || undefined }, 201);
             }
             if (method === 'PATCH' && path[1] === 'products' && path[2] && path[3] === 'display') {
-                const v = z.object({ published: z.boolean().optional(), sections: z.array(z.string().refine(x=>DISPLAY_SECTIONS.some(([id]:string[])=>id===x))).max(8).optional() }).strict().refine(v=>v.published!==undefined||v.sections!==undefined).parse(await body(req)), p = await S.get('product', path[2]);
+                const v = z.object({ published: z.boolean().optional(), sections: z.array(z.string().refine(x=>DISPLAY_SECTIONS.some(([id]:string[])=>id===x))).max(20).optional() }).strict().refine(v=>v.published!==undefined||v.sections!==undefined).parse(await body(req)), p = await S.get('product', path[2]);
                 if (!p) fail('Không thấy sản phẩm.', 404);
                 const published = v.published ?? (v.sections!.length > 0);
                 if (published && (!p.available || p.posMissing)) fail('Sản phẩm không còn sẵn trong POS.', 409);
