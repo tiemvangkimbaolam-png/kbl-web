@@ -182,7 +182,7 @@ function create({ ledger, bridge, config, now = Date.now }) {
             const old = ledger.get('pos-pawn-cache') || { full: false, records: [] };
             const merged = new Map(p.mode === 'snapshot' ? [] : old.records.map(r => [r.id, r]));
             for (const r of p.records) merged.set(r.id, r);
-            if (merged.size > 500) throw Object.assign(Error('Vượt 500 phiếu trong bản chụp POS.'), { status: 507 });
+            if (merged.size > 5000) throw Object.assign(Error('Vượt 5000 phiếu trong bản chụp POS.'), { status: 507 });
             const full = old.full || p.mode === 'snapshot', records = [...merged.values()].sort((a,b) => a.id.localeCompare(b.id));
             ledger.set('pos-pawn-cache', { full, records });
             return enqueue('pawn', 'pos-pawn', { records, mode: full ? 'snapshot' : 'delta' });

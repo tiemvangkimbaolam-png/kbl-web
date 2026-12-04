@@ -127,7 +127,7 @@ test('an older in-flight acknowledgement never drops a newer coalesced snapshot;
 });
 test('product and warranty quotas reject the whole batch, retaining existing inventory and receipts',async()=>{
     const countBefore=db.prepare("SELECT COUNT(*) n FROM records WHERE kind='product'").get().n;
-    const incoming=C.inventory({mode:'snapshot',inventory:Array.from({length:500},(_,i)=>product('QUOTA-'+i))},price);
+    const incoming=C.inventory({mode:'snapshot',inventory:Array.from({length:5000},(_,i)=>product('QUOTA-'+i))},price);
     a.equal((await call('worker/pos-snapshot',{complete:true,revision:nextStockRevision(),products:incoming})).status,507);
     a.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='product'").get().n,countBefore);
     const warrantyCount=db.prepare("SELECT COUNT(*) n FROM records WHERE kind='pos-warranty'").get().n;

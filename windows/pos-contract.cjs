@@ -21,7 +21,9 @@ function prices(input) {
 }
 function inventory(input, priceValues = {}) {
   if (input?.mode !== 'snapshot') bad('Chỉ nhận bản chụp kho đầy đủ.');
-  return unique(rows(input.inventory, 500).filter(p => p && p.webSyncReady !== false).map(p => {
+  if (!Array.isArray(input.inventory)) bad('Bản chụp POS vượt hạn mức hoặc thiếu danh sách.');
+  const eligible = input.inventory.filter(p => p && p.webSyncReady !== false);
+  return unique(rows(eligible, 5000).map(p => {
     const sku = str(p.code, 60, true), name = str(p.name, 150, true), purity = str(p.type, 20, true);
     const netLy = num(p.weightLy ?? 0, 1e7), rate = num(parseFloat(p.priceSell) || priceValues['price_sell_' + purity] || 0), wage = num(parseFloat(p.sellWage) || parseFloat(p.wage) || 0);
     // Exact POS sale-preview convention, before customer-specific discount:
@@ -39,7 +41,7 @@ function inventory(input, priceValues = {}) {
 }
 function pawn(input) {
   if (!input || !['snapshot', 'delta'].includes(input.mode || 'delta')) bad('Kiểu đồng bộ phiếu không hợp lệ.');
-  const result = rows(input.records, 500).map(p => {
+  const result = rows(input.records, 5000).map(p => {
     if (p.displaySchemaVersion !== 2 || p.displayInterestFeeSeparate !== true) bad('Phiếu chưa có số tiền POS tính sẵn.');
     const r = { id: str(p.id, 100, true), publicToken: token(p.publicToken), displaySchemaVersion: 2, displayInterestFeeSeparate: true };
     for (const k of ['name', 'phone', 'asset', 'status', 'dateStart', 'dateEnd', 'dateStartRaw', 'dateEndRaw', 'originalDateStartRaw', 'accrualStartRaw', 'lastInterestPaidThroughRaw']) r[k] = str(p[k], k === 'asset' ? 500 : 150);

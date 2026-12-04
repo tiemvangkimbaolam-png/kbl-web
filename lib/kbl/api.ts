@@ -121,7 +121,7 @@ export async function handle(req: Request): Promise<Response> {
                 return response(await publicRead('catalog',async()=>{
                 const cfg = await S.settings();
                 const shop=await readShopPrices(),posBound=shop.bound,cloudPrice=shop.cloudPrice;
-                return { cloudPrice, assistant: await readAssistantState(cfg), products: (await S.list('product', 500)).filter((p: any) => p.published && p.available && (!posBound || p.source === 'pos')), articles: await S.list('article', 30), prices:shop.prices,priceSnapshot:shop.snapshotId,priceSource:shop.source, company: { name: cfg.companyName, phone: cfg.phone, address: SHOP_ADDRESS, hours: cfg.hours }, posBound, connected: true };}));
+                return { cloudPrice, assistant: await readAssistantState(cfg), products: (await S.list('product', 5000)).filter((p: any) => p.published && p.available && (!posBound || p.source === 'pos')), articles: await S.list('article', 30), prices:shop.prices,priceSnapshot:shop.snapshotId,priceSource:shop.source, company: { name: cfg.companyName, phone: cfg.phone, address: SHOP_ADDRESS, hours: cfg.hours }, posBound, connected: true };}));
             }
             if (method === 'GET' && path[1] === 'article') {
                 const a = await S.get('article', path[2]);
@@ -134,7 +134,7 @@ export async function handle(req: Request): Promise<Response> {
                 const v = await body(req), customer = z.object({ name: z.string().trim().min(2).max(100), phone: z.string().regex(/^(?:\+84|0)[0-9]{9,10}$/), note: z.string().max(1000).optional(), consent: z.literal(true) }).parse(v.customer);
                 if (!Array.isArray(v.items) || !v.items.length || v.items.length > 20)
                     fail('Giỏ hàng chưa hợp lệ.');
-                const products = await S.list('product', 500), items = [], posBound = await POS.locked();
+                const products = await S.list('product', 5000), items = [], posBound = await POS.locked();
                 let total = 0;
                 for (const row of v.items) {
                     const p = products.find((x: any) => x.id === row.id && x.published && x.available && (!posBound || x.source === 'pos'));
@@ -242,7 +242,7 @@ export async function handle(req: Request): Promise<Response> {
                 const rows=(kind:string,limit:number,...names:string[])=>needs(...names)?S.list(kind,limit):Promise.resolve([]);
                 const query=(q:string,...names:string[])=>needs(...names)?S.sql().prepare(q).all():Promise.resolve({results:[]});
                 const [cfg, accounts, workers, products, stories, prices, orders, consultations, channels, commands, jobs, events, receipts, storage, editions, aiHealth] = await Promise.all([
-                    S.settings(),S.list('account',20),S.list('worker',20),rows('product',500,'san-pham'),rows('story',80,'tong-quan','ai-team','noi-dung'),rows('price',40,'bang-gia'),rows('order',100,'don-hang'),rows('consultation',100,'tu-van'),rows('channel',20,'ket-noi'),rows('command',30,'ai-team','ket-noi'),
+                    S.settings(),S.list('account',20),S.list('worker',20),rows('product',5000,'san-pham'),rows('story',80,'tong-quan','ai-team','noi-dung'),rows('price',40,'bang-gia'),rows('order',100,'don-hang'),rows('consultation',100,'tu-van'),rows('channel',20,'ket-noi'),rows('command',30,'ai-team','ket-noi'),
                     query('SELECT id,story_id,stage,status,owner,exclude_account,lease_until,attempt,error,created_at,updated_at FROM jobs ORDER BY created_at DESC LIMIT 250','tong-quan','ai-team','noi-dung'),
                     query('SELECT * FROM events ORDER BY id DESC LIMIT 80','tong-quan','ai-team'),query('SELECT * FROM receipts ORDER BY at DESC LIMIT 100','noi-dung'),
                     needs('luu-tru')?S.sql().prepare('SELECT COALESCE(SUM(bytes),0) bytes,COUNT(*) files FROM assets WHERE deleted_at IS NULL').first():null,
@@ -417,7 +417,7 @@ export async function handle(req: Request): Promise<Response> {
                 const v = await body(req), at = Date.now(), old = await S.get('worker', wid);
                 const capabilities = Array.isArray(v.capabilities) ? v.capabilities.filter((x: any) => ['render','image', 'publish', 'browser', 'pos-readonly'].includes(x)) : [];
                 const version = String(v.version || '').slice(0, 50), renderStatus = String(v.renderStatus || '').slice(0, 400);
-                const posStatus = v.posStatus && typeof v.posStatus === 'object' ? { pending: Math.max(0, Math.min(100, Number(v.posStatus.pending) || 0)), photoPending: Math.max(0, Math.min(500, Number(v.posStatus.photoPending) || 0)), lastSuccess: Number(v.posStatus.lastSuccess) || 0, lastError: String(v.posStatus.lastError || '').slice(0, 250) } : undefined;
+                const posStatus = v.posStatus && typeof v.posStatus === 'object' ? { pending: Math.max(0, Math.min(100, Number(v.posStatus.pending) || 0)), photoPending: Math.max(0, Math.min(5000, Number(v.posStatus.photoPending) || 0)), lastSuccess: Number(v.posStatus.lastSuccess) || 0, lastError: String(v.posStatus.lastError || '').slice(0, 250) } : undefined;
                 // Only write when state or the 45s liveness stamp changed; unchanged heartbeats every 15s would burn the Free D1 write quota.
                 if (!old || at - Number(old.lastSeen || 0) >= 45000 || old.status !== 'online' || JSON.stringify(old.capabilities || []) !== JSON.stringify(capabilities) || old.version !== version || old.renderStatus !== renderStatus || JSON.stringify(old.posStatus || null) !== JSON.stringify(posStatus || null))
                     await S.sql().prepare('UPDATE records SET data=?,version=version+1,updated_at=? WHERE kind=? AND id=?').bind(JSON.stringify({ ...old, status: 'online', lastSeen: at, capabilities, version, renderStatus, posStatus }), at, 'worker', wid).run();
@@ -522,7 +522,7 @@ export async function handle(req: Request): Promise<Response> {
                 return new Response(f.body as any, { headers: { 'Content-Type': a.mime, 'X-KBL-Asset-Hash': a.id, 'Cache-Control': 'private,no-store' } });
             }
             if(method === 'POST' && path[1] === 'pos-cloud-price-config') return response(await configureCloudPrice(wid,await body(req)));
-            if (method === 'POST' && path[1] === 'pos-snapshot') return response(await POS.products(wid, await body(req, 3000000)));
+            if (method === 'POST' && path[1] === 'pos-snapshot') return response(await POS.products(wid, await body(req, 10000000)));
         }
         return response({ error: 'Không tìm thấy chức năng.' }, 404);
     }

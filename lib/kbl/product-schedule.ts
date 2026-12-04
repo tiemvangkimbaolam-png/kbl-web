@@ -5,7 +5,7 @@ const candidateQuery="SELECT id,data FROM records p WHERE kind='product' AND NOT
 async function candidates(){const rows=(await sql().prepare(candidateQuery).all<any>()).results.map(x=>({...JSON.parse(x.data),id:x.id}));return rows.filter((p:any)=>p.source==='pos'&&p.published&&p.available&&!p.posMissing&&p.price>0&&p.weight>0&&p.sku&&p.name&&p.purity&&p.imageIds?.length>=1).filter((p:any,i:number,all:any[])=>all.findIndex(r=>r.imageIds[0]===p.imageIds[0])===i);}
 export async function productPublicationStatus(at=Date.now()){
  const limit=(await settings()).publicationCadence===CADENCE_POLICY?1:3;
- const [sync,eligible,holds]=await Promise.all([get('pos-sync','product'),candidates(),list('product-photo-hold',500)]);
+ const [sync,eligible,holds]=await Promise.all([get('pos-sync','product'),candidates(),list('product-photo-hold',5000)]);
  const fresh=!!sync&&at-sync.receivedAt<=300000&&sync.receivedAt<=at+60000;
  return {fresh,receivedAt:sync?.receivedAt||null,eligible:eligible.length,nextBatchCount:Math.min(limit,eligible.length),heldPhotos:holds.map((h:any)=>({sku:h.sku,assetId:h.assetId,reason:h.reason})),message:!fresh?'Chờ kho POS được xác minh lại trong 5 phút.':eligible.length?'Có '+Math.min(limit,eligible.length)+' sản phẩm đủ ảnh gốc cho lượt tiếp theo.':'Chưa có sản phẩm mới đủ ảnh gốc đúng mã, còn hàng và đang trưng bày. Ảnh bị giữ không được đăng tự động.'};
 }

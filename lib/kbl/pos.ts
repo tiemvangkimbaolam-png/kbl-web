@@ -41,7 +41,7 @@ async function apply(workerId: string, kind: string, rows: Row[], complete: bool
             return { success: true, count: rows.length, duplicate: true, wroteToPOS: false };
         }
     }
-    const at = Date.now(), marker = S.id(), incoming = JSON.stringify(rows), ids = JSON.stringify(rows.map(r => r.id)), cap = kind === 'product' ? 500 : 20000;
+    const at = Date.now(), marker = S.id(), incoming = JSON.stringify(rows), ids = JSON.stringify(rows.map(r => r.id)), cap = kind === 'product' ? 5000 : 20000;
     // Each D1 batch is a transaction. The marker guards all writes, including a
     // concurrent newer revision or quota failure. No partial snapshot hides stock.
     const conditions = "(SELECT COUNT(*) FROM records WHERE kind=?)+(SELECT COUNT(*) FROM json_each(?) p WHERE NOT EXISTS(SELECT 1 FROM records r WHERE r.kind=? AND r.id=json_extract(p.value,'$.id')))<=? AND (? IS NULL OR NOT EXISTS(SELECT 1 FROM records WHERE kind='pos-sync' AND id=? AND json_extract(data,'$.revision')>=?))" + (kind === 'product' ? ' AND ' + stockGuard : '');
@@ -68,7 +68,7 @@ async function apply(workerId: string, kind: string, rows: Row[], complete: bool
     return { success: true, count: rows.length, wroteToPOS: false };
 }
 export async function products(workerId: string, input: any) {
-    if (input.complete !== true || !Array.isArray(input.products) || input.products.length > 500) fail('Cần bản chụp POS đầy đủ, tối đa 500 dòng.');
+    if (input.complete !== true || !Array.isArray(input.products) || input.products.length > 5000) fail('Cần bản chụp POS đầy đủ, tối đa 5000 dòng.');
     const rows: Row[] = [];
     for (const p of input.products) {
         const value = productInput({ ...p, published: p.published !== false });
