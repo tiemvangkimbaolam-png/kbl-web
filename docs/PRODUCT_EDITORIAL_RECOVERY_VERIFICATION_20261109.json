@@ -1,0 +1,112 @@
+{
+  "status": "repairs_deployed_acceptance_open",
+  "cloudflareVersion": "504c440c-7469-46a5-9b0f-ee9b61629ec6",
+  "tests": {
+    "passed": 410,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "build": "passed",
+    "actualFixtureVideo": "1080x1920 H264 AAC; synthetic fixture audio only",
+    "adminBrowser": "not_tested",
+    "physicalPhone": "not_tested",
+    "realNewProductPublication": "not_tested_missing_correct_photo",
+    "realNewEditorialPublication": "not_tested_held_browser_session"
+  },
+  "liveProductStatus": {
+    "fresh": true,
+    "receivedAt": 1794214368731,
+    "eligible": 0,
+    "nextBatchCount": 0,
+    "heldPhotos": [
+      {
+        "sku": "KBL-KA96VM",
+        "assetId": "e7668a733e685fb0da3694fb4e32e75db00fc2aa5352c83756c94f19b850ee77",
+        "reason": "Ảnh gốc là dây chuyền, không khớp tên món Nhẫn của mã hàng. Cần ảnh đúng mã từ POS."
+      }
+    ],
+    "message": "Chưa có sản phẩm mới đủ ảnh gốc đúng mã, còn hàng và đang trưng bày. Ảnh bị giữ không được đăng tự động."
+  },
+  "windowsDownload": {
+    "bytes": 312015,
+    "sha256": "9cfba7cc5d367ffd6ed54933db8322b8d7b1d44e77e88d58ebbeafe79f85768a",
+    "matched": true
+  },
+  "installedWorker": {
+    "oldWorkerPid": 1808,
+    "files": [
+      {
+        "file": "KBL_WINDOWS.cjs",
+        "before": "EE8AA9B82025A686CB4E63B75F894813D1184F68CD4B836503F33EE256C65D2B",
+        "after": "EE8AA9B82025A686CB4E63B75F894813D1184F68CD4B836503F33EE256C65D2B"
+      },
+      {
+        "file": "runtime\\reopen-held.cjs",
+        "before": "05CF4C646450856231DC05578755858EE13B78CCCCAD9ECED0DD4CE2A282B80C",
+        "after": "05CF4C646450856231DC05578755858EE13B78CCCCAD9ECED0DD4CE2A282B80C"
+      },
+      {
+        "file": "window-control.cjs",
+        "before": "2D2B461179FD1E3060FF00BB40BF37383418B0C53AEF58597DE941629ED0F93D",
+        "after": "2D2B461179FD1E3060FF00BB40BF37383418B0C53AEF58597DE941629ED0F93D"
+      },
+      {
+        "file": "pos-relay.cjs",
+        "before": "BF6B3633359B83606BAC17E319550E59424E8E0A83C82EF21F0DB11D55951BBF",
+        "after": "BF6B3633359B83606BAC17E319550E59424E8E0A83C82EF21F0DB11D55951BBF"
+      },
+      {
+        "file": "render.cjs",
+        "before": "2E88236CC0EFA107325002FD2E491514B1C6EBC53CBE61F61EC92F2174D34DB5",
+        "after": "B2B7D9DAB9CFA81E55D9D92745F96255B60C5E6124E855D34FF0CAA476DE4819"
+      },
+      {
+        "file": "runtime\\product-batch.cjs",
+        "before": null,
+        "after": "F2D38DE8DD55CDAAB5396FF3C89BCF4F84D57882019B1AB55D359A809882938E"
+      }
+    ],
+    "at": "2026-11-09T08:48:27.6526037Z",
+    "launcherPid": 8788
+  },
+  "editorial": {
+    "storyId": "46b720c0febe67e4eb730a0dced02561",
+    "runId": "569c54bf1a8c49b171a68668319cc51cbb05",
+    "retainedImages": 1,
+    "retainedAssetHashes": [
+      "54fadbaebcd0afbecc06fbe00027893eaeb2b95f73f899433fc7d1086dcee45d"
+    ],
+    "pendingScene": 2,
+    "status": "attention",
+    "ownerReply": "Không thấy cuộc trò chuyện cũ hoặc cần đăng nhập",
+    "nativeControl": "stopped because current browser URL could not be verified",
+    "newPromptSentByAgent": false
+  },
+  "posArchiveSha256": "a283b192c2f14bf1e8150997c86a2a082d3268c677fd5b7d069b55f5b30b3aa9",
+  "evidence": {
+    "product-all-tests.log": {
+      "sha256": "373f8afaf3fbad63b6d1ca0424c474ae34ce408c5b227bee42b2b3a6c80fa8c6",
+      "bytes": 45370
+    },
+    "product-types.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "product-build.log": {
+      "sha256": "f2070105be3ed6626b6777b90a7fcc4e296d4584f5dc18bc8f8500e5a715f742",
+      "bytes": 1723
+    },
+    "product-deploy.log": {
+      "sha256": "b719236a0994a52111bd5bf51885470152fc4ada83fe5c47e38eef268bd4a647",
+      "bytes": 68667
+    },
+    "product-live-verification.json": {
+      "sha256": "3fe3da994f6be5d60737287ca8e1163c568022f76dc0108a5c3dff314b335b34",
+      "bytes": 1579
+    },
+    "worker-installation.json": {
+      "sha256": "a55ac8cf86f0f1fe58e2e741bfcc553894acf99287d397af68b50dafbb3edcc2",
+      "bytes": 1370
+    }
+  }
+}

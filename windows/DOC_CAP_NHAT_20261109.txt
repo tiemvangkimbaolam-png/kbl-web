@@ -1,0 +1,15 @@
+KBL · cập nhật luồng sản phẩm 09/11/2026
+
+Lượt sản phẩm mới dùng từ 1 đến 3 món có ảnh gốc riêng, đúng mã hàng,
+còn hàng và đang trưng bày. Hồ sơ cũ vẫn giữ số món đã chốt.
+Ảnh trước, video đọc giá sau theo lịch kênh đã chọn; không gọi AI vẽ sản phẩm.
+
+Kho không đổi được xác minh lại từ file POS mỗi 3 phút. Không sửa dữ liệu POS.
+Ảnh sai mã bị giữ khỏi lượt đăng mới; thay bằng ảnh đúng mã tại POS.
+Admin → Sản phẩm báo số món đủ điều kiện và lý do đang chờ.
+
+Giải nén code vào đúng thư mục worker hiện tại khi worker không đang dựng.
+Giữ kbl-config.json, hồ sơ Chrome, SQLite và mọi kết quả chưa có biên nhận.
+Không xóa/ghép lại hồ sơ AI để xử lý một lượt đang giữ.
+Nếu mất cuộc trò chuyện cũ: mở lại trong đúng hồ sơ trước khi tiếp tục,
+không gửi lại prompt khi chưa đối soát trạng thái.

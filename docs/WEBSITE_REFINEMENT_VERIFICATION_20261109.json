@@ -1,0 +1,410 @@
+{
+  "reviewDate": "2026-11-09",
+  "status": "preview_ready_owner_phone_review_pending",
+  "productionDeployed": false,
+  "productionDataWritten": false,
+  "fullSuite": {
+    "tests": 383,
+    "pass": 383,
+    "fail": 0,
+    "log": "work/website-rebuild-20261104/tests-final-retained.log"
+  },
+  "cloudflareBuild": "pass",
+  "webTypecheck": "pass",
+  "repositoryTypecheck": {
+    "status": "existing_unrelated_error",
+    "file": "windows/remotion/src/Root.tsx:7",
+    "code": "TS2558"
+  },
+  "protectedCodeComparedTo": "b6ffe08",
+  "protectedPathsUnchanged": [
+    "pos-source",
+    "windows",
+    "lib",
+    "worker",
+    "cloudflare",
+    "drizzle",
+    "wrangler.cloudflare.json"
+  ],
+  "sourceHashes": {
+    "app/components/reference-home/index.tsx": "b29900c1a016a7b4b30f36aed9b6eba1ba610809298c0371233fb4c681c2ff7b",
+    "app/components/reference-home/home.css": "99c84b01cf47d3ef2a7eb9aefebedf299fb5f33feddac436035ceb0f41e0197c",
+    "app/components/reference-home/market-summary.tsx": "d40be9cef82c468ca791f2bfa3dd6864c1421b657292cb3efe072bff18ee8d48",
+    "app/components/storefront.tsx": "0523f8bf4a6e945275807b2e0bd70fd54503c8f41733d8d571d9a3b54d9e429f",
+    "app/components/reference-home/tools.mjs": "064e9c7f830ae4890cd1cf7e7a062fbf1c2dc83826940aec712fa07adb20cc37",
+    "app/components/reference-home/customer-tools.tsx": "a3c0ed71bbb9a2690d872d55b38abd100e4176fd9d8816134a386c2d56229260",
+    "app/components/price-history.tsx": "e4cfec8320c9fb8a73193d23d787b20b721ffd3e15b689218bcec0f855c9b9e9",
+    "tests/seo.test.mjs": "0ca73b56679dea1d5772abbe66df34cb7000edc27743167895c9e96dae84c32f",
+    "tests/pos.test.mjs": "6507d019af09450e4c174c85e00d586167bca6c01e3e83eba07cbf6a2ce54610"
+  },
+  "responsive": [
+    {
+      "cells": [
+        {
+          "scroll": 78,
+          "width": 78.671875
+        },
+        {
+          "scroll": 101,
+          "width": 101.15625
+        },
+        {
+          "scroll": 100,
+          "width": 101.171875
+        },
+        {
+          "scroll": 78,
+          "width": 78.671875
+        },
+        {
+          "scroll": 101,
+          "width": 101.15625
+        },
+        {
+          "scroll": 100,
+          "width": 101.171875
+        },
+        {
+          "scroll": 78,
+          "width": 78.671875
+        },
+        {
+          "scroll": 101,
+          "width": 101.15625
+        },
+        {
+          "scroll": 100,
+          "width": 101.171875
+        }
+      ],
+      "lineHeight": "24.3px",
+      "quote": "XAU/USD · $4,117.73 / oz",
+      "quoteHeight": 24.296875,
+      "quoteScrollWidth": 239,
+      "quoteWidth": 239,
+      "scrollWidth": 305,
+      "width": 305
+    },
+    {
+      "cells": [
+        {
+          "scroll": 89,
+          "width": 89.875
+        },
+        {
+          "scroll": 116,
+          "width": 115.5625
+        },
+        {
+          "scroll": 115,
+          "width": 115.5625
+        },
+        {
+          "scroll": 89,
+          "width": 89.875
+        },
+        {
+          "scroll": 116,
+          "width": 115.5625
+        },
+        {
+          "scroll": 115,
+          "width": 115.5625
+        },
+        {
+          "scroll": 89,
+          "width": 89.875
+        },
+        {
+          "scroll": 116,
+          "width": 115.5625
+        },
+        {
+          "scroll": 115,
+          "width": 115.5625
+        }
+      ],
+      "lineHeight": "26.73px",
+      "quote": "XAU/USD · $4,117.73 / oz",
+      "quoteHeight": 26.71875,
+      "quoteScrollWidth": 279,
+      "quoteWidth": 279,
+      "scrollWidth": 345,
+      "width": 345
+    },
+    {
+      "cells": [
+        {
+          "scroll": 95,
+          "width": 96.03125
+        },
+        {
+          "scroll": 123,
+          "width": 123.484375
+        },
+        {
+          "scroll": 122,
+          "width": 123.484375
+        },
+        {
+          "scroll": 95,
+          "width": 96.03125
+        },
+        {
+          "scroll": 123,
+          "width": 123.484375
+        },
+        {
+          "scroll": 122,
+          "width": 123.484375
+        },
+        {
+          "scroll": 95,
+          "width": 96.03125
+        },
+        {
+          "scroll": 123,
+          "width": 123.484375
+        },
+        {
+          "scroll": 122,
+          "width": 123.484375
+        }
+      ],
+      "lineHeight": "28.9575px",
+      "quote": "XAU/USD · $4,117.73 / oz",
+      "quoteHeight": 28.953125,
+      "quoteScrollWidth": 301,
+      "quoteWidth": 301,
+      "scrollWidth": 375,
+      "width": 375
+    },
+    {
+      "cells": [
+        {
+          "scroll": 208,
+          "width": 209.09375
+        },
+        {
+          "scroll": 244,
+          "width": 243.953125
+        },
+        {
+          "scroll": 243,
+          "width": 243.953125
+        },
+        {
+          "scroll": 208,
+          "width": 209.09375
+        },
+        {
+          "scroll": 244,
+          "width": 243.953125
+        },
+        {
+          "scroll": 243,
+          "width": 243.953125
+        },
+        {
+          "scroll": 208,
+          "width": 209.09375
+        },
+        {
+          "scroll": 244,
+          "width": 243.953125
+        },
+        {
+          "scroll": 243,
+          "width": 243.953125
+        }
+      ],
+      "lineHeight": "41.472px",
+      "quote": "XAU/USD · $4,117.73 / oz",
+      "quoteHeight": 41.46875,
+      "quoteScrollWidth": 657,
+      "quoteWidth": 657,
+      "scrollWidth": 753,
+      "width": 753
+    },
+    {
+      "cells": [
+        {
+          "scroll": 171,
+          "width": 172.234375
+        },
+        {
+          "scroll": 201,
+          "width": 200.953125
+        },
+        {
+          "scroll": 200,
+          "width": 200.953125
+        },
+        {
+          "scroll": 171,
+          "width": 172.234375
+        },
+        {
+          "scroll": 201,
+          "width": 200.953125
+        },
+        {
+          "scroll": 200,
+          "width": 200.953125
+        },
+        {
+          "scroll": 171,
+          "width": 172.234375
+        },
+        {
+          "scroll": 201,
+          "width": 200.953125
+        },
+        {
+          "scroll": 200,
+          "width": 200.953125
+        }
+      ],
+      "lineHeight": "26.2581px",
+      "quote": "XAU/USD · $4,117.73 / oz",
+      "quoteHeight": 26.25,
+      "quoteScrollWidth": 319,
+      "quoteWidth": 318.859375,
+      "scrollWidth": 1009,
+      "width": 1009
+    },
+    {
+      "cells": [
+        {
+          "scroll": 238,
+          "width": 239.015625
+        },
+        {
+          "scroll": 279,
+          "width": 278.84375
+        },
+        {
+          "scroll": 278,
+          "width": 278.859375
+        },
+        {
+          "scroll": 238,
+          "width": 239.015625
+        },
+        {
+          "scroll": 279,
+          "width": 278.84375
+        },
+        {
+          "scroll": 278,
+          "width": 278.859375
+        },
+        {
+          "scroll": 238,
+          "width": 239.015625
+        },
+        {
+          "scroll": 279,
+          "width": 278.84375
+        },
+        {
+          "scroll": 278,
+          "width": 278.859375
+        }
+      ],
+      "lineHeight": "33.3749px",
+      "quote": "XAU/USD · $4,117.73 / oz",
+      "quoteHeight": 33.359375,
+      "quoteScrollWidth": 405,
+      "quoteWidth": 405.28125,
+      "scrollWidth": 1425,
+      "width": 1425
+    }
+  ],
+  "lighthouse": {
+    "localOnly": true,
+    "productionScoreVerified": false,
+    "runs": [
+      {
+        "name": "home-mobile",
+        "run": 1,
+        "version": "13.6.0",
+        "performance": 100,
+        "accessibility": 100,
+        "lcpMs": 1265.3612,
+        "cls": 0.0005246126302083334,
+        "tbtMs": 5
+      },
+      {
+        "name": "home-mobile",
+        "run": 2,
+        "version": "13.6.0",
+        "performance": 100,
+        "accessibility": 100,
+        "lcpMs": 1216.3847999999998,
+        "cls": 0.0005246126302083334,
+        "tbtMs": 3.5
+      },
+      {
+        "name": "home-desktop",
+        "run": 1,
+        "version": "13.6.0",
+        "performance": 96,
+        "accessibility": 100,
+        "lcpMs": 1358.0146999999997,
+        "cls": 0.003580188619413398,
+        "tbtMs": 0
+      },
+      {
+        "name": "home-desktop",
+        "run": 2,
+        "version": "13.6.0",
+        "performance": 96,
+        "accessibility": 100,
+        "lcpMs": 1359.0064,
+        "cls": 0.003580188619413398,
+        "tbtMs": 0
+      }
+    ]
+  },
+  "browserChecks": {
+    "aiLauncherAndChatOpenClose": "pass; no message submitted",
+    "historyInlineTradingViewIframe": "pass; one iframe on expansion",
+    "vcbUsdSourceAndTime": "visible",
+    "refreshButton": "pass; reload callback refreshes catalog, prices and market",
+    "searchSku": "KBL-KS3P4B -> Nhẫn Hột; SKU-specific Zalo link",
+    "stickyCategories": {
+      "position": "sticky",
+      "categoryTop": 84,
+      "headerBottom": 85
+    },
+    "scrollTop": "pass",
+    "previewLANGet": 200,
+    "physicalPhone": "not_tested"
+  },
+  "previewSnapshot": {
+    "catalogAndShopPrices": "public snapshot from 2026-11-04 08:27; source time retained and stale warning shown",
+    "worldAndFx": "existing public endpoints, not fixed illustration values",
+    "customersAccountsJobsTokensCopied": false
+  },
+  "photos": "KBL-KA96VM remains Nhẫn per owner; linked chain image excluded from featured; no stock record or asset mutation",
+  "sourceIntegration": {
+    "existingCanonicalCommit": "6cc16ac",
+    "preserveUnrelatedFiles": true,
+    "existingPosTestCarriedForward": true
+  },
+  "screenshots": {
+    "KBL_WEB_CHAN_TRANG_20261109.jpg": {
+      "sha256": "ecb65becef07ea9145d675834bf8244db0f38d2c71c129270f91f870c391f56b",
+      "bytes": 93901
+    },
+    "KBL_WEB_DESKTOP_20261109.jpg": {
+      "sha256": "bd32de2cb97a45039f14c63b8ccf52f958216d9627b1d888fde46bdd4dfb59f0",
+      "bytes": 98434
+    },
+    "KBL_WEB_MOBILE_20261109.jpg": {
+      "sha256": "2ddf47df437c2cc33ba38aa7a9170a5ae4c37b60301703b2367edebf745ec85f",
+      "bytes": 40220
+    }
+  }
+}

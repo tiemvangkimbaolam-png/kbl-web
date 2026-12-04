@@ -1,0 +1,68 @@
+{
+  "verifiedAt": "2026-11-09T13:52:51.378248+00:00",
+  "deployment": "5b6a4dbe-4440-4ab3-8b34-026cc39038ef",
+  "tests": {
+    "passed": 427,
+    "failed": 0,
+    "skipped": 0
+  },
+  "types": "passed",
+  "build": "passed",
+  "appId": "7681206935328278549",
+  "appName": "Tiệm Vàng Kim Bảo Lâm",
+  "appStatus": "Production Live",
+  "registeredCallback": "https://tiemvangkimbaolam.id.vn/api/admin/publisher/oauth/callback/tiktok",
+  "callbackMode": "legacy-publisher",
+  "domainVerified": "tiemvangkimbaolam.id.vn",
+  "directPostProductConfigured": true,
+  "directPostPublicAuditVerified": false,
+  "ownerSecretTransferConsent": true,
+  "credentialsSavedEncrypted": true,
+  "secretInputCleared": true,
+  "temporaryCredentialBindingsCleared": true,
+  "oauthOpenedFromKBL": true,
+  "actualTikTokAccountConnected": true,
+  "actualVideoReceipt": false,
+  "nextAction": "Owner reviews fresh video, chooses privacy/disclosure and submits per-post consent if desired. No TikTok publication claimed; broader product/editorial and other unconnected services remain open.",
+  "domainProof": {
+    "path": "C:\\Users\\84985\\Documents\\Codex\\2026-11-02\\xe\\outputs\\KBL_TIKTOK_MIEN_DA_XAC_MINH_20261109.png",
+    "sha256": "b67ca7bd482533c7ddca8a42c6fc91bc3119852e6224f5ba7af35026284c8a11"
+  },
+  "posChanged": false,
+  "otherConnectionsChanged": false,
+  "tikTokAppRevisionChanged": false,
+  "requestedScopes": [
+    "user.info.basic",
+    "video.publish"
+  ],
+  "connectionId": "70fdcf49ec7346aab86b8e78ed67fcc3",
+  "targetLabel": "Tiệm Vàng Kim Bảo Lâm",
+  "creatorUsername": "kim.bo.lm.tim.vng",
+  "creatorInfoVerified": true,
+  "actualPreviewDurationSeconds": 42,
+  "creatorMaxDurationSeconds": 3600,
+  "creatorPrivacyOptions": [
+    "PUBLIC_TO_EVERYONE",
+    "MUTUAL_FOLLOW_FRIENDS",
+    "SELF_ONLY"
+  ],
+  "freshPreparedStoryId": "6666c2c8e33375872ab3ce04cebb16f0",
+  "automaticallySelectedForReceiving": true,
+  "finalPostConsentSubmitted": false,
+  "repairEvidence": {
+    "oldConsent": "Unused video.upload grant; enabled/uncovered Continue; TikTok account-api/authBroadcast errors.",
+    "change": "Remove unused draft scope, restart normal KBL OAuth with existing basic and publish grants.",
+    "actualResult": "Callback success; account connected and auto-enrolled; creator-info and fresh video preview succeeded.",
+    "notClaimed": "Specific provider console error root cause and public-post audit approval are not proven."
+  },
+  "screenshots": [
+    {
+      "path": "C:\\Users\\84985\\Documents\\Codex\\2026-11-02\\xe\\outputs\\KBL_TIKTOK_DA_KET_NOI_20261109.png",
+      "sha256": "eb9b86b8d4815e3358591d542f41e163506cfc60ed3a560509fa481fe0d37295"
+    },
+    {
+      "path": "C:\\Users\\84985\\Documents\\Codex\\2026-11-02\\xe\\outputs\\KBL_TIKTOK_XEM_TRUOC_20261109.png",
+      "sha256": "b898359a82274f6509820d7db14f223d938cbd881b03c7c050929e7802650b80"
+    }
+  ]
+}

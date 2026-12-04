@@ -1,0 +1,21 @@
+# Website typography and local gold video delivery — 29/11/2026
+
+The website uses the live price-heading family, Georgia / Times New Roman / serif, through public/site-font.css. Home, app pages, dialogs, policies and hosted widget/holdings utilities share it; home headings are bold. Existing color palette, sizes, source prices, POS formulas/data and TV-selected design fonts remain intact. Browser verified a single family on the live homepage, no horizontal overflow, mobile375 and a loaded cost-estimate dialog. Physical phone was not tested.
+
+New gold plans produce one narrated local card video for Facebook, Threads, YouTube and TikTok. Instagram/Telegram/Zalo retain images. Existing captured plans/outboxes/receipts are not rewritten. Vietnam slots stay08:00,13:00,19:30; products/editorial formats are unchanged. No off-schedule test post or old-price replay was triggered in this repair.
+
+The owner explicitly approved the new Google client and encrypted save, then gave the exact-step confirmation after the first automatic review rejection. Client creation and encrypted server save succeeded; owner performed final Google OAuth. Actual selected YouTube connection d1962e046ca040c79f07018719abd73d points to Tiệm Vàng Kim Bảo Lâm. Refresh was tested successfully. No client secret, access token, refresh token or customer data is in this source package.
+
+The13:00:36 frozen gold edition4ea75ac3e329888d12a5a5d9787017f4 completed a42-second video and has real Facebook/Threads/YouTube video receipts plus Instagram image/website receipts. YouTube public page/title/duration were inspected. Its YouTube receipt is14:48:46 Vietnam, not13:00: Edge TTS had returned429 and the existing retained-job retry eventually recovered. This proves actual automatic delivery, not guaranteed on-time narration. Windows has only English offline voices; no Vietnamese offline voice was installed and no system features were changed. An offline Vietnamese voice remains a possible separate follow-up, not an implemented fallback.
+
+TikTok's existing selected connection70fdcf49ec7346aab86b8e78ed67fcc3 was refreshed and its shop profile was queried successfully. It uses the same local video and existing independent delivery queue. Per-video creator settings, privacy/music/disclosure consent, freshness and uncertain-result holds remain. No TikTok upload was attempted without current consent; all-day unattended TikTok publication is not claimed.
+
+Google publishing status is still Testing. Google documents seven-day refresh-token expiry for this non-profile test scope. Publish app was rejected by automatic approval review because it changes the app audience; explicit production/audience confirmation is pending. Do not bypass that rejection or represent the connection as permanent. If production is approved, complete the owner-authorized change and obtain a new post-production grant as needed.
+
+Facebook returned the Reel permalink as a relative path. The publisher now normalizes only the observed /reel/numeric-id/ path to www.facebook.com; Admin also resolves already saved relative links for display, preserving raw receipts and fingerprints. Two regression tests verify the provider checkpoint and no second upload. YouTube's outdated audit wording was replaced with the actual public-receipt gate; current API reference says public uploads are no longer restricted solely by unverified-project status.
+
+Validation:80 tests passed, including gold cadence/immutability, transports/OAuth, actual synthetic FFmpeg fixture and relative-Reel handling. Backend TypeScript and Cloudflare production build passed. Real Windows morning video41seconds had verified SHA and H.2641080x1920/AAC audio; this is separate from synthetic test evidence. Final code deployment4e3c096f-1c78-4436-ba79-60bb4d2d2bb0 uses the same D1/R2/auth/cron, no pending migrations, no DNS/POS/worker-file change. Canonical source is D:/KBL/kbl-web. Broader unrelated product/editorial acceptance remains outside this change.
+
+Evidence: SITE_FONT_GOLD_VIDEO_20261129.json; docs/evidence/SITE_FONT_LIVE_20261129.png; docs/evidence/VIDEO_CHANNELS_LIVE_20261129.png.
+
+Official references: https://developers.google.com/identity/protocols/oauth2 ; https://developers.google.com/youtube/data/reference/rest/v3/videos/insert ; https://developers.tiktok.com/docs/en/content-sharing-guidelines

@@ -1,0 +1,1306 @@
+{
+  "schema": 1,
+  "goal": "Mẫu ảnh/video local worker sản phẩm và giá vàng; giao diện POS đồng bộ website; nối Cloudflare và phân vai đội AI, tuyệt đối giữ công thức và dữ liệu POS.",
+  "created_at": "2026-10-31T13:54:50.812082+00:00",
+  "stages": {
+    "specify": {
+      "status": "done",
+      "note": "News visual animation only; historical preview, protect gold/product/POS/receipts.",
+      "evidence": [
+        {
+          "path": ".project-state\\contract.md",
+          "sha256": "109cb8b19e7bbbbd4a9f7244286a9ead5ce634eceebb3fc99959c6bdac29acff",
+          "bytes": 29715
+        }
+      ],
+      "at": "2026-12-01T00:40:53.429924+00:00"
+    },
+    "build": {
+      "status": "done",
+      "note": "Layered renderer4.0;110 relevant checks passed including actual FFmpeg native-entry fixtures.",
+      "evidence": [
+        {
+          "path": "docs\\NEWS_LAYER_MOTION_VERIFICATION_20261201.json",
+          "sha256": "957f35ff9d5e4ade66807ddddf9994508e7286d1487200784febc8dc62cc3898",
+          "bytes": 1739
+        }
+      ],
+      "at": "2026-12-01T00:40:53.545061+00:00"
+    },
+    "demonstrate": {
+      "status": "done",
+      "note": "62.448s real-voice historical preview visually inspected; chart pixel progress and static header/split-photo checks passed.",
+      "evidence": [
+        {
+          "path": "docs\\NEWS_LAYER_MOTION_VERIFICATION_20261201.json",
+          "sha256": "957f35ff9d5e4ade66807ddddf9994508e7286d1487200784febc8dc62cc3898",
+          "bytes": 1739
+        }
+      ],
+      "at": "2026-12-01T00:40:53.657833+00:00"
+    },
+    "integrate": {
+      "status": "done",
+      "note": "Two news renderer files installed idle; exact worker restarted healthy and heartbeat online; prior local claim timing restored. No republish.",
+      "evidence": [
+        {
+          "path": "docs\\NEWS_LAYER_MOTION_VERIFICATION_20261201.json",
+          "sha256": "957f35ff9d5e4ade66807ddddf9994508e7286d1487200784febc8dc62cc3898",
+          "bytes": 1739
+        }
+      ],
+      "at": "2026-12-01T00:40:53.771865+00:00"
+    }
+  },
+  "next_action": "Renderer enhancement completed and installed. Prior newsroom BLS availability and a future real publication observation remain separate open items. Do not republish preview or activate paid provider.",
+  "history": [
+    {
+      "at": "2026-10-31T13:56:42.601346+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": ""
+    },
+    {
+      "at": "2026-10-31T14:09:54.435386+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "60 checks passed; Cloudflare build passed; static browser layout/control checks; real iPhone not_tested."
+    },
+    {
+      "at": "2026-10-31T14:09:54.497716+00:00",
+      "stage": "demonstrate",
+      "status": "not_tested",
+      "note": "Web preview verified; actual native iPhone display/import unavailable."
+    },
+    {
+      "at": "2026-10-31T14:09:54.557971+00:00",
+      "stage": "integrate",
+      "status": "blocked",
+      "note": "Wrangler is not authenticated; no DNS or database changes."
+    },
+    {
+      "at": "2026-10-31T18:19:32.658095+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "69 checks passed; Cloudflare build passed; five browser widths balanced; clipboard success/fallback VM verified; native iPhone not_tested."
+    },
+    {
+      "at": "2026-10-31T18:23:55.252147+00:00",
+      "stage": "integrate",
+      "status": "blocked",
+      "note": "PR #12 merged into kbl-web-moi at c3bc65b53e0fdb8bde34e2c4017519f5b4e0bd64; Cloudflare production still requires authenticated session. Patch ZIP apply/idempotency/conflict checks passed."
+    },
+    {
+      "at": "2026-10-31T18:54:29.708673+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Customer authorized private holdings ledger, gain/percent arrows and real-point chart; separate Scriptable widget, preserve POS/theme/auth."
+    },
+    {
+      "at": "2026-10-31T18:54:29.741564+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "API/SQLite and native widget VM tests pass; browser fixture form/privacy/chart flows pass; Cloudflare build passes. Native iPhone not_tested."
+    },
+    {
+      "at": "2026-10-31T18:55:32.283786+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "88 targeted tests pass; Cloudflare build passes. Browser fixture chart/privacy/add/edit/sale flows checked at four widths. No new typecheck errors; existing social-connections/remotion errors remain. Native iPhone not_tested."
+    },
+    {
+      "at": "2026-10-31T18:56:40.929105+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "88 targeted tests passed; final API/native 19 tests rerun after type narrowing fix. Final Cloudflare build passed. Browser fixture chart/privacy/add/edit/sale checked; native iPhone not_tested. Existing unrelated typecheck errors remain."
+    },
+    {
+      "at": "2026-11-02T03:44:16.666380+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Ưu tiên mẫu ảnh/video; khóa công thức POS; nguồn GitHub e3081b4 và màu bảng TV live đã đọc."
+    },
+    {
+      "at": "2026-11-02T04:17:37.941932+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "308/308 tests passed; Cloudflare build passed; full tsc existing errors documented."
+    },
+    {
+      "at": "2026-11-02T04:17:38.046121+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual 20s HoaiMy/word-boundaries video and desktop POS preview inspected; previews retained in local outputs."
+    },
+    {
+      "at": "2026-11-02T04:17:38.149472+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Awaiting deployed API and local link cutover; AI pairing/product photos not ready."
+    },
+    {
+      "at": "2026-11-02T04:29:51.403268+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Local loopback cutover and deployed anonymous-void API verified. Protected POS code hashes match. Owner sign-in and real account pairing still required; product photo mismatch/insufficient three-product set remains open."
+    },
+    {
+      "at": "2026-11-02T04:40:29.439429+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Owner authenticated. Specialist routing saved; five enabled profiles assigned to current live Windows worker, zero Chrome connections. db46f54 deployment success; six POS source hashes unchanged. Product photos/API providers/publishing still open."
+    },
+    {
+      "at": "2026-11-02T04:55:09.952553+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Report contrast follow-up installed CSS only. Seven POS/visualizer hashes unchanged; original gradients/white labels overridden. 136 DOM contrast samples >=5.428:1, desktop and 1366 layout inspected. Existing AI/social blockers preserved."
+    },
+    {
+      "at": "2026-11-02T08:23:22.773645+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Completed compact UI request and A4 signature gap +8mm. Original presentation prefix preserved; eight other source/style hashes unchanged. Fixture browser preserved209 controls/111 handlers after summary refresh; no duplicate IDs; help and top button checked. Actual printing not tested."
+    },
+    {
+      "at": "2026-11-02T09:10:01.123975+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Read-only financial and automation audit completed. Protected POS formula hashes unchanged. Private findings retained only in local outputs, outside source and Git. No production changes or real transactions. Actual AI Chrome pairing and publication remain unverified; source freshness and financial consistency findings remain open."
+    },
+    {
+      "at": "2026-11-02T10:10:43.196285+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Installed owner-authorized pawn tier policy only; seven other POS files unchanged, no data migration or forced reload. Actual source tests pass and offline two-copy print labels checked. 324 tests and final Cloudflare build pass. Nine AI accounts observed paired with real work accepted; flexible routing saved. Receipt-gated followups and scheduled outlook backlog fix ready for deployment."
+    },
+    {
+      "at": "2026-11-02T10:25:22.300087+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "325/325 tests and Cloudflare build pass; compact worker queue aligns with FIFO and keeps held/consult jobs. Pawn installed source passed 6 tests, other POS files unchanged."
+    },
+    {
+      "at": "2026-11-02T10:29:59.900794+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Cloudflare 0120ce2 production success 2026-11-02T10:27:22Z. Two owner-confirmed held consults requeued in Admin; old runs expired with evidence retained. New research claim observed on Gemini. Actual Chrome send/response and complete publication receipts still unverified; owner asked to inspect three profiles."
+    },
+    {
+      "at": "2026-11-02T10:30:47.749289+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner explicit exception permits only principal-tier pawn rates; all unrelated formulas and finalized records protected. AI flexible FIFO with publication receipts and frozen snapshots."
+    },
+    {
+      "at": "2026-11-02T10:30:47.886369+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "325/325 system tests, 6 installed POS source tests, Cloudflare build passed; deployed 0120ce2."
+    },
+    {
+      "at": "2026-11-02T10:30:48.016529+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Offline POS fixture visually checked both liens and inclusive-date examples; actual Admin flexible setting and nine paired accounts inspected. No physical print or completed publication claimed."
+    },
+    {
+      "at": "2026-11-02T10:45:11.611143+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "TV cells independent; 331/331 tests and Cloudflare build passed. Real browser local fixture drag, resize and per-cell typography checked."
+    },
+    {
+      "at": "2026-11-02T10:50:59.259424+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner requested larger TV prices and independent draggable cells; protect all POS/price/AI behavior and preserve saved branding."
+    },
+    {
+      "at": "2026-11-02T10:50:59.373559+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual pointer drag and resize on local fixture, per-cell styling and save/reload passed. Live /tv visually inspected with actual quotes after production save v4."
+    },
+    {
+      "at": "2026-11-02T10:50:59.502967+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "TV scope achieved: Cloudflare 28d98ca success, actual Admin saved readable design v4, public API and live TV screenshot confirmed. Physical TV needs normal reload. Broader prior AI end-to-end publishing verification remains open; no running AI jobs altered by TV change."
+    },
+    {
+      "at": "2026-11-02T14:16:58.126472+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner requested lien2 display and exchange layout fixes; owner confirmed review and second image were not sent."
+    },
+    {
+      "at": "2026-11-02T14:16:58.230695+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "335 tests and Cloudflare build pass; five-file worker patch installed, first image and run retained."
+    },
+    {
+      "at": "2026-11-02T14:16:58.342871+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Offline browser fixture verified two old-blueprint liens at100m/120m and exchange modes back to sale, preserved controls/handlers. Not physical POS or print."
+    },
+    {
+      "at": "2026-11-02T14:16:58.449419+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "API deployed; worker installed. POS package locked by open app; original archive/source unchanged. One real image accepted, no publication receipt."
+    },
+    {
+      "at": "2026-11-02T14:53:37.223576+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner clarified gold cards are generated locally; separate gold queue while preserving sequential receipts and frozen quotes within each lane."
+    },
+    {
+      "at": "2026-11-02T14:53:37.375257+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "342 tests and Cloudflare build pass. Source separates gold/editorial FIFO heads and identifies local gold card stages."
+    },
+    {
+      "at": "2026-11-02T14:53:37.516675+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Actual Admin and source inspected. Chrome2.1.4 installed and verified; no scene2 receipt. No real gold publication receipt yet."
+    },
+    {
+      "at": "2026-11-03T00:48:01.278487+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner explicitly assigns only market news to Chrome AI; gold/products deterministic local, phone added to existing templates."
+    },
+    {
+      "at": "2026-11-03T00:48:01.392076+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "344 tests and Cloudflare build pass; phone card rendered/inspected, actual worker cards installed. No POS financial changes."
+    },
+    {
+      "at": "2026-11-03T00:48:01.496501+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Actual phone saved, worker template updated. No real publication claim until receipt."
+    },
+    {
+      "at": "2026-11-03T01:06:26.853653+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Five actual gold receipts, Cloudflare385 success and protected POS presentation installed. API probe unanswered; product photos and Chrome connectivity remain external dependencies."
+    },
+    {
+      "at": "2026-11-03T01:17:53.854080+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Production802d3e6 success; same saved question answered via Gemini200 after manual redirect fix, Groq401. Five real gold receipts; POS presentation installed with business files protected."
+    },
+    {
+      "at": "2026-11-03T01:39:42.139135+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Actual Windows POS inspection confirms prior install now loaded; source-package layout regression fixed,11 tests pass, no financial/data writes."
+    },
+    {
+      "at": "2026-11-03T14:42:16.115490+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Identity retry/cancel/local QR installed in actual POS;381 tests pass and Remote assets verified;real phone/customer scan remains owner validation."
+    },
+    {
+      "at": "2026-11-03T14:43:02.669010+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner requests identity QR and OCR recovery only; protect all financial and historical behavior."
+    },
+    {
+      "at": "2026-11-03T14:43:02.783671+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "381 full tests pass; packaged local QR, bounded longer provider waits and per-side retry/cancel."
+    },
+    {
+      "at": "2026-11-03T14:43:02.885755+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual handlers in isolated browser fixture pass API failure/retry, stop/retry, three contexts and QR image; not physical iPhone/customer-card proof."
+    },
+    {
+      "at": "2026-11-04T00:32:04.858932+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Compact identity retry controls installed beside QR in all three tabs;14 relevant checks and browser fixture pass;business source unchanged."
+    },
+    {
+      "at": "2026-11-04T00:32:35.079431+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner requests compact presentation of retry controls beside QR in POS tabs1,2,4."
+    },
+    {
+      "at": "2026-11-04T00:32:35.183632+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "Only render styles and placement changed;read queue unchanged and14 relevant tests pass."
+    },
+    {
+      "at": "2026-11-04T00:32:35.287768+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Synthetic browser preview verifies same-row retry/stop controls and QR retry across all three tabs;not native POS screenshot."
+    },
+    {
+      "at": "2026-11-04T00:50:13.961227+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner requests every gold purity display/print label 9999 as 999.9; internal identifiers, calculations and historical data preserved."
+    },
+    {
+      "at": "2026-11-04T00:50:32.085686+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "Six display files patched;32 scripts structurally compared and381 regression checks pass;codes and calculations unchanged."
+    },
+    {
+      "at": "2026-11-04T00:50:32.185653+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual rendering functions show999.9 on synthetic A4 and invoice fixture;physical printing not tested."
+    },
+    {
+      "at": "2026-11-04T00:50:32.285639+00:00",
+      "stage": "integrate",
+      "status": "pending",
+      "note": "Archive prepared and verified;POS still open;waiting for normal owner exit before guarded installation."
+    },
+    {
+      "at": "2026-11-04T00:57:54.991344+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner requests retry buttons match existing POS theme;keep adjacent QR and preserve all behavior."
+    },
+    {
+      "at": "2026-11-04T00:57:55.094135+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "Only retry/stop classes and inline presentation changed;queue byte-identical;13 focused checks pass."
+    },
+    {
+      "at": "2026-11-04T00:57:55.194244+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Browser fixture with actual module/theme verifies all3 tabs same row,disabled/stop/QR;not a native POS capture."
+    },
+    {
+      "at": "2026-11-04T00:57:55.298734+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Combined retry theme and gold999.9 archive installed while POS closed,reopened;protected files and compact rollback verified."
+    },
+    {
+      "at": "2026-11-04T02:01:36.756160+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Approved website redesign:ivory/copper,price-first,stable server layout,lazy tools,web-only pawn policy;POS and active automation protected."
+    },
+    {
+      "at": "2026-11-04T02:01:36.882107+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "Cloudflare build and web types pass;382 checks;only web/test files changed;unrelated preexisting Remotion type error retained."
+    },
+    {
+      "at": "2026-11-04T02:01:37.009392+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Browser checks320/360/390/768/1440,SKU/cart/ring/pawn/offline-reconnect;12 local Lighthouse audits all100;physical phone pending."
+    },
+    {
+      "at": "2026-11-04T02:01:37.138872+00:00",
+      "stage": "integrate",
+      "status": "pending",
+      "note": "Read-only LAN preview ready;main website unchanged pending owner phone review per approved plan;photo source mismatch held out of featured display."
+    },
+    {
+      "at": "2026-11-04T02:04:33.906558+00:00",
+      "stage": "integrate",
+      "status": "pending",
+      "note": "Read-only preview and complete source package ready;owner phone review before main release;capture filenames match actual JPEG format."
+    },
+    {
+      "at": "2026-11-09T04:07:08.180055+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner refinement preserves reference price board, footer, market/USD, floating actions and sticky categories."
+    },
+    {
+      "at": "2026-11-09T04:07:08.296860+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "Final Cloudflare build and web types pass;383 tests pass;protected runtime paths unchanged."
+    },
+    {
+      "at": "2026-11-09T04:07:08.407360+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Browser checks at six widths, one-line XAU, sticky categories, AI, history and screenshots;physical phone not tested."
+    },
+    {
+      "at": "2026-11-09T04:07:08.521040+00:00",
+      "stage": "integrate",
+      "status": "pending",
+      "note": "Local source integration and ZIP handoff;production remains pending owner phone review per approved plan."
+    },
+    {
+      "at": "2026-11-09T04:23:51.151461+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner approved production publication and completed Cloudflare connection on2026-11-09."
+    },
+    {
+      "at": "2026-11-09T04:23:51.268709+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Production domain verified in browser; mobile/desktop Lighthouse measured; screenshots saved. Physical phone not tested."
+    },
+    {
+      "at": "2026-11-09T04:23:51.378668+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Published approved Worker at100%, prior version recorded, bindings and secret names preserved, no migrations/DNS/job reset. Product photos outstanding."
+    },
+    {
+      "at": "2026-11-09T04:38:26.414861+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Only synchronize pawn-business identity in lost-ticket declaration, per referenced owner request. All other areas protected."
+    },
+    {
+      "at": "2026-11-09T04:38:26.531702+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "6 targeted and4 source checks pass; byte-identity outside target functions; installed/root variants patched independently."
+    },
+    {
+      "at": "2026-11-09T04:38:26.631640+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual candidate print functions rendered with synthetic data; correct household header and one A4;native print not tested."
+    },
+    {
+      "at": "2026-11-09T04:38:26.751135+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Installed while POS closed;only renderer entry and root renderer changed;47 other root files unchanged;rollback reconstruction verified."
+    },
+    {
+      "at": "2026-11-09T05:16:36.461081+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Restore gold publishing and inspect editorial; owner selected latest-after-active with non-destructive archival."
+    },
+    {
+      "at": "2026-11-09T05:16:36.588601+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "402 tests, web types and Cloudflare build pass; original unknown draft retained and no public-feed replay."
+    },
+    {
+      "at": "2026-11-09T05:16:36.694505+00:00",
+      "stage": "demonstrate",
+      "status": "in_progress",
+      "note": "Real fresh gold website/Facebook receipts and nine unstarted snapshots archived; editorial scene2 still held pending owner Chrome status."
+    },
+    {
+      "at": "2026-11-09T05:16:36.794588+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Gold deployed and local worker installed; editorial remains open, never marked complete."
+    },
+    {
+      "at": "2026-11-09T08:55:00.062487+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Continue product/editorial repairs within owner scope; no POS or unknown-job resets."
+    },
+    {
+      "at": "2026-11-09T08:55:00.180344+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "410 tests, web types, build, installed worker and actual deployed APIs/download pass. No new editorial/product receipt claimed."
+    },
+    {
+      "at": "2026-11-09T08:55:00.287717+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Repair deployed and installed. Product input has only a mismatched photo; editorial retains scene1/scene2 lease. Native browser control stopped on URL-policy verification."
+    },
+    {
+      "at": "2026-11-09T09:19:23.595116+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner approved both channels and completed OAuth; validate real posts, preserve frozen editions and old connections."
+    },
+    {
+      "at": "2026-11-09T09:19:23.709600+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Real Instagram/Threads gold receipts and completed publication confirmed; Admin labels repaired and visually verified. Do not conflate this with pending product/editorial receipts."
+    },
+    {
+      "at": "2026-11-09T09:42:44.202162+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner authorizes all-channel standby; retain existing targets, frozen stories and receipts; TikTok per-post consent remains required."
+    },
+    {
+      "at": "2026-11-09T09:42:44.325024+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "418 tests pass, web types and Cloudflare build pass; bounded preparation, auto-enrollment and Zalo adapter verified in fixtures."
+    },
+    {
+      "at": "2026-11-09T09:42:44.433502+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual gold edition c62516542d12807c4c8edfdaea56cfc0 has website/FB/IG/Threads receipts and complete publish job; real 1080x1920 40-second video and Admin standby states verified. Other channels not connected."
+    },
+    {
+      "at": "2026-11-09T09:42:44.535374+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Deployed version43316c66-a043-4651-8e6e-e74355c4950c; owner-requested seven-channel standby enabled, existing connections preserved. No POS or Windows runtime edits."
+    },
+    {
+      "at": "2026-11-09T09:54:45.915006+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner-authorized seven-channel standby with separate TikTok per-post consent and frozen queues."
+    },
+    {
+      "at": "2026-11-09T09:54:46.018737+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "422 tests pass, web types/build pass. Implemented independent TikTok consent/delivery and verified Zalo provider state machine in fixtures."
+    },
+    {
+      "at": "2026-11-09T09:54:46.119908+00:00",
+      "stage": "demonstrate",
+      "status": "in_progress",
+      "note": "Gold preparation request verified on live worker: real 40-second vertical video, bounded retained assets, active FB/IG/Threads receipts and readable seven-channel Admin status. Broader product/editorial/remaining-account live acceptance remains open."
+    },
+    {
+      "at": "2026-11-09T09:54:46.238858+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Current request deployed and standby enabled at b9dcff73-c4fd-4e0c-9686-e683a950578c. TikTok per-post UI/queue implemented; no real TikTok account or posting claim. Broad product/editorial inputs still open; POS unchanged."
+    },
+    {
+      "at": "2026-11-09T13:40:06.381170+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Existing Live app8549 verified with old registered URI and verified KBL domain. Owner expressly approved encrypted key transfer."
+    },
+    {
+      "at": "2026-11-09T13:40:06.514516+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "426 tests, web types/build pass; fixed legacy callback mode/alias preserves owner, one-use state and exact exchange URI."
+    },
+    {
+      "at": "2026-11-09T13:40:06.614574+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Deployed compatible callback, saved credentials through authorized UI in encrypted vault, cleared secrets; no actual TikTok connection or publication yet. All held work and POS preserved."
+    },
+    {
+      "at": "2026-11-09T13:52:06.440809+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Unused draft scope removed; normal OAuth reuses previously granted basic/publish permissions."
+    },
+    {
+      "at": "2026-11-09T13:52:06.546783+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "427 tests and types/build pass; deployed5b6a4dbe. Real callback and creator preview verified."
+    },
+    {
+      "at": "2026-11-09T13:52:06.651857+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Actual TikTok connected and auto-enrolled, 42s fresh video/creator preview verified. No individual post consent or TikTok receipt; preserve other channels/POS."
+    },
+    {
+      "at": "2026-11-09T13:52:51.519776+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Unused draft scope removed; normal OAuth reuses previously granted basic/publish permissions."
+    },
+    {
+      "at": "2026-11-09T13:52:51.632220+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "427 tests and types/build pass; deployed5b6a4dbe. Real callback and creator preview verified."
+    },
+    {
+      "at": "2026-11-09T13:52:51.745123+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Actual TikTok connected and auto-enrolled, 42s fresh video/creator preview verified. No individual post consent or TikTok receipt; preserve other channels/POS."
+    },
+    {
+      "at": "2026-11-09T14:29:59.250518+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner gold3slots, daily staggered product and news08/events; keep actual review gates and no TikTok bypass."
+    },
+    {
+      "at": "2026-11-09T14:29:59.383873+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "435 tests and types/build pass; fixed schedule/idempotency/freshness/RSS quota/oneSKU verified by fixtures."
+    },
+    {
+      "at": "2026-11-09T14:29:59.483934+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Live UI+D1 cadence and four-source production monitor verified. No gold spawned after save. Expired TikTok preview rejected,0deliveries; product photos still absent. Broad acceptance open."
+    },
+    {
+      "at": "2026-11-19T10:05:28.781652+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "D1 queue-head scans reduced 329/217/310 to 3/3/4 actual rows, same results. Migration0005,109tests and Cloudflare build pass; version769f1ef5 live; health200 and fresh POS quotes."
+    },
+    {
+      "at": "2026-11-20T03:24:10.502567+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner-authorized source freshness repair: keep source time, fresh configured cloud fallback, immutable captured editions and protected POS."
+    },
+    {
+      "at": "2026-11-20T03:29:01.691017+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "91 relevant tests pass; Cloudflare build/backend types pass. Unchanged full-repo Remotion type issue recorded. Installed idle relay selects fresh cloud; POS hash unchanged."
+    },
+    {
+      "at": "2026-11-20T03:32:49.028791+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Version5323be82 live; idle worker reloaded, original POS settings hash unchanged; website uses fresh configured cloud and homepage time advances. Scheduled cloud capture verified in fixtures; next live slot remains not_tested."
+    },
+    {
+      "at": "2026-11-20T03:34:36.715465+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "91tests,Cloudflare build and backend types passed. Full-repo unchanged Remotion issue recorded. Evidence finalized after deployment and live checks."
+    },
+    {
+      "at": "2026-11-29T04:10:05.515679+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "29/11: shared Georgia typography and single gold video formats for FB/Threads/YT/TT; 78 tests/backend types/Cloudflare build pass."
+    },
+    {
+      "at": "2026-11-29T04:10:35.839443+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "29/11: owner requests shared live-heading font; local narrated gold videos on FB/Threads/YT/TT; keep three slots, POS, frozen plans and access controls."
+    },
+    {
+      "at": "2026-11-29T04:10:35.951092+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "29/11: 2f6fc074 deployed and live uniform font verified; Google client form awaits owner confirmation/Admin access, future FB/Threads video receipts not_tested."
+    },
+    {
+      "at": "2026-11-29T04:12:44.218107+00:00",
+      "stage": "demonstrate",
+      "status": "in_progress",
+      "note": "29/11: live uniform font and saved screenshot, loaded utility dialog, mobile375 and actual Windows41s audio/video verified; future new-format receipts and YT/TikTok provider delivery remain open."
+    },
+    {
+      "at": "2026-11-29T04:12:44.328394+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "29/11: owner authorizes new Google OAuth client and encrypted save; automatic review stopped final Create, fresh exact-step confirmation pending. Preserve all existing credentials."
+    },
+    {
+      "at": "2026-11-29T04:12:44.451931+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "78 tests, backend types, Cloudflare build pass; real Windows local video verified separately from synthetic FFmpeg tests."
+    },
+    {
+      "at": "2026-11-29T04:12:44.572783+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Live deployment2f6fc074 font/new-video plans and canonical source integrated; YouTube credential Create rejected by auto-review pending exact-step confirmation; no OAuth/delivery claim."
+    },
+    {
+      "at": "2026-11-29T08:02:07.293416+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner approved new Google client and completed channel OAuth; latest request also covers TikTok reconnection. Audience production change remains separately pending."
+    },
+    {
+      "at": "2026-11-29T08:02:07.409604+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "80 tests, backend types and Cloudflare build pass; relative Facebook Reel repair preserves raw receipts."
+    },
+    {
+      "at": "2026-11-29T08:02:07.521011+00:00",
+      "stage": "demonstrate",
+      "status": "in_progress",
+      "note": "Actual13:00 quote video42s reached FB/Threads/YT at14:48 after TTS429 retry; IG image posted. TikTok refresh/profile verified but no current individual upload consent. Physical phone and offline Vietnamese TTS not_tested."
+    },
+    {
+      "at": "2026-11-29T08:02:07.623932+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Deployment4e3c096f live; YouTube OAuth/automatic public receipt and TikTok refresh verified. Google audience change held by auto-review pending owner approval; TikTok unattended publishing not claimed."
+    },
+    {
+      "at": "2026-11-29T09:35:38.936180+00:00",
+      "stage": "build",
+      "status": "in_progress",
+      "note": "News API/local code and 70 fixture tests passed; no production changes yet. Gold/product regression checks passed."
+    },
+    {
+      "at": "2026-11-29T09:55:07.928930+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "News released and enabled. Protected settings compared exact. First actual Gemini4-argon call timed out; lease retained. Owner approved two fresh text attempts; fast-model discovery and retry policy deployed fa56283e. Actual voice/video/platform receipts still pending."
+    },
+    {
+      "at": "2026-11-29T13:35:24.910288+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "News pipeline deployed and enabled. Actual Gemini3.7 facts + Gemini3.6 approved review, local 46s1080x1920 H264/AAC voice/subtitles and website/Facebook/Instagram/Threads/YouTube receipts verified. 102 related tests plus actual FFmpeg fixture passed. Gold19:30 receipts and protected settings/source unchanged. TikTok consent, Groq401 and YouTubeTesting caveats documented."
+    },
+    {
+      "at": "2026-11-29T13:39:50.142390+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner scoped work to daily news video using existing Gemini/Groq APIs and local worker; approved at most two fresh text attempts retaining original. Gold, products, POS, credentials and uncertain publication jobs protected."
+    },
+    {
+      "at": "2026-11-29T13:39:50.234490+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "102 related tests passed, backend types and Cloudflare build/deploy passed; actual workerd reproduces unsent redirect error and validates fix. Canonical facts, separate-version model review, local cards, voice/subtitles and lease-preserving recovery integrated."
+    },
+    {
+      "at": "2026-11-29T13:39:50.352027+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual 46s H264/AAC local news video with real speech/subtitles produced; frames5/26 inspected. Website plus Facebook/Instagram/Threads/YouTube published receipts verified, Facebook public/Page and YouTube channel/title checked in browser. Future08:00 observation and physical phone not_tested. TikTok remains per-post consent."
+    },
+    {
+      "at": "2026-11-29T13:56:23.525636+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Installed API-news illustrated renderer and three hashed reusable AI illustrations. Actual installed renderer produced46s1080x1920 H264/AAC nine-shot video using real cached speech/boundaries and local-only upload adapter; 107 tests passed. Hidden worker restarted idle, online/render capability and existing startup shortcut verified. Download package deployed15d843f2. No old public news reposted; next08:00 not_tested. Gold/products/POS preserved."
+    },
+    {
+      "at": "2026-11-29T14:11:10.994070+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner requested clear automation/image provenance and website-matching ivory/copper background. Native worker selects from three pre-generated reusable AI illustrations; no new image per story. Preserve news content, schedules, gold/products/POS and existing receipts."
+    },
+    {
+      "at": "2026-11-29T14:11:11.101290+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Ivory/copper v2 installed idle and hidden worker restarted. Actual installed renderer produced46s1080x1920 H264/AAC preview,3,988,548bytes with unchanged real cached voice/captions. Five motion tests passed; actual frame visually inspected. Download package deployed33449f34. No old story reposted; future08:00 not_tested."
+    },
+    {
+      "at": "2026-11-30T01:03:50.020370+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Integrated only future-news policy into current API-news; installed idle and deployed53fded84. Actual installed renderer55s/288realpoints/voice/photos verified. Future08:30 receipts not_tested; intraday drop detector remains off."
+    },
+    {
+      "at": "2026-11-30T01:04:21.019518+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner-approved Openverse and truthful gold charts integrated into current source; gold/products/POS protected."
+    },
+    {
+      "at": "2026-11-30T01:04:21.126655+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "89 related checks passed across final suite and added calendar cases; Cloudflare build success; old Remotion TS error remains."
+    },
+    {
+      "at": "2026-11-30T01:04:21.230779+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual installed renderer55s,288publicpoints,real cached HoaiMy voice and3stock scenes verified; sample not published."
+    },
+    {
+      "at": "2026-11-30T01:04:21.335635+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Installed idle,hidden worker online,deployed53fded84. Future08:30 receipts not_tested; detector off until permitted fresh intraday feed."
+    },
+    {
+      "at": "2026-11-30T01:54:43.755106+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner authorized quote repair and autonomous news recovery; gold/POS remain protected."
+    },
+    {
+      "at": "2026-11-30T02:08:37.366866+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "94 related tests and Cloudflare build passed; quote normalization and bounded semantic adjudication retain originals."
+    },
+    {
+      "at": "2026-11-30T02:08:37.502580+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Installed native worker autonomously rendered actual64s MP4; inspected chart/photo frames and ffprobe; five production receipts verified."
+    },
+    {
+      "at": "2026-11-30T02:08:37.645227+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Cloudflare deployment74e6cd14; actual publish job complete with website/Facebook/Instagram/Threads/YouTube receipts. TikTok consent unchanged."
+    },
+    {
+      "at": "2026-11-30T02:09:04.097937+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner-authorized quote repair; recorded contract and actual acceptance complete."
+    },
+    {
+      "at": "2026-11-30T09:40:26.082568+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "Publer TikTok source ready:117 fixture checks passed, final Cloudflare build passed; TikTok connected in actual Publer Free UI; API entitlement pending owner choice."
+    },
+    {
+      "at": "2026-11-30T09:40:53.029580+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner authorized supported publisher plus useful website traffic channels; cost and consent gates recorded."
+    },
+    {
+      "at": "2026-11-30T09:40:53.143006+00:00",
+      "stage": "demonstrate",
+      "status": "in_progress",
+      "note": "Actual Publer TikTok Connected and presets saved; Google consent/Pinterest signup and API Business pending."
+    },
+    {
+      "at": "2026-11-30T09:40:53.260656+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "117 checks and final Cloudflare build passed; provider remains inactive until actual API key and explicit owner enable."
+    },
+    {
+      "at": "2026-11-30T09:49:26.422939+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Owner declines paid Publer/trial. Stop paid setup; preserve existing workflows."
+    },
+    {
+      "at": "2026-11-30T09:49:26.550072+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "117 fixture tests and final Cloudflare build passed; source deployed inactive."
+    },
+    {
+      "at": "2026-11-30T09:49:26.656500+00:00",
+      "stage": "demonstrate",
+      "status": "not_tested",
+      "note": "TikTok Connected UI verified; real provider publishing not tested because owner declines paid API."
+    },
+    {
+      "at": "2026-11-30T09:49:26.775895+00:00",
+      "stage": "integrate",
+      "status": "blocked",
+      "note": "Inactive deployment healthy; Publer API is paid, owner declines. Billing confirmed Free, no order or credentials."
+    },
+    {
+      "at": "2026-11-30T10:10:48.393661+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "Executable newsroom8 categories, daily/weekly/event policy authorized; paid Publer remains stopped."
+    },
+    {
+      "at": "2026-11-30T10:10:48.511000+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "132 meaningful regression/SQLite fixture tests and final Cloudflare build passed."
+    },
+    {
+      "at": "2026-11-30T10:10:48.614863+00:00",
+      "stage": "demonstrate",
+      "status": "in_progress",
+      "note": "Real official BEA/Fed documents parsed; no public test post, future scheduled receipt not observed."
+    },
+    {
+      "at": "2026-11-30T10:10:48.720958+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Native2.2.1 responds; production existing news enabled, source ready for deployment."
+    },
+    {
+      "at": "2026-11-30T10:16:58.963068+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "Actual17:15 cron recognized gold-newsroom-v1,6 RSS, official Fed/BEA parsers and explicit BLS outage; no public test content."
+    },
+    {
+      "at": "2026-11-30T10:16:59.081859+00:00",
+      "stage": "integrate",
+      "status": "in_progress",
+      "note": "Deployed a97ffae1; healthy DB/files, native worker online. Rules run autonomously. BLS calendar unavailable and next real video receipt remain open."
+    },
+    {
+      "at": "2026-11-30T10:17:20.670281+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "132 regression tests passed; final42 news checks and Cloudflare build passed; evidence updated with live cron."
+    },
+    {
+      "at": "2026-12-01T00:40:53.429924+00:00",
+      "stage": "specify",
+      "status": "done",
+      "note": "News visual animation only; historical preview, protect gold/product/POS/receipts."
+    },
+    {
+      "at": "2026-12-01T00:40:53.545061+00:00",
+      "stage": "build",
+      "status": "done",
+      "note": "Layered renderer4.0;110 relevant checks passed including actual FFmpeg native-entry fixtures."
+    },
+    {
+      "at": "2026-12-01T00:40:53.657833+00:00",
+      "stage": "demonstrate",
+      "status": "done",
+      "note": "62.448s real-voice historical preview visually inspected; chart pixel progress and static header/split-photo checks passed."
+    },
+    {
+      "at": "2026-12-01T00:40:53.771865+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Two news renderer files installed idle; exact worker restarted healthy and heartbeat online; prior local claim timing restored. No republish."
+    }
+  ],
+  "updated_at": "2026-12-01T00:40:53.771865+00:00",
+  "goldSocialFormats": {
+    "status": "deployed_and_facebook_verified",
+    "policy": "gold-platform-v1",
+    "source": "docs/GOLD_PLATFORM_MEDIA_20261103.md",
+    "actualGoldWebsiteReceipt": "a7eff122222aa711d4fc6dbea81d0ede",
+    "pending": [
+      "YouTube/TikTok application configuration and OAuth",
+      "other social channels owner OAuth/selection"
+    ],
+    "at": "2026-11-03T08:44:34.257046+00:00",
+    "facebook": "OAuth connected, Tiệm Vàng Kim Bảo Lâm selected, receive new posts enabled",
+    "tests": 352,
+    "receipt": "docs/GOLD_PUBLISH_RECEIPT_20261103.json",
+    "facebookPostUrl": "https://www.facebook.com/122116788465441128/posts/122125776561441128",
+    "codeDeployment": {
+      "revision": "63ab93e2fd93964776e4ff4e3f846b1455e18254",
+      "status": "success",
+      "completedAt": "2026-11-03T08:42:34Z"
+    }
+  },
+  "identityOcr": {
+    "status": "installed_owner_card_confirmation_pending",
+    "scope": "CCCD transport only; business functions and data preserved",
+    "source": "docs/CCCD_QR_RECOVERY_20261103.md",
+    "installedArchiveSha256": "fbe8cf3b074dd6eafd22bb0e5dec4ecd27eb53f4fff9a0587c3c5ce829040d17",
+    "focusedTests": 9,
+    "nonpersonalImageProbeMs": 3420,
+    "totalDeadlineMs": 150000,
+    "normalPosRestartAt": "2026-11-03T21:39:13+07:00",
+    "customerCardTested": false,
+    "fullSuiteTests": 381,
+    "previousInstalledArchiveSha256": "be89f170bb585a8f1c86dbcb218a67dd44073e560ed537743d38da1333fa2974",
+    "requestDeadlineMs": 60000,
+    "nonpersonalProbeNote": "3420ms belongs to the earlier transport version; not a new real-card benchmark"
+  },
+  "identityAddress": {
+    "status": "installed_owner_card_confirmation_pending",
+    "catalogAsOf": "2026-11-03",
+    "source": "docs/CCCD_ADDRESS_CONVERSION_20261103.md",
+    "tests": 371,
+    "pureAddressFixtureMs": 3.2,
+    "browserFixtureVerified": true,
+    "realCustomerCardTested": false,
+    "financialFunctionsUnchanged": true,
+    "historicalRecordsWritten": false,
+    "autoLookupNetworkRequests": 0,
+    "installedArchiveSha256": "4b66e4f5fbf8a5bf24a6911b66bddce71c978db05ae1bd8b56744d2708c07e8b",
+    "normalPosRestartAt": "2026-11-03T20:14:17+07:00"
+  },
+  "identityRecovery": {
+    "status": "installed_owner_phone_confirmation_pending",
+    "source": "docs/CCCD_QR_RECOVERY_20261103.md",
+    "fullSuiteTests": 381,
+    "focusedCandidateTests": 11,
+    "browserFixture": "failure/retry,stop/retry,buy/sale/pawn,small QR in large image verified",
+    "actualRemoteAssets": {
+      "jsqr": 200,
+      "decoder": 200,
+      "disallowedConfig": 404
+    },
+    "financialChanges": false,
+    "privateCustomerDataSentByAgent": false,
+    "iPhoneLiveCameraTested": false,
+    "realCustomerCardTested": false,
+    "installedArchiveSha256": "fbe8cf3b074dd6eafd22bb0e5dec4ecd27eb53f4fff9a0587c3c5ce829040d17"
+  },
+  "identityCompact": {
+    "status": "installed",
+    "date": "2026-11-04",
+    "source": "docs/CCCD_NUT_GON_20261104.md",
+    "tests": 14,
+    "archiveSha256": "50175abd4c5a935cb081cf9cd283c7f6a32991a130f2e38c2603a4cba97e0c67",
+    "onlyPresentation": true,
+    "nativeVisualCheck": "not_tested",
+    "browserFixtureVerified": true,
+    "githubPush": "still awaiting explicit permission"
+  },
+  "goldDisplay": {
+    "status": "installed_physical_print_confirmation_pending",
+    "source": "docs/NHAN_VANG_999_9_20261104.md",
+    "tests": 381,
+    "scriptsCompared": 32,
+    "businessDataWritten": false,
+    "financialChanges": false,
+    "physicalPrintingTested": false,
+    "installedArchiveSha256": "cbe47b71b2fa0641f6caa8cac0ef3c7d6839a7bf30cc806434d2486df970497b"
+  },
+  "identityRetryTheme": {
+    "status": "installed",
+    "source": "docs/CCCD_NUT_DONG_BO_20261104.md",
+    "focusedTests": 13,
+    "installedArchiveSha256": "cbe47b71b2fa0641f6caa8cac0ef3c7d6839a7bf30cc806434d2486df970497b",
+    "normalReopenProcessId": 7672,
+    "readQueueUnchanged": true,
+    "businessDataWritten": false,
+    "browserFixtureVerified": true
+  },
+  "websiteRebuild": {
+    "status": "published",
+    "source": "docs/WEBSITE_RELEASE_20261109.md",
+    "verification": "docs/WEBSITE_RELEASE_VERIFICATION_20261109.json",
+    "productionDeployed": true,
+    "protectedCodeUnchanged": true,
+    "physicalPhoneTested": false,
+    "tests": 383,
+    "lighthouseLocalOnly": false,
+    "phonePreview": "http://192.168.1.9:18747/",
+    "pending": [
+      "Correct product photos linked to SKU and selected for featured display",
+      "Public GitHub source push requires separate explicit permission"
+    ],
+    "localPerformanceScores": {
+      "mobile": 100,
+      "desktop": 96
+    },
+    "localAccessibilityScores": {
+      "mobile": 100,
+      "desktop": 100
+    },
+    "reviewDate": "2026-11-09",
+    "ownerReleaseApproved": true,
+    "productionVersion": "2560a14a-74bd-42af-add7-12870ead30f4",
+    "previousProductionVersion": "38dbaf55-0975-420c-9da3-474a70f40e87",
+    "productionUrl": "https://tiemvangkimbaolam.id.vn/",
+    "productionPerformanceScores": {
+      "mobile": [
+        98,
+        100
+      ],
+      "desktop": [
+        95,
+        96
+      ]
+    },
+    "productionAccessibilityScore": 100,
+    "nextAction": "Website release is complete. Add verified product photos when owner provides them."
+  },
+  "pawnLostBusiness": {
+    "status": "installed",
+    "date": "2026-11-09",
+    "source": "docs/PAWN_LOST_BUSINESS_20261109.md",
+    "verification": "docs/PAWN_LOST_BUSINESS_VERIFICATION_20261109.json",
+    "installedArchiveSha256": "a283b192c2f14bf1e8150997c86a2a082d3268c677fd5b7d069b55f5b30b3aa9",
+    "changedFunctions": [
+      "pawnLostDocHtml"
+    ],
+    "newHelpers": [
+      "pawnLostBusinessInfo"
+    ],
+    "protectedRootFiles": 47,
+    "financialFunctionsUnchanged": true,
+    "businessRecordsWritten": false,
+    "websiteOrWorkerChanged": false,
+    "focusedTests": 10,
+    "physicalPrintingTested": false
+  },
+  "autopublishingRecovery": {
+    "status": "gold_restored_editorial_open",
+    "verification": "docs/AUTOPUBLISH_RECOVERY_VERIFICATION_20261109.json",
+    "report": "docs/AUTOPUBLISH_RECOVERY_20261109.md",
+    "goldPolicy": "latest-after-active",
+    "archivedUnstarted": 9,
+    "freshStory": "b019465c0ef52429b18b47e1ade9097e",
+    "editorial": {
+      "status": "open",
+      "storyId": "46b720c0febe67e4eb730a0dced02561",
+      "account": "gemini-832e87be",
+      "retainedImages": 1,
+      "pendingScene": 2,
+      "resubmitted": false,
+      "ownerChromeStatusRequested": true
+    },
+    "cloudflareVersion": "c309e037-3714-46ba-a99e-1cbf68d42489",
+    "tests": 402,
+    "next": "Verify fresh Facebook receipt and inspect owner-provided Gemini extension status; never resend unknown scene."
+  },
+  "productEditorialRecovery": {
+    "status": "repairs_deployed_acceptance_open",
+    "report": "docs/PRODUCT_EDITORIAL_RECOVERY_20261109.md",
+    "verification": "docs/PRODUCT_EDITORIAL_RECOVERY_VERIFICATION_20261109.json",
+    "cloudflareVersion": "504c440c-7469-46a5-9b0f-ee9b61629ec6",
+    "tests": 410,
+    "eligibleProducts": 0,
+    "heldPhotoSku": "KBL-KA96VM",
+    "editorialStillHeld": true,
+    "next": "Add original product photo matching SKU in POS; restore the retained Gemini Bủn conversation/login and reconcile scene2 before sending. Then verify actual receipts."
+  },
+  "socialChannelsRecovery": {
+    "status": "gold_posting_verified_on_instagram_and_threads",
+    "report": "docs/THREADS_INSTAGRAM_ACTIVATION_20261109.md",
+    "verification": "docs/THREADS_INSTAGRAM_VERIFICATION_20261109.json",
+    "cloudflareVersion": "466943d9-dd12-4da8-88cc-b30233271ff4",
+    "storyId": "40d94976434abbf5204d7d3899aed5f7",
+    "instagramUrl": "https://www.instagram.com/p/Dfg-_EeCkyd/",
+    "threadsUrl": "https://www.threads.com/@tiemvangkimbaolam.id.vn/post/Dfg_A1fiuEh",
+    "autoReceiveEnabled": true,
+    "productAndEditorialAcceptance": "still_open"
+  },
+  "allChannelAutomation": {
+    "status": "enabled_and_gold_preparation_verified",
+    "deployment": "b9dcff73-c4fd-4e0c-9686-e683a950578c",
+    "report": "docs/ALL_CHANNEL_AUTOMATION_20261109.md",
+    "verification": "docs/ALL_CHANNEL_AUTOMATION_VERIFICATION_20261109.json",
+    "actualGoldStoryId": "c62516542d12807c4c8edfdaea56cfc0",
+    "activeChannels": [
+      "facebook",
+      "instagram",
+      "threads"
+    ],
+    "waitingConnection": [
+      "youtube",
+      "telegram",
+      "zalo"
+    ],
+    "standbyVideoHash": "e71162f318e152677b1c3059ef9c761e3bed6cb221f11eca66dd3e64f9d65d3a",
+    "remainingInputs": [
+      "YouTube app configuration and authorized account",
+      "Telegram bot and permitted destination",
+      "Zalo application/OA with content rights",
+      "Correct original product photography for SKU",
+      "Retained Gemini editorial conversation or owner sign-in recovery",
+      "TikTok public-post audit verification and per-post owner confirmation (media domain verified)"
+    ],
+    "tikTokConsentFlow": "actual connection, auto-enrollment and creator/video preview verified; no individual post consent or receipt yet"
+  },
+  "tikTokConnection": {
+    "status": "connected_creator_preview_verified_waiting_per_post_consent",
+    "report": "docs/TIKTOK_CONNECTION_20261109.md",
+    "verification": "docs/TIKTOK_CONNECTION_VERIFICATION_20261109.json",
+    "deployment": "5b6a4dbe-4440-4ab3-8b34-026cc39038ef",
+    "appId": "7681206935328278549",
+    "callbackMode": "legacy-publisher",
+    "domainVerified": true,
+    "credentialsSavedEncrypted": true,
+    "actualConnection": true,
+    "next": "Preserve connection; expired owner-approved video was not uploaded. Future fresh TikTok posts still require individual privacy/consent. Other linked channels follow08:00/13:00/19:30; await actual future slot receipts.",
+    "connectionId": "70fdcf49ec7346aab86b8e78ed67fcc3",
+    "creatorUsername": "kim.bo.lm.tim.vng",
+    "actualPreviewDurationSeconds": 42,
+    "actualVideoReceipt": false
+  },
+  "publicationCadence": {
+    "status": "configured_and_live_watch_verified",
+    "report": "docs/PUBLICATION_CADENCE_20261109.md",
+    "verification": "docs/PUBLICATION_CADENCE_VERIFICATION_20261109.json",
+    "deployment": "8b96099f-e15e-4a05-b666-20981c1fcd25",
+    "goldSchedule": [
+      "08:00",
+      "13:00",
+      "19:30"
+    ],
+    "quoteFollowups": false,
+    "productCadence": "per-channel-daily",
+    "newsWatchMinutes": 5,
+    "newsDailyTime": "08:00",
+    "tests": 435,
+    "scheduledFutureReceipts": "not_tested",
+    "productPhotography": "still_missing",
+    "tikTokUnattendedConsent": false
+  },
+  "newsOpenverseIntegration": {
+    "actualPublicPricePoints": 288,
+    "priceDirection": 1,
+    "downloadedImages": 3,
+    "actualVoice": "vi-VN-HoaiMyNeural",
+    "width": 1080,
+    "height": 1920,
+    "duration": 55,
+    "bytes": 7490311,
+    "codecs": [
+      "h264",
+      "yuv420p",
+      "aac"
+    ],
+    "published": false,
+    "cloudflareVersion": "53fded84-e39a-4d12-8c9a-6478750e8915",
+    "installed": true,
+    "workerOnline": true,
+    "scheduledNewReceiptObserved": false,
+    "goldWorkflowModified": false,
+    "detectorEnabled": false
+  },
+  "newsQuoteRecovery": {
+    "status": "deployed_actual_video_and_five_receipts_verified",
+    "date": "2026-11-30",
+    "source": "docs/NEWS_QUOTE_RECOVERY_20261130.md",
+    "verification": "docs/NEWS_QUOTE_RECOVERY_VERIFICATION_20261130.json",
+    "cloudflareVersion": "74e6cd14-6c4b-4225-a58c-5c910702df76",
+    "storyId": "172d2aba18f4aa7b788919182cef4400",
+    "tests": 94,
+    "videoSeconds": 64,
+    "publishComplete": true,
+    "receiptPlatforms": [
+      "website",
+      "facebook",
+      "instagram",
+      "threads",
+      "youtube"
+    ],
+    "goldCodeChanged": false,
+    "posChanged": false,
+    "workerRestarted": false,
+    "thirdTextEditionCreated": false,
+    "firstRejectedReviewRetained": true
+  }
+}

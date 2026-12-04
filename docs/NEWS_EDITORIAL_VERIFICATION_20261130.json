@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-30",
+  "policy": "gold-newsroom-v1",
+  "status": "deployed_live_cron_confirmed_source_limit_open",
+  "tests": {
+    "regressionPassed": 132,
+    "lastExpiryGateTests": "passed",
+    "typecheck": "pre-existing windows/remotion/src/Root.tsx:7 TS2558 only; no new diagnostics",
+    "cloudflareBuild": "passed final build",
+    "finalTargetedRerunPassed": 42
+  },
+  "actualSourceChecks": {
+    "beaSchedule": "HTTP200; parsed national GDP and PCE on 2026-12-23, excluding county/state-only releases",
+    "beaRSS": "HTTP200 official linked apps.bea.gov/rss/rss.xml",
+    "fedSchedule": "HTTP200; 54 meeting events parsed including December2026",
+    "blsCalendar": "HTTP403 from this machine, source outage explicitly retained",
+    "tuoitreRSS": "HTTP200 text/xml, about42KB",
+    "vietnamnetRSS": "excluded: greater than bounded400KB feed allowance"
+  },
+  "beforeDeployProductionReadOnly": {
+    "newsPolicy": "api-local-news-v1",
+    "teamEnabled": true,
+    "autoResearch": true,
+    "publicationEnabled": true,
+    "cadence": "scheduled-and-events-v1",
+    "publerConfigs": 0,
+    "publerDeliveries": 0,
+    "recentWorldPoints": 26,
+    "rowsRead": 30,
+    "rowsWritten": 0
+  },
+  "nativeHealth": {
+    "protocol": "kbl-chrome-bridge-v1",
+    "release": "2.2.1",
+    "restarted": false
+  },
+  "protected": [
+    "gold cadence, price source and formulas",
+    "POS, product flow and data",
+    "connection secrets",
+    "old stories, leases, unknown results and receipts",
+    "Publer remains inactive, no paid service"
+  ],
+  "actualNewEditorialReceipt": null,
+  "actualNextSlotObserved": false,
+  "deployment": "a97ffae1-3aca-4547-82b1-da324df2be62",
+  "previousDeployment": "76293a2d-0c80-4ff3-8b32-005a169db9e8",
+  "sourceCommits": [
+    "952aded",
+    "da1a844"
+  ],
+  "productionHealth": {
+    "ok": true,
+    "database": true,
+    "files": true
+  },
+  "protectedFilesDiff": "gold.ts,publication-schedule.mjs,product-schedule.ts,windows/remotion,native-worker.ts unchanged from prior source",
+  "liveCron": {
+    "checkedAt": 1796033732750,
+    "editorialPolicy": "gold-newsroom-v1",
+    "status": "checked",
+    "schedule": {
+      "timezone": "Asia/Ho_Chi_Minh",
+      "daily": {
+        "prepare": "08:20",
+        "publish": "08:30"
+      },
+      "weekly": {
+        "day": "Chủ nhật",
+        "prepare": "17:50",
+        "publish": "18:00"
+      },
+      "watchMinutes": 5,
+      "calendarRefreshHours": 6,
+      "previewMinutes": 60,
+      "followupWindowHours": 2,
+      "maxNewStoriesPerDay": 6,
+      "maxBreakingPerDay": 3
+    },
+    "calendar": {
+      "checkedAt": 1796033732750,
+      "eventCount": 1,
+      "sources": [
+        {
+          "url": "https://www.bls.gov/schedule/news_release/bls.ics",
+          "ok": false,
+          "events": 0
+        },
+        {
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "ok": true,
+          "events": 54
+        },
+        {
+          "url": "https://www.bea.gov/news/schedule",
+          "ok": true,
+          "events": 2
+        }
+      ]
+    },
+    "feeds": [
+      {
+        "url": "https://vnexpress.net/rss/kinh-doanh.rss",
+        "items": 1,
+        "hash": "f027d195d0de58bd17c90fa0b3547e5e186a04b17df2fed9a5b64a43be191952",
+        "error": null
+      },
+      {
+        "url": "https://vnexpress.net/rss/the-gioi.rss",
+        "items": 0,
+        "hash": null,
+        "error": "Chưa đọc được RSS; giữ hàng đợi hiện có, không tạo tin từ lỗi nguồn."
+      },
+      {
+        "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+        "items": 0,
+        "hash": "710aaaee00a12cd4913a5a59d45f26a87b3767d200bf48eedf75b355687b4c77",
+        "error": null
+      },
+      {
+        "url": "https://www.bls.gov/feed/bls_latest.rss",
+        "items": 0,
+        "hash": null,
+        "error": "Chưa đọc được RSS; giữ hàng đợi hiện có, không tạo tin từ lỗi nguồn."
+      },
+      {
+        "url": "https://apps.bea.gov/rss/rss.xml",
+        "items": 0,
+        "hash": "db865f362a88434f8cbdafd6b946645637542cc549a2099d91cd43481c0fb2d2",
+        "error": null
+      },
+      {
+        "url": "https://tuoitre.vn/rss/kinh-doanh.rss",
+        "items": 1,
+        "hash": "bb4d3df7fde7bf6ac16fc929c92e519803450f093cc7bd6b3569630acdb7700b",
+        "error": null
+      }
+    ]
+  },
+  "publerAfterDeploy": {
+    "configs": 0,
+    "deliveries": 0
+  },
+  "remaining": [
+    "BLS official calendar/feed unavailable; no unverified upcoming CPI/jobs schedule",
+    "Next scheduled/event video and native receipts not observed in this maintenance turn"
+  ]
+}

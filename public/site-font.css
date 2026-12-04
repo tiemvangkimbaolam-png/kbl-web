@@ -1,0 +1,4 @@
+/* One family, matching the live “Bảng giá vàng hôm nay” heading. */
+:root{--font-site:Georgia,"Times New Roman",serif;--font-body:var(--font-site);--font-display:var(--font-site)}
+html,body{font-family:var(--font-site)}
+b,strong{font-weight:700}

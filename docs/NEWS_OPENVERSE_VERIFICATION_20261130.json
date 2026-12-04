@@ -1,0 +1,22 @@
+{
+  "actualPublicPricePoints": 288,
+  "priceDirection": 1,
+  "downloadedImages": 3,
+  "actualVoice": "vi-VN-HoaiMyNeural",
+  "width": 1080,
+  "height": 1920,
+  "duration": 55,
+  "bytes": 7490311,
+  "codecs": [
+    "h264",
+    "yuv420p",
+    "aac"
+  ],
+  "published": false,
+  "cloudflareVersion": "53fded84-e39a-4d12-8c9a-6478750e8915",
+  "installed": true,
+  "workerOnline": true,
+  "scheduledNewReceiptObserved": false,
+  "goldWorkflowModified": false,
+  "detectorEnabled": false
+}

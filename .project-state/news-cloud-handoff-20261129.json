@@ -1,0 +1,14 @@
+{
+  "authorizedBy": "Owner asks to automate approved Openverse news flow, use real gold charts for price narration, and work in cloud overnight.",
+  "destination": "chatgptWorkCloud",
+  "clientThreadId": "local-chatgpt:07275319-2b10-4b68-b891-ffa2e131b286",
+  "titleRequested": "Hoàn thiện tin vàng tự động: Openverse và biểu đồ đúng dữ liệu",
+  "creationToolSucceeded": true,
+  "cloudExecutionObserved": false,
+  "productionChangedThisTurn": false,
+  "implementedThisTurn": false,
+  "localCurrentBranch": "fix/news-local-20261129",
+  "remoteSourceKnownToLag": "origin/kbl-web-moi at 44c575e; cloud prompt explicitly warns that current API-news and renderer may be missing from GitHub.",
+  "cloudScope": ["Implement fresh licensed Openverse selection/download/cache/provenance", "Real time-aligned gold chart for gold-price narration; no invented curves", "Ivory/copper local video with voice, word subtitles, motion and transitions", "Daily08:30, weeklySunday18:00, major-event news with source/dedupe/budget gates", "Preserve gold/products/POS/auth/old jobs/receipts and TikTok consent", "Actual tests, sample and complete source package; distinguish deployment from implementation"],
+  "nextAction": "Cloud task must verify repository/source access and implement its assigned scope. Read actual cloud result before claiming production integration or deployment; local install still requires current-source comparison and idle-worker checks."
+}
