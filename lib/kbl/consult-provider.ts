@@ -4,12 +4,12 @@ import {geminiModels,invalidateGeminiModels} from './gemini-models';
 async function health(provider:string,status:number,model:string,ok:boolean){if(!(env as any).DB)return;try{await S.put('ai-provider-health',provider,{provider,status,model,ok,at:Date.now()});}catch{}}
 export function apiConsultReady(){const e=env as any;return !!(e.GROQ_API_KEY||e.GEMINI_API_KEY);}
 // Groq retires models on a schedule. The configured id goes first, then the
-// current production family, so a decommissioned default never disables chat.
-const GROQ_FALLBACKS=['openai/gpt-oss-120b','qwen/qwen3.6-27b','openai/gpt-oss-20b'];
+// current production family, so a decommissioned or rate-limited model never stalls chat.
+const GROQ_FALLBACKS=['llama-3.3-70b-versatile','openai/gpt-oss-120b','openai/gpt-oss-20b','llama-3.1-8b-instant'];
 function groqChain(configured:string){return [...new Set([configured,...GROQ_FALLBACKS])].filter(m=>/^[a-zA-Z0-9._/-]{3,80}$/.test(m));}
-const RETRY_MODEL=[400,404,410];
+const RETRY_MODEL=[400,404,410,429,500,502,503];
 export async function consultProvider(prompt:string,fetcher:typeof fetch=fetch){
- const e=env as any,groqModels=groqChain(e.GROQ_CHAT_MODEL||'openai/gpt-oss-120b');
+ const e=env as any,groqModels=groqChain(e.GROQ_CHAT_MODEL||'llama-3.3-70b-versatile');
  if(e.GROQ_API_KEY)for(const model of groqModels){
   try{
    const reasoning=/gpt-oss/i.test(model);

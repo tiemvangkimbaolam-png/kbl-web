@@ -4,7 +4,7 @@ import * as S from './store';
 const family=(identity:string)=>identity.replace(/(gemini-\d+(?:\.\d+)?-(?:flash-lite|flash|pro)).*$/,'$1');
 export async function newsTargets(exclude?:string,failed:string[]=[]){
  const e=env as any,gemini=(await geminiModels(false,fetch,200)).filter(model=>!/(tts|audio|image|live|embedding)/i.test(model)).sort((a,b)=>Number(/flash/.test(b))-Number(/flash/.test(a))).map(model=>({provider:'gemini',model,identity:'news-api:gemini:'+model}));
- const groq=e.GROQ_API_KEY?[...new Set([e.GROQ_CHAT_MODEL||'openai/gpt-oss-120b','openai/gpt-oss-20b'])].map((model:any)=>({provider:'groq',model,identity:'news-api:groq:'+model})):[];
+ const groq=e.GROQ_API_KEY?[...new Set([e.GROQ_CHAT_MODEL||'llama-3.3-70b-versatile','llama-3.3-70b-versatile','openai/gpt-oss-120b','openai/gpt-oss-20b'])].map((model:any)=>({provider:'groq',model,identity:'news-api:groq:'+model})):[];
  return [...gemini.slice(0,4),...groq,...gemini.slice(4)].filter(t=>(!exclude||family(t.identity)!==family(exclude))&&!failed.some(f=>family(f)===family(t.identity))).sort((a,b)=>exclude?Number(a.provider==='gemini')-Number(b.provider==='gemini'):0).slice(0,6);
 }
 export async function callNewsJSON(target:any,prompt:string,schema:any){

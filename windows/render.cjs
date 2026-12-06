@@ -174,13 +174,47 @@ async function render({ job, lease, bridge, config, workDir }) {
         throw Error('Giọng đọc phải dài 10–150 giây.');
     fs.copyFileSync(speech.file, path.join(dir, 'voice.mp3'));
     fs.writeFileSync(path.join(dir, 'captions.srt'), srt(speech.timings), 'utf8');
-    let ass = captions.ass(speech.timings, duration, false);
-    if (process.platform === 'win32')
-        ass = ass.replace(/DejaVu Sans/g, 'Arial');
-    if (snapshotCards) ass = ass.replace(/^Style: News,.*$/m, 'Style: News,Arial,42,&H002D4D9B,&H00432C10,&H00FBFDFF,&HFFFBFDFF,1,0,0,0,100,100,0,0,1,0,0,2,80,80,142,1');
-    if (apiNews) ass = ass.replace(/^Style: News,.*$/m, require('./news-motion.cjs').CAPTION_STYLE);
-    if (newsPrepared) ass = ass.replace(/^Style: News,.*$/m, require('./news-motion-data.cjs').CAPTION_STYLE);
-    fs.writeFileSync(path.join(dir, 'captions.ass'), ass, 'utf8');
+    const isLuxuryCardVideo = snapshotCards && !apiNews && !isGuide;
+    if (isLuxuryCardVideo) {
+        const fontsDir = path.join(dir, 'card-fonts');
+        fs.mkdirSync(fontsDir, { recursive: true });
+        for (const f of ['BeVietnamPro-Regular.ttf', 'BeVietnamPro-Bold.ttf']) {
+            fs.copyFileSync(path.join(__dirname, 'card-assets', f), path.join(fontsDir, f));
+        }
+        const pages = []; let page = [], chars = 0;
+        for (const w of speech.timings) {
+            const t = String(w.text || '').trim(); if (!t) continue;
+            const prevSentence = page.length && /[.!?:;]$/.test(page[page.length - 1].text);
+            const prevClause = page.length >= 4 && /[,]$/.test(page[page.length - 1].text);
+            if (page.length && (chars + t.length > 42 || page.length >= 9 || prevSentence || prevClause)) { pages.push(page); page = []; chars = 0; }
+            page.push({ text: t, start: Number(w.start), end: Number(w.end) }); chars += t.length + 1;
+        }
+        if (page.length) pages.push(page);
+        const fmtT = s => { const cs = Math.round(Math.max(0, s) * 100); return Math.floor(cs / 360000) + ':' + String(Math.floor(cs / 6000) % 60).padStart(2, '0') + ':' + String(Math.floor(cs / 100) % 60).padStart(2, '0') + '.' + String(cs % 100).padStart(2, '0'); };
+        const cleanAss = s => String(s).replace(/[\\{}]/g, '');
+        const assHead = [
+            '[Script Info]', 'ScriptType: v4.00+', 'PlayResX: 1080', 'PlayResY: 1920', 'WrapStyle: 0', 'ScaledBorderAndShadow: yes', '',
+            '[V4+ Styles]',
+            'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+            'Style: KblCardSub,Be Vietnam Pro,48,&H008AE2FF,&H00F8FDFF,&H000F0722,&H800F0722,1,0,0,0,100,100,0.4,0,1,3.2,1.6,5,86,86,40,1',
+            '', '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
+        ].join('\n') + '\n';
+        const assEvents = pages.map((p, i) => {
+            const start = p[0].start, end = Math.min(duration, pages[i + 1]?.[0].start ?? (p[p.length - 1].end + 0.45));
+            const splitIdx = p.map(x => x.text).join(' ').length > 22 && p.length >= 4 ? Math.ceil(p.length / 2) : -1;
+            const text = p.map((w, j) => { const durCs = Math.max(1, Math.round(((p[j + 1]?.start ?? w.end) - w.start) * 100)); return `${j === splitIdx ? '\\N' : (j > 0 ? ' ' : '')}{\\kf${durCs}}${cleanAss(w.text)}`; }).join('');
+            return `Dialogue: 0,${fmtT(start)},${fmtT(end)},KblCardSub,,0,0,0,,{\\an5\\pos(540,1395)\\fad(60,60)}${text}`;
+        });
+        fs.writeFileSync(path.join(dir, 'captions.ass'), assHead + assEvents.join('\n') + '\n', 'utf8');
+    } else {
+        let ass = captions.ass(speech.timings, duration, false);
+        if (process.platform === 'win32')
+            ass = ass.replace(/DejaVu Sans/g, 'Arial');
+        if (snapshotCards) ass = ass.replace(/^Style: News,.*$/m, 'Style: News,Arial,42,&H002D4D9B,&H00432C10,&H00FBFDFF,&HFFFBFDFF,1,0,0,0,100,100,0,0,1,0,0,2,80,80,142,1');
+        if (apiNews) ass = ass.replace(/^Style: News,.*$/m, require('./news-motion.cjs').CAPTION_STYLE);
+        if (newsPrepared) ass = ass.replace(/^Style: News,.*$/m, require('./news-motion-data.cjs').CAPTION_STYLE);
+        fs.writeFileSync(path.join(dir, 'captions.ass'), ass, 'utf8');
+    }
     const output = path.join(dir, 'video.mp4'), receiptFile = path.join(dir, 'render-receipt.json'), half = duration / images.length;
     const building = path.join(dir, renderer === 'remotion' ? 'video.remotion.mp4' : 'video.building.mp4');
     const fileHash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -208,6 +242,26 @@ async function render({ job, lease, bridge, config, workDir }) {
         } else if (apiNews) {
             if(newsPrepared)await require('./news-motion-data.cjs').render({dir,ffmpeg:tools.ffmpeg,run,write,timings:speech.timings,duration,at:job.context.story.editionAt,...newsPrepared});
             else await require('./news-motion.cjs').render({ dir, ffmpeg: tools.ffmpeg, run, write, timings: speech.timings, duration, at: job.context.story.editionAt });
+        } else if (isLuxuryCardVideo) {
+            const fps = 24, fadeDur = 0.45, n = sceneFiles.length, totalSec = duration.toFixed(3);
+            const ffInputs = [], parts = [];
+            for (let i = 0; i < n; i++) {
+                const seg = i === n - 1 ? (duration - i * half) + 0.6 : half + fadeDur;
+                ffInputs.push('-loop', '1', '-framerate', String(fps), '-t', seg.toFixed(3), '-i', sceneFiles[i]);
+                parts.push(`[${i}:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:0xfffdf7,format=yuv420p,setsar=1[v${i}]`);
+            }
+            ffInputs.push('-i', 'voice.mp3');
+            let prev = 'v0';
+            for (let i = 1; i < n; i++) {
+                const next = `xf${i}`, offset = Math.max(0.2, i * half - fadeDur * 0.5).toFixed(3);
+                parts.push(`[${prev}][v${i}]xfade=transition=${i % 2 === 1 ? 'smoothleft' : 'fade'}:duration=${fadeDur}:offset=${offset}[${next}]`);
+                prev = next;
+            }
+            parts.push(`[${prev}]drawbox=x=56:y=240:w=968:h=6:color=0xd4a44a@0.32:t=fill,drawbox=x=52:y=1300:w=976:h=190:color=0x4a0e16@0.92:t=fill,drawbox=x=52:y=1300:w=976:h=190:color=0xe8bd68@0.88:t=3[vpill]`);
+            parts.push(`color=c=0x7a1822:s=72x6:r=${fps}:d=${totalSec}[prog]`);
+            parts.push(`[vpill][prog]overlay=x='56+896*clip(t/${totalSec},0,1)':y=240:shortest=1[vprog]`);
+            parts.push(`[vprog]subtitles=filename=captions.ass:fontsdir=card-fonts[v]`);
+            await run(tools.ffmpeg, ['-y', '-nostdin', ...ffInputs, '-filter_complex', parts.join(';'), '-map', '[v]', '-map', n + ':a', '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast', '-crf', '21', '-maxrate', '1800k', '-bufsize', '3600k', '-c:a', 'aac', '-b:a', '128k', '-pix_fmt', 'yuv420p', '-af', 'apad', '-t', totalSec, '-movflags', '+faststart', 'video.building.mp4'], dir);
         } else {
             const filter = portraitFilter(images.length, snapshotCards) + ',subtitles=captions.ass[v]';
             await run(tools.ffmpeg, ['-y', '-nostdin', ...sceneFiles.flatMap(file=>['-loop','1','-t',String(half),'-i',file]), '-i', 'voice.mp3', '-filter_complex', filter, '-map', '[v]', '-map', images.length+':a', '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast', '-crf', '25', '-maxrate', '1200k', '-bufsize', '2400k', '-c:a', 'aac', '-b:a', '128k', '-pix_fmt', 'yuv420p', '-af', 'apad', '-t', String(duration), '-movflags', '+faststart', 'video.building.mp4'], dir);
