@@ -100,7 +100,7 @@ export async function processApiNews(sourceSnapshot:(url:string)=>Promise<any>){
  const job=rows.find(j=>j.status==='queued'&&['research','write','review'].includes(j.stage));if(!job)return;
  const retry=await S.get('news-api-retry',job.id);if(retry?.nextAt>at)return;
  if(job.stage==='research'){
-  const pool=await S.get('news-source-pool','main'),items=(pool?.items||[]).filter((i:any)=>at-i.publishedAt<=(story.newsMode==='weekly-outlook'?7*86400000:86400000)&&i.publishedAt<=at+60000);
+  const pool=await S.get('news-source-pool','main'),items=(pool?.items||[]).filter((i:any)=>{try{sourceURL(i.url);}catch{return false;}return at-i.publishedAt<=(story.newsMode==='weekly-outlook'?7*86400000:86400000)&&i.publishedAt<=at+60000;});
   const leadUrls=[story.sourceUrl,...(story.newsLeadUrls||[])].filter(Boolean),ordered=[...items.filter((i:any)=>leadUrls.includes(i.url)),...items.filter((i:any)=>!leadUrls.includes(i.url))];
   const evidence:any[]=[];
   for(const i of ordered.slice(0,5)){try{const result=await sourceSnapshot(sourceURL(i.url));evidence.push({...result,title:i.title,publishedAt:new Date(i.publishedAt).toISOString(),dateSource:'publisher-rss'});}catch{}if(evidence.length===3)break;}

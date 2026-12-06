@@ -27,8 +27,8 @@ test('rotating products use a stable seven-day cycle and only one 10am channel',
  assert.equal(new Set(Array.from({length:7},(_,i)=>productDue(cfg,at+2*3600000+i*86400000).platform)).size,7);assert.equal(productDue(cfg,at+3600000),null);
 });
 test('feed leads reject stale/future/host-injected/nonmarket items and unsafe XML',()=>{
- const rows=mod.newsFeedItems(xml([{title:'Gold fixture',url:'https://vnexpress.net/gold-fixture.html?utm_source=x'},{title:'Gold fixture',url:'https://evil.example/x'},{title:'Sports fixture',url:'https://vnexpress.net/sports.html'},{title:'Gold old',url:'https://vnexpress.net/old.html',date:at-86400001},{title:'Gold future',url:'https://vnexpress.net/future.html',date:at+3600000}]),at);
- assert.equal(rows.length,1);assert.equal(rows[0].url,'https://vnexpress.net/gold-fixture.html');assert.throws(()=>mod.newsFeedItems('<!DOCTYPE x><rss/>',at));
+ const rows=mod.newsFeedItems(xml([{title:'Gold fixture',url:'https://www.cnbc.com/gold-fixture.html?utm_source=x'},{title:'Gold fixture',url:'https://evil.example/x'},{title:'Gold VN press blocked',url:'https://vnexpress.net/gold-blocked.html'},{title:'Sports fixture',url:'https://www.cnbc.com/sports.html'},{title:'Gold old',url:'https://www.cnbc.com/old.html',date:at-86400001},{title:'Gold future',url:'https://www.cnbc.com/future.html',date:at+3600000}]),at);
+ assert.equal(rows.length,1);assert.equal(rows[0].url,'https://www.cnbc.com/gold-fixture.html');assert.throws(()=>mod.newsFeedItems('<!DOCTYPE x><rss/>',at));
 });
 test('daily08 summary is idempotent, market leads dedupe across all feeds, no synthetic hourly stories',async()=>{
  globalThis.fetch=async()=>new Response(xml([{title:'Fed interest rate fixture',url:'https://www.federalreserve.gov/newsevents/pressreleases/fixture.htm'}]),{headers:{'content-type':'application/rss+xml'}});
@@ -38,6 +38,6 @@ test('daily08 summary is idempotent, market leads dedupe across all feeds, no sy
 });
 test('source outages do not become articles, event cap is three per hour and old feed entries never trigger urgent news',async()=>{
  await mod.scheduleNews(at+3600000);assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,0);
- globalThis.fetch=async()=>new Response(xml(Array.from({length:8},(_,i)=>({title:'Gold market fixture'+i,url:'https://vnexpress.net/fixture-'+i+'.html',date:at+3900000}))),{headers:{'content-type':'text/xml'}});
+ globalThis.fetch=async()=>new Response(xml(Array.from({length:8},(_,i)=>({title:'Gold market fixture'+i,url:'https://www.cnbc.com/fixture-'+i+'.html',date:at+3900000}))),{headers:{'content-type':'text/xml'}});
  await mod.scheduleNews(at+3900000);assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,3);
 });

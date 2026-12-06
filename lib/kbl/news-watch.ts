@@ -7,15 +7,20 @@ import {NEWS_VISUAL_POLICY} from './news-visual-core.mjs';
 import {parseBls,parseFed,parseBea} from './news-calendar.mjs';
 import {NEWS_EDITORIAL_POLICY,NEWS_EDITORIAL_SCHEDULE,NEWS_CATEGORIES,editorialBrief,editorialImpact,EVENT_TYPES,officialReleaseFor,priceShock} from './news-editorial.mjs';
 const eventType=(key:string):{name:string,host:string,release:RegExp}|undefined=>(EVENT_TYPES as Record<string,{name:string,host:string,release:RegExp}>)[key];
-// Fixed public RSS sources. Items are leads, never approved article evidence.
+// Fixed public international official & global financial RSS sources (no Vietnamese press).
+// Items are leads, never approved article evidence.
 export const NEWS_FEEDS=[
- 'https://vnexpress.net/rss/kinh-doanh.rss',
- 'https://vnexpress.net/rss/the-gioi.rss',
  'https://www.federalreserve.gov/feeds/press_monetary.xml',
  'https://www.bls.gov/feed/bls_latest.rss',
  'https://apps.bea.gov/rss/rss.xml',
- 'https://tuoitre.vn/rss/kinh-doanh.rss'
+ 'https://www.ecb.europa.eu/rss/press.html',
+ 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664',
+ 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362',
+ 'https://feeds.bbci.co.uk/news/business/rss.xml',
+ 'https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6936',
+ 'https://www.aljazeera.com/xml/rss/all.xml'
 ];
+const allowedLeadUrl=(u:string)=>{try{sourceURL(u);return true;}catch{return false;}};
 const plain=(s:string)=>s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/\s+/g,' ').trim();
 const tag=(s:string,n:string)=>{const m=s.match(new RegExp('<'+n+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+n+'>','i'));return m?plain(m[1]):'';};
 export const impactKey=editorialImpact;
@@ -60,7 +65,7 @@ export async function scheduleNews(at=Date.now()){
  if(!locked)return {daily,duplicate:true};
  const results=await Promise.all(NEWS_FEEDS.map(async url=>{try{const xml=await readFeed(url);return {url,items:newsFeedItems(xml,at),hash:await S.sha(xml),error:null};}catch{return {url,items:[],hash:null,error:'Chưa đọc được RSS; giữ hàng đợi hiện có, không tạo tin từ lỗi nguồn.'};}}));
  const verifiedPool:Array<{title:string,url:string,publishedAt:number,description:string}>=sourcePool(results.flatMap(r=>r.items),at);
- if(api){const old=await S.get('news-source-pool','main');const combined=[...verifiedPool,...(old?.items||[])].filter(i=>at-i.publishedAt<=7*86400000&&i.publishedAt<=at).filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i).sort((a,b)=>b.publishedAt-a.publishedAt).slice(0,80);await S.put('news-source-pool','main',{items:combined,at});}
+ if(api){const old=await S.get('news-source-pool','main');const combined=[...verifiedPool,...(old?.items||[])].filter(i=>allowedLeadUrl(i.url)&&at-i.publishedAt<=7*86400000&&i.publishedAt<=at).filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i).sort((a,b)=>b.publishedAt-a.publishedAt).slice(0,80);await S.put('news-source-pool','main',{items:combined,at});}
  let calendar:any=api?await S.get('news-event-calendar','main'):null;
  if(api&&(!calendar||calendar.policy!==NEWS_EDITORIAL_POLICY||at-calendar.checkedAt>6*3600000)){
   const urls=['https://www.bls.gov/schedule/news_release/bls.ics','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm','https://www.bea.gov/news/schedule'],parsers=[parseBls,parseFed,parseBea];

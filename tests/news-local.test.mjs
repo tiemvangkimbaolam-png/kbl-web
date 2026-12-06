@@ -6,7 +6,7 @@ import {captionFor} from '../lib/kbl/social-caption.mjs';
 import {NEWS_EDITORIAL_POLICY,editorialBrief} from '../lib/kbl/news-editorial.mjs';
 const {build}=createRequire(fs.realpathSync('node_modules/wrangler/package.json'))('esbuild'),env={};let N,P,W,O,M,db;
 const realFetch=fetch,realNow=Date.now,at=Date.parse('2026-11-29T02:00:00Z');
-const u1='https://vnexpress.net/gia-vang-fixture-123.html',u2='https://vnexpress.net/lai-suat-fixture-456.html';
+const u1='https://www.cnbc.com/gia-vang-fixture-123.html',u2='https://www.bbc.co.uk/news/lai-suat-fixture-456';
 const fact1='Thị trường vàng trong bản kiểm thử đang theo dõi diễn biến lãi suất.',fact2='Nhà đầu tư trong bản kiểm thử chờ thêm tín hiệu từ dữ liệu kinh tế.';
 const evidence=[{url:u1,text:fact1.repeat(15),title:'Giá vàng fixture',publishedAt:new Date(at-60000).toISOString()},{url:u2,text:fact2.repeat(15),title:'Lãi suất fixture',publishedAt:new Date(at-120000).toISOString()}];
 const draft=()=>({headline:'Tin thị trường vàng dùng riêng cho kiểm thử',summary:(fact1+' '+fact2+' ').repeat(2),script:'Kim Bảo Lâm cập nhật tin thị trường vàng. '+(fact1+' '+fact2+' ').repeat(4)+'Thông tin tham khảo, không phải khuyến nghị đầu tư.',claims:[{fact:fact1,quote:fact1,sourceUrl:u1},{fact:fact2,quote:fact2,sourceUrl:u2}]});
@@ -52,7 +52,7 @@ test('fresh continuous price history creates one bounded signal, later tick does
 test('daily caps block excess editions without removing queued work and breaking cap does not consume morning slot',async()=>{
  await N.enableNewsAutomation();db.prepare("UPDATE records SET data=json_set(data,'$.newsAutomationEnabledAt',1) WHERE kind='settings' AND id='main'").run();for(let i=0;i<3;i++)seed('story','breaking-'+i,{newsPolicy:NEWS_LOCAL_POLICY,newsEditorialPolicy:NEWS_EDITORIAL_POLICY,newsMode:'market-impact',status:'blocked'});
  const rss=host=>'<rss><item><title>Giá vàng lao dốc sau tin thị trường</title><link>https://'+host+'/gold-fixture.html</link><pubDate>'+new Date(at-1000).toUTCString()+'</pubDate></item></rss>';
- globalThis.fetch=async u=>new Response(rss(String(u).includes('tuoitre')?'tuoitre.vn':'vnexpress.net'),{headers:{'content-type':'application/xml'}});await W.scheduleNews(at);assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,3);
+ globalThis.fetch=async u=>new Response(rss(String(u).includes('bbci')?'www.bbc.co.uk':'www.cnbc.com'),{headers:{'content-type':'application/xml'}});await W.scheduleNews(at);assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,3);
  globalThis.fetch=async()=>new Response('<rss></rss>',{headers:{'content-type':'application/xml'}});await W.scheduleNews(Date.parse('2026-11-29T01:20:00Z'));assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,4);
  for(let i=0;i<2;i++)seed('story','scheduled-'+i,{newsPolicy:NEWS_LOCAL_POLICY,newsEditorialPolicy:NEWS_EDITORIAL_POLICY,newsMode:'event-preview',status:'working'});await W.scheduleNews(Date.parse('2026-11-29T10:50:00Z'));assert.equal(db.prepare("SELECT COUNT(*) n FROM records WHERE kind='story'").get().n,6);assert.equal(stored('story','breaking-0').status,'blocked');
 });

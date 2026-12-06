@@ -2,7 +2,7 @@ import {test} from 'node:test';import assert from 'node:assert/strict';import {c
 import {priceReference,withPriceReference,validateNewsVisualResult} from '../lib/kbl/news-visual-core.mjs';
 import {composeNewsDraft}from'../lib/kbl/news-local-core.mjs';
 const require=createRequire(import.meta.url),I=require('../windows/news-integrated.cjs'),M=require('../windows/news/media.cjs');
-const at=Date.parse('2026-11-30T01:20:00Z'),u='https://vnexpress.net/test-fixture.html',v='https://www.bls.gov/test-fixture.htm';
+const at=Date.parse('2026-11-30T01:20:00Z'),u='https://www.cnbc.com/test-fixture.html',v='https://www.bls.gov/test-fixture.htm';
 const records=Array.from({length:289},(_,i)=>({at:at-86400000+i*300000,xauUsd:4000-i*.2,source:'https://giavang.org/the-gioi/'}));
 const c1={fact:'Lãi suất và dữ liệu việc làm là các yếu tố thị trường đang tiếp tục theo dõi.',sourceUrl:u,quote:'Lãi suất và dữ liệu việc làm là các yếu tố thị trường đang tiếp tục theo dõi.'};
 const c2={fact:'Sự kiện kinh tế tiếp theo được theo dõi theo lịch công bố từ nguồn chính thức.',sourceUrl:v,quote:'Sự kiện kinh tế tiếp theo được theo dõi theo lịch công bố từ nguồn chính thức.'};
