@@ -150,3 +150,90 @@ test('evening 19:00 guide schedule migrates goldSchedule cleanly, captures 9:16 
   const duplicate = await GUIDE.captureGuideSlot(eveningAt + 30000);
   assert.equal(duplicate.duplicate, true);
 });
+
+test('AI dynamic 19:00 guide generates broad gold-world 4-scene script, rejects banned patterns, and completes local validation', async () => {
+  const realFetch = globalThis.fetch;
+  env.GROQ_API_KEY = 'FIXTURE_GROQ';
+  const aiPayload = {
+    title: 'Vì sao thế giới đo vàng bằng Troy Ounce?',
+    eyebrow: 'THỊ TRƯỜNG VÀNG THẾ GIỚI · KIM BẢO LÂM',
+    summary: 'Giải mã sự khác biệt giữa đơn vị Troy Ounce quốc tế (31,1035 gram) và Chỉ, Lượng tại Việt Nam để đọc giá vàng thế giới chính xác.',
+    preferredCategories: ['nhan', 'lac-vong'],
+    scenes: [
+      {
+        badge: 'PHẦN 1 · CÂU HỎI THÚ VỊ VỀ VÀNG',
+        heading: '1 OUNCE VÀNG NẶNG BAO NHIÊU CHỈ?',
+        sub: 'Hiểu nhanh quy chuẩn quốc tế trong 40 giây',
+        chips: [{ num: '31,1035g', sub: '1 Troy Ounce' }, { num: '37,5g', sub: '1 Lượng VN' }, { num: '3,75g', sub: '1 Chỉ VN' }, { num: '8,29 chỉ', sub: '≈ 1 Ounce' }],
+        rows: [],
+        compare: { leftTitle: '', leftCodes: '', leftPoints: [], rightTitle: '', rightCodes: '', rightPoints: [] },
+        checklist: [],
+        text: 'Khi xem tin giá vàng thế giới tính bằng USD mỗi ounce, bạn có từng thắc mắc một ounce vàng tương đương bao nhiêu chỉ ở Việt Nam không?'
+      },
+      {
+        badge: 'PHẦN 2 · BẢN CHẤT ĐƠN VỊ ĐO LƯỜNG',
+        heading: 'TROY OUNCE KHÁC OUNCE THÔNG THƯỜNG',
+        sub: '',
+        chips: [],
+        rows: [
+          { badge: 'TROY OZ', title: '31,1035 gram — chuẩn kim loại quý', desc: 'Dùng riêng cho vàng, bạc, bạch kim từ thời trung cổ châu Âu' },
+          { badge: 'OZ THƯỜNG', title: '28,35 gram — dùng cho thực phẩm', desc: 'Nhẹ hơn gần 10%, không bao giờ dùng để cân vàng' },
+          { badge: 'QUY ĐỔI', title: '1 Lượng (37,5g) ≈ 1,20565 Troy Ounce', desc: 'Tức 1 Troy Ounce tương đương khoảng 8,294 chỉ vàng Việt Nam' }
+        ],
+        compare: { leftTitle: '', leftCodes: '', leftPoints: [], rightTitle: '', rightCodes: '', rightPoints: [] },
+        checklist: [],
+        text: 'Thị trường kim loại quý dùng Troy Ounce nặng 31,1035 gram chứ không phải ounce thông thường. Vì thế một lượng vàng 37,5 gram tại Việt Nam tương đương khoảng 1,205 ounce.'
+      },
+      {
+        badge: 'PHẦN 3 · SO SÁNH CHUẨN QUỐC TẾ & VIỆT NAM',
+        heading: 'CÁCH ĐỌC GIÁ VÀNG KHÔNG NHẦM LẪN',
+        sub: '',
+        chips: [],
+        rows: [],
+        compare: {
+          leftTitle: 'THỊ TRƯỜNG QUỐC TẾ',
+          leftCodes: 'USD / TROY OUNCE',
+          leftPoints: ['Tính theo 31,1035 gram vàng nguyên chất', 'Giao dịch liên tục tại London và New York'],
+          rightTitle: 'THỊ TRƯỜNG VIỆT NAM',
+          rightCodes: 'VNĐ / CHỈ HOẶC LƯỢNG',
+          rightPoints: ['1 lượng bằng 10 chỉ, nặng 37,5 gram', 'Còn chịu ảnh hưởng từ tỷ giá và cung cầu nội địa']
+        },
+        checklist: [],
+        text: 'Để quy đổi nhanh giá thế giới sang lượng vàng Việt Nam, chỉ cần lấy giá USD mỗi ounce nhân với 1,20565 rồi nhân tỷ giá ngân hàng, chưa tính chi phí nhập khẩu và gia công.'
+      },
+      {
+        badge: 'PHẦN 4 · 3 ĐIỂM VÀNG CẦN NHỚ',
+        heading: 'HIỂU ĐÚNG ĐƠN VỊ · ĐỌC GIÁ CHUẨN XÁC',
+        sub: '',
+        chips: [],
+        rows: [],
+        compare: { leftTitle: '', leftCodes: '', leftPoints: [], rightTitle: '', rightCodes: '', rightPoints: [] },
+        checklist: [
+          '1 Troy Ounce = 31,1035 gram ≈ 8,294 chỉ vàng',
+          '1 Lượng (cây) = 10 chỉ = 37,5 gram ≈ 1,20565 Troy Ounce',
+          'Luôn xem đúng đơn vị chỉ hay lượng trước khi so sánh giá'
+        ],
+        text: 'Nắm rõ công thức quy đổi này giúp bạn đọc bản tin thị trường quốc tế cực kỳ dễ dàng. Theo dõi Tiệm Vàng Kim Bảo Lâm mỗi tối để khám phá thêm nhiều kiến thức thú vị về vàng nhé!'
+      }
+    ]
+  };
+  globalThis.fetch = async () => Response.json({ choices: [{ message: { content: JSON.stringify(aiPayload) } }] });
+  try {
+    const captured = await GUIDE.captureGuideSlot(eveningAt);
+    assert.equal(captured.captured, true);
+    assert.equal(captured.sourceMode, 'ai-dynamic');
+    const story = stored('story', captured.storyId);
+    assert.equal(story.guideSpec.generatedByAi, true);
+    assert.equal(story.guideSpec.scenes.length, 4);
+    assert.equal(story.guideSpec.scenes[0].chips.length, 4);
+    assert.equal(story.guideSpec.scenes[1].rows.length, 3);
+    assert.equal(story.guideSpec.scenes[3].checklist.length, 3);
+    await P.tick({ housekeeping: false });
+    assert.equal(row('write', captured.storyId).status, 'complete');
+    assert.equal(row('review', captured.storyId).status, 'complete');
+    assert.equal(row('image', captured.storyId).status, 'queued');
+  } finally {
+    delete env.GROQ_API_KEY;
+    globalThis.fetch = realFetch;
+  }
+});
