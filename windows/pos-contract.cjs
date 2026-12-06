@@ -19,13 +19,20 @@ function prices(input) {
   }
   if (!result.length) bad('Không có giá POS hợp lệ.'); return { values, rows: result };
 }
+const EXTRA_GOLD_FACTOR = { '999.0': 9990, '999': 9990, '995': 9950, '990': 9900, '680': 6800 };
+function fallbackPurityRate(purity, priceValues) {
+  const direct = priceValues['price_sell_' + purity];
+  if (direct) return direct;
+  const base = Number(priceValues.price_sell_9999 || 0), factor = EXTRA_GOLD_FACTOR[purity];
+  return base > 0 && factor ? Math.round((base * factor / 9999) / 10000) * 10000 : 0;
+}
 function inventory(input, priceValues = {}) {
   if (input?.mode !== 'snapshot') bad('Chỉ nhận bản chụp kho đầy đủ.');
   if (!Array.isArray(input.inventory)) bad('Bản chụp POS vượt hạn mức hoặc thiếu danh sách.');
   const eligible = input.inventory.filter(p => p && p.webSyncReady !== false);
   return unique(rows(eligible, 5000).map(p => {
     const sku = str(p.code, 60, true), name = str(p.name, 150, true), purity = str(p.type, 20, true);
-    const netLy = num(p.weightLy ?? 0, 1e7), rate = num(parseFloat(p.priceSell) || priceValues['price_sell_' + purity] || 0), wage = num(parseFloat(p.sellWage) || parseFloat(p.wage) || 0);
+    const netLy = num(p.weightLy ?? 0, 1e7), rate = num(parseFloat(p.priceSell) || fallbackPurityRate(purity, priceValues) || 0), wage = num(parseFloat(p.sellWage) || parseFloat(p.wage) || 0);
     // Exact POS sale-preview convention, before customer-specific discount:
     // renderer.js inventorySellPrice/inventorySellWage + Math.round(netLy / 100 * rate + wage).
     const price = rate ? Math.round(netLy / 100 * rate + wage) : null;
@@ -36,7 +43,8 @@ function inventory(input, priceValues = {}) {
         const n = Number(p[field]); if (Number.isFinite(n) && n >= 0 && n <= 1e7) posDetails[key] = n / 100;
       }
     }
-    return { sku, name, category, posDetails, purity: purity === '9999' ? '999.9' : purity, weight: netLy / 100 * 3.75, price, available: str(p.status, 60) === 'Đang bán', published: true, imageIds: [], description: '', posGoldRate: rate || null, posWorkmanship: wage };
+    const displayPurity = purity === '9999' ? '999.9' : purity === '999' ? '999.0' : purity;
+    return { sku, name, category, posDetails, purity: displayPurity, weight: netLy / 100 * 3.75, price, available: str(p.status, 60) === 'Đang bán', published: true, imageIds: [], description: '', posGoldRate: rate || null, posWorkmanship: wage };
   }), p => p.sku);
 }
 function pawn(input) {

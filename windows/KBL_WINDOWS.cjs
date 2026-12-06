@@ -185,7 +185,7 @@ catch (e) {
     ledger.set('render-next-at', Date.now() + 60000);
     if (renderActive)
         await bridge.request('/api/worker/jobs/' + renderActive.job.id + '/failure', 'POST', { lease: renderActive.lease, message: e.message, notSent: false }).catch(() => { });
-    if(renderActive?.job.context?.story?.newsPolicy==='api-local-news-v1'&&!renderActive.result){
+    if(renderActive?.job.context?.story?.newsPolicy==='api-local-news-v1'&&!renderActive.result&&!/NEWS_VOICE_WAIT|429|fetch failed|quá hạn/i.test(String(e?.message||''))){
         renderActive.newsFailures=(renderActive.newsFailures||0)+1;ledger.set('render-active',renderActive);
         if(renderActive.newsFailures>=3){
             const held=await bridge.request('/api/worker/jobs/'+renderActive.job.id+'/park-news','POST',{lease:renderActive.lease}).catch(()=>null);
