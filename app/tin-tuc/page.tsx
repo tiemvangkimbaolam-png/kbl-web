@@ -1,4 +1,5 @@
 import PublicData from '@/app/components/public-data';
+import { SubpageFooter } from '@/app/components/subpage-chrome';
 import {publicCatalog} from '@/lib/kbl/public-catalog';
 import {pageSEO,jsonLD,storeLD} from '@/lib/kbl/seo';
 export const dynamic='force-dynamic';
@@ -9,5 +10,5 @@ export const metadata=pageSEO(
 );
 export default async function Page(){
   const data=await publicCatalog();
-  return <><PublicData kind="news" initialData={data}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLD(storeLD(data.company))}}/></>;
+  return <><PublicData kind="news" initialData={data}/><SubpageFooter /><script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLD(storeLD(data.company))}}/></>;
 }

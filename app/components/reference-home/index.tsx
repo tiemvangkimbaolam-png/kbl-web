@@ -12,13 +12,13 @@ import './home.css';
 const PriceHistory=lazy(()=>import('../price-history'));
 const CustomerTools=lazy(()=>import('./customer-tools'));
 type Props={chatOpen?:boolean;geoFaqs?:GeoFaqItem[];onFeedback:()=>void;data:any;error:string;onReload:()=>void;onProduct:(p:any)=>void;onCart:()=>void;onAsk:(question?:string)=>void;onTry:(p?:any)=>void;cartCount:number;};
-const categories:[string,string][]=[['all','Tất cả'],...TOP_DISPLAY_SECTIONS.map(([k,l])=>[k,l] as [string,string])];
+const categories:[string,string][]=[['featured','Nổi bật'],['all','Tất cả'],...TOP_DISPLAY_SECTIONS.filter(([k])=>k!=='featured').map(([k,l])=>[k,l] as [string,string])];
 const SUB_ALL_LABELS:Record<string,string>={ring:'Tất cả nhẫn',necklace:'Tất cả dây',bangle:'Tất cả vòng'};
 const zalo=SHOP_SOCIAL_LINKS.zalo;
 const purity=(v:any)=>String(v||'').replace(/9999/g,'999.9');
 
 export default function ReferenceHome(p:Props){
- const [menu,setMenu]=useState(false),[search,setSearch]=useState(''),[category,setCategory]=useState('all'),[history,setHistory]=useState(false),[refresh,setRefresh]=useState(0),[channels,setChannels]=useState(false),[limit,setLimit]=useState(12),[tool,setTool]=useState(''),[favorite,setFavorite]=useState<string[]>([]),[compared,setCompared]=useState<string[]>([]),[compareOpen,setCompareOpen]=useState(false),[onlySaved,setOnlySaved]=useState(false),[notice,setNotice]=useState('');
+ const [menu,setMenu]=useState(false),[search,setSearch]=useState(''),[category,setCategory]=useState('featured'),[history,setHistory]=useState(false),[refresh,setRefresh]=useState(0),[channels,setChannels]=useState(false),[limit,setLimit]=useState(12),[tool,setTool]=useState(''),[favorite,setFavorite]=useState<string[]>([]),[compared,setCompared]=useState<string[]>([]),[compareOpen,setCompareOpen]=useState(false),[onlySaved,setOnlySaved]=useState(false),[notice,setNotice]=useState('');
  const products=(p.data?.products||[]).filter((x:any)=>x.available&&x.published);
  const explicitFeatured=products.filter((x:any)=>inProductSection(x,'featured')&&productFacts(x).imageIds.length);
  const featuredPool=explicitFeatured.length?explicitFeatured:products.filter((x:any)=>productFacts(x).imageIds.length);
@@ -93,7 +93,7 @@ export default function ReferenceHome(p:Props){
     <a href={SHOP_SOCIAL_LINKS.maps} aria-label="Google Maps Tiệm Vàng Kim Bảo Lâm" title="Google Maps" target="_blank" rel="noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></a>
     <a href={SHOP_SOCIAL_LINKS.facebook} aria-label="Facebook Tiệm Vàng Kim Bảo Lâm" title="Facebook" target="_blank" rel="noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.7v3h2.6V21h3.2Z"/></svg></a>
     <a href={SHOP_SOCIAL_LINKS.tiktok} aria-label="TikTok @tiemvangkimbaolam" title="TikTok" target="_blank" rel="noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.85.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1Z"/></svg></a>
-    <a href={SHOP_SOCIAL_LINKS.zalo} aria-label="Zalo Tiệm Vàng Kim Bảo Lâm" title="Zalo" target="_blank" rel="noreferrer"><span style={{fontWeight:800,fontSize:12,letterSpacing:'-.02em'}}>Zalo</span></a>
+    <a href={SHOP_SOCIAL_LINKS.zalo} aria-label="Zalo Tiệm Vàng Kim Bảo Lâm" title="Zalo" target="_blank" rel="noreferrer"><span style={{fontWeight:800,fontSize:16,lineHeight:1}}>Z</span></a>
     <button type="button" onClick={()=>p.onAsk()} aria-label="AI tư vấn" title="Tư vấn AI">AI</button>
    </div>
    <div className="home-footer-social-links">

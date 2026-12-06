@@ -1,4 +1,5 @@
 import PublicData from '@/app/components/public-data';
+import { SubpageFooter } from '@/app/components/subpage-chrome';
 import {publicPrices} from '@/lib/kbl/public-prices';
 import {pageSEO,jsonLD,storeLD,faqLD,buildGeoFaqs} from '@/lib/kbl/seo';
 export const dynamic='force-dynamic';
@@ -18,6 +19,7 @@ export default async function Page(){
         {faqs.map(item=><article key={item.id} className="card"><h3 style={{marginBottom:8}}>{item.question}</h3><p>{item.answer}</p>{item.linkHref&&<p style={{marginTop:10}}><a className="small" style={{color:'var(--color-accent)',fontWeight:600,textDecoration:'underline'}} href={item.linkHref}>{item.linkLabel||'Xem chi tiết ↗'}</a></p>}</article>)}
       </div>
     </section>
+    <SubpageFooter />
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLD(storeLD())}}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLD(faqLD(faqs))}}/>
   </>;
