@@ -143,18 +143,54 @@ export async function lookup(token: string) {
     return { kind: row.kind === 'pos-pawn' ? 'pawn' : 'warranty', record: safe, syncedAt: row.updated_at, stale: Date.now() - row.updated_at > 1800000, calculationSource: 'pos' };
 }
 export async function refreshPhotoVisibility() {
-    // Chỉ chạm đúng ảnh có cờ public thay đổi; chạy lặp mỗi phút sẽ tính là ghi
-    // toàn bộ bảng ảnh vào hạn mức D1.
-    const wanted = "CASE WHEN EXISTS(SELECT 1 FROM records r,json_each(json_extract(r.data,'$.imageIds')) im WHERE r.kind='product' AND json_extract(r.data,'$.published')=1 AND im.value=assets.id) OR EXISTS(SELECT 1 FROM records r,json_each(json_extract(r.data,'$.images')) im WHERE r.kind='article' AND (json_extract(im.value,'$.assetId')=assets.id OR im.value=assets.id)) THEN 1 ELSE 0 END";
-    await S.sql().prepare("UPDATE assets SET public=" + wanted + " WHERE purpose='product' AND deleted_at IS NULL AND public<>" + wanted).run();
-    await S.sql().prepare("UPDATE assets SET public=1 WHERE purpose IN ('social-card','news-image') AND deleted_at IS NULL AND public=0 AND EXISTS(SELECT 1 FROM records r,json_each(json_extract(r.data,'$.images')) im WHERE r.kind='article' AND (json_extract(im.value,'$.assetId')=assets.id OR im.value=assets.id))").run();
+    // Đọc 1 lượt danh sách ảnh công khai trong bộ nhớ thay vì subquery lồng O(N×M)
+    // quét lại bảng records cho từng dòng assets (tiết kiệm hàng triệu D1 rows read/ngày).
+    const [recs, assets] = await Promise.all([
+        S.sql().prepare("SELECT kind,data FROM records WHERE kind='article' OR (kind='product' AND json_extract(data,'$.published')=1)").all<any>(),
+        S.sql().prepare("SELECT id,purpose,public FROM assets WHERE purpose IN ('product','social-card','news-image') AND deleted_at IS NULL").all<any>()
+    ]);
+    const pubProductIds = new Set<string>(), pubArticleIds = new Set<string>();
+    for (const r of recs.results || []) {
+        try {
+            const d = JSON.parse(r.data);
+            if (r.kind === 'product' && Array.isArray(d.imageIds)) {
+                for (const id of d.imageIds) if (typeof id === 'string' && id) pubProductIds.add(id);
+            } else if (r.kind === 'article' && Array.isArray(d.images)) {
+                for (const im of d.images) {
+                    const id = typeof im === 'string' ? im : im?.assetId;
+                    if (typeof id === 'string' && id) pubArticleIds.add(id);
+                }
+            }
+        } catch {}
+    }
+    const makePublic: string[] = [], makePrivate: string[] = [];
+    for (const a of assets.results || []) {
+        if (a.purpose === 'product') {
+            const want = (pubProductIds.has(a.id) || pubArticleIds.has(a.id)) ? 1 : 0;
+            if (Number(a.public) !== want) (want ? makePublic : makePrivate).push(a.id);
+        } else if (Number(a.public) === 0 && pubArticleIds.has(a.id)) {
+            makePublic.push(a.id);
+        }
+    }
+    const stmts = [];
+    for (let i = 0; i < makePublic.length; i += 200) {
+        stmts.push(S.sql().prepare("UPDATE assets SET public=1 WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(makePublic.slice(i, i + 200))));
+    }
+    for (let i = 0; i < makePrivate.length; i += 200) {
+        stmts.push(S.sql().prepare("UPDATE assets SET public=0 WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(makePrivate.slice(i, i + 200))));
+    }
+    if (stmts.length) await S.sql().batch(stmts);
 }
 export async function attachPhoto(workerId: string, sku: string, assetId: string) {
     await bind(workerId);
     const pid = 'pos-' + await S.sha(sku), product = await S.get('product', pid);
     if (!product || product.source !== 'pos') fail('SKU chưa được nhận từ POS.', 404);
+    const prevIds: string[] = Array.isArray(product.imageIds) ? product.imageIds : [];
     await S.sql().prepare("UPDATE records SET data=json_set(data,'$.imageIds',json(?)),version=version+1,updated_at=? WHERE kind='product' AND id=?").bind(JSON.stringify([assetId]), Date.now(), pid).run();
-    await refreshPhotoVisibility();
+    if (product.published) {
+        await S.sql().prepare("UPDATE assets SET public=1 WHERE id=? AND deleted_at IS NULL AND public<>1").bind(assetId).run();
+    }
+    if (prevIds.some(oldId => oldId && oldId !== assetId)) await refreshPhotoVisibility();
     return { success: true, assetId, sku };
 }
 export async function transaction(workerId: string, input: any) {

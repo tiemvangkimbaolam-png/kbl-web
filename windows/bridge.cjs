@@ -20,7 +20,7 @@ function create({ config, ledger, now=Date.now }) {
     async function sync({force=false}={}) { if(!force&&now()<nextSyncAt){await flush();return view();}try {
         const held=Object.keys(claims).slice(0,40);
         const r = await request('/api/worker/queue?active=1&held='+encodeURIComponent(JSON.stringify(held)));
-        nextSyncAt=now()+(r.jobs.some(j=>!['complete','canceled','cancelled'].includes(j.status))?15000:60000);
+        nextSyncAt=now()+(r.jobs.some(j=>['queued','leased','running','waiting-revision'].includes(j.status))?15000:60000);
         remote = r;
         for (const j of r.jobs) {
             const c = claims[j.id];
