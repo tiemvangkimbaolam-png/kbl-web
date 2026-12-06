@@ -5,7 +5,8 @@ import {isApiNews,newsCards} from './news-local-core.mjs';
 import {processApiNews,validateNewsCardImages} from './news-automation';
 import {CADENCE_POLICY} from './publication-schedule.mjs';
 import {processNewsImages} from './news-images';
-import {localKind,prepareLocalContent,validateLocalImages} from './local-template';
+import {localKind,localExpectedImageCount,prepareLocalContent,validateLocalImages} from './local-template';
+import {captureGuideSlot} from './guide-schedule';
 import {SHOP_ADDRESS} from './shop-prices';
 import {captionFor,productsOf} from './social-caption.mjs';
 import {apiConsultReady,consultProvider} from './consult-provider';
@@ -58,8 +59,10 @@ export async function promptFor(job: any) {
         schema = obj({ headline: s(180), summary: s(3500), script: s(3000), sourceUrls: { type: 'array', minItems: 1, items: s(1500) } });
     else if (['review', 'image-review'].includes(job.stage))
         schema = obj({ approved: { type: 'boolean' }, reason: s(2000), ...(job.stage === 'image-review' ? { inspectedAssetHashes: { type: 'array', items: s(64) } } : {}) });
-    else if (job.stage === 'image')
-        schema = obj({ rows: { type: 'array', minItems: story?.productSnapshots?productImageCount(story):2, maxItems: story?.productSnapshots?productImageCount(story):2, items: obj({ assetId: s(64), caption: s(500) }) } });
+    else if (job.stage === 'image') {
+        const expectedCount = story?.kind === 'guide' ? 3 : story?.productSnapshots ? productImageCount(story) : 2;
+        schema = obj({ rows: { type: 'array', minItems: expectedCount, maxItems: expectedCount, items: obj({ assetId: s(64), caption: s(500) }) } });
+    }
     else
         schema = { type: 'object' };
     if (job.stage === 'consult') {
@@ -97,7 +100,7 @@ export async function promptFor(job: any) {
     return { id: job.id, storyId: job.story_id, stage: job.stage, attempt: job.attempt, nonce, prompt: instructions[job.stage] + goldInstructions + outlookInstructions + '\n\nHỒ SƠ DỮ LIỆU:\n' + JSON.stringify(context) + '\n\nSCHEMA JSON:\n' + JSON.stringify(schema), schema, context, attachmentHashes: context.outputs.image?.rows?.map((x: any) => x.assetId) || [] };
 }
 async function oldestStoryId(kind?: string,policy?:string) {
-    return oldestUnfinishedStoryId(kind === 'gold' ? 'gold' : kind === 'product' ? 'product' : policy==='api-local-news-v1'?'api-news':'editorial');
+    return oldestUnfinishedStoryId(kind === 'gold' ? 'gold' : kind === 'product' ? 'product' : kind === 'guide' ? 'guide' : policy==='api-local-news-v1'?'api-news':'editorial');
 }
 export async function claim(workerId: string, accountId: string | null, capabilities: string[], targetId?: string) {
     const cfg = await settings();
@@ -120,11 +123,11 @@ export async function claim(workerId: string, accountId: string | null, capabili
     const busySpecialists = useSpecialists ? (await sql().prepare("SELECT DISTINCT owner FROM jobs WHERE status IN ('leased','running','attention') AND owner IS NOT NULL").all<any>()).results.map((r:any) => r.owner) : [];
     for (const candidate of rows) {
         if(candidate.stage==='consult')continue;
-        if(accountId&&['gold','product'].includes(candidate.story_kind))continue;
+        if(accountId&&['gold','product','guide'].includes(candidate.story_kind))continue;
         const candidateStory=candidate.story_kind==='news'||candidate.stage==='image'?await get('story',candidate.story_id):null;
         if(accountId&&candidate.story_kind==='news'&&cfg.newsAutomationPolicy==='api-local-news-v1')continue;
         if(accountId&&isApiNews(candidateStory))continue;
-        if(candidate.stage==='image'){const st=candidateStory;if(!accountId&&st?.kind!=='gold'&&!isApiNews(st))continue;if(accountId&&st?.kind==='gold')continue;}
+        if(candidate.stage==='image'){const st=candidateStory;if(!accountId&&!['gold','guide'].includes(st?.kind)&&!isApiNews(st))continue;if(accountId&&['gold','guide'].includes(st?.kind))continue;}
         if (candidate.stage !== 'consult' && heads.length && !heads.includes(candidate.story_id)) continue;
         if ((targetId && candidate.id !== targetId) || !stages.includes(candidate.stage))
             continue;
@@ -217,7 +220,7 @@ export async function complete(workerId: string, jobId: string, lease: string, r
         fail('Lượt chưa đủ điều kiện nhận kết quả.', 409);
     }
     const resultStory=await get('story',job.story_id);
-    validateResult(job.stage, result, { imageCount:resultStory?.productSnapshots?productImageCount(resultStory):2,actor: job.owner, creator: job.stage === 'review' ? previous('write')?.owner : previous('image')?.owner, assets: parsed('image').rows?.map((x: any) => x.assetId), sourceUrls: parsed('research').items?.map((x: any) => x.url), outlook: resultStory?.kind === 'outlook' });
+    validateResult(job.stage, result, { imageCount:resultStory?.kind==='guide'?3:resultStory?.productSnapshots?productImageCount(resultStory):2,actor: job.owner, creator: job.stage === 'review' ? previous('write')?.owner : previous('image')?.owner, assets: parsed('image').rows?.map((x: any) => x.assetId), sourceUrls: parsed('research').items?.map((x: any) => x.url), outlook: resultStory?.kind === 'outlook' });
     if (job.stage === 'research') {
         const attempts = await Promise.all(result.items.map(async (item: any) => {
             const url = sourceURL(item.url);
@@ -383,7 +386,7 @@ export async function publishWebsite(storyId: string) {
     const article = await sql().prepare("SELECT id FROM records WHERE kind='article' AND id=?").bind(storyId).first<any>();
     if (!article) {
         const publishedImages=story.newsVisualPolicy===NEWS_VISUAL_POLICY?imageIds.map((assetId:string,i:number)=>({assetId,caption:outputs.newsMedia?.segments[i]?.photo?'Ảnh minh họa · '+outputs.newsMedia.segments[i].photo.title:'Đồ họa local · Dữ kiện và biểu đồ theo nguồn, thời điểm ghi trên thẻ.'})):localKind(story)?imageIds.map((assetId:string,i:number)=>({assetId,caption:images[i]?.caption||story.title})):images;
-        const content = { headline: write.headline, summary: write.summary, script: write.script, sourceUrls: write.sourceUrls, images:publishedImages, ...(story.newsVisualPolicy===NEWS_VISUAL_POLICY?{mediaCredits:publicNewsCredits(storyMedia),newsVisualPolicy:NEWS_VISUAL_POLICY}:{}),videoId: outputs.videoId, editionAt: story.editionAt, conceptIllustration: !['product', 'gold'].includes(story.kind)&&!isApiNews(story), publishedAt: now() };
+        const content = { headline: write.headline, summary: write.summary, script: write.script, sourceUrls: write.sourceUrls, images:publishedImages, ...(story.newsVisualPolicy===NEWS_VISUAL_POLICY?{mediaCredits:publicNewsCredits(storyMedia),newsVisualPolicy:NEWS_VISUAL_POLICY}:{}),videoId: outputs.videoId, editionAt: story.editionAt, conceptIllustration: !['product', 'gold', 'guide'].includes(story.kind)&&!isApiNews(story), publishedAt: now() };
         await sql().prepare("INSERT OR IGNORE INTO records(kind,id,data,created_at,updated_at) VALUES('article',?,?,?,?)").bind(storyId, JSON.stringify(content), now(), now()).run();
         await sql().batch([sql().prepare('UPDATE assets SET public=1 WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(publishedImages.map((x: any) => x.assetId))), sql().prepare('INSERT OR IGNORE INTO receipts(id,story_id,platform,variant,external_id,url,at) VALUES(?,?,?,?,?,?,?)').bind(storyId + ':website', storyId, 'website', 'website', storyId, '/tin-tuc/' + storyId, now())]);
     }
@@ -499,6 +502,7 @@ export async function tick({housekeeping=true}={}) {
     }
     await scheduleNews(at).catch(()=>{});
     await processNewsImages();
+    await captureGuideSlot(at).catch(()=>{});
     await captureGoldSlot(at);
     await captureProductSlot(at);
     await captureGoldFollowup(at);

@@ -1,4 +1,18 @@
-import Storefront from './components/storefront';import {publicCatalog} from '@/lib/kbl/public-catalog';import {jsonLD,storeLD,pageSEO} from '@/lib/kbl/seo';
+import Storefront from './components/storefront';
+import {publicCatalog} from '@/lib/kbl/public-catalog';
+import {jsonLD,storeLD,faqLD,buildGeoFaqs,pageSEO} from '@/lib/kbl/seo';
 export const dynamic='force-dynamic';
-export const metadata=pageSEO('Tiệm Vàng Kim Bảo Lâm | Giá vàng & trang sức tại tiệm','Xem bảng giá vàng 999.9, 980, 610, trang sức đang trưng bày và thông tin liên hệ Tiệm Vàng Kim Bảo Lâm. Giá và tồn kho được xác nhận tại cửa hàng.','/');
-export default async function Home(){const data=await publicCatalog();return <><Storefront reference initialData={data}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLD(storeLD(data.company))}}/></>;}
+export const metadata=pageSEO(
+  'Tiệm Vàng Kim Bảo Lâm | Giá vàng hôm nay Tân Đông Hiệp & Trang sức Nguyễn Thị Tươi',
+  'Bảng giá vàng 999.9, 980, 610 hôm nay tại Tân Đông Hiệp — Tiệm Vàng Kim Bảo Lâm (59/1 Nguyễn Thị Tươi, P. Tân Đông Hiệp, TP.HCM, mở cửa 07:00–21:00). Trang sức chuẩn TCCS, cầm đồ 3%/30 ngày.',
+  '/'
+);
+export default async function Home(){
+  const data=await publicCatalog();
+  const faqs=buildGeoFaqs(data.prices||[]);
+  return <>
+    <Storefront reference initialData={data} geoFaqs={faqs}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLD(storeLD(data.company))}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLD(faqLD(faqs))}}/>
+  </>;
+}

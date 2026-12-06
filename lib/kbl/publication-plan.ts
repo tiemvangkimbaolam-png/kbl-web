@@ -10,6 +10,8 @@ export const GOLD_PUBLICATION_POLICY='gold-platform-v1';
 export const PUBLICATION_PLATFORMS=Object.keys(PUBLICATION_FORMATS);
 // Gold uses one post per slot/channel; all four video channels share the frozen local card render.
 export function goldFormatFor(platform:string):PublicationVariant{return ['facebook','threads','youtube','tiktok'].includes(platform)?'video':'images';}
+// Evening 9:16 Gold Guide publishes vertical video directly to all video-capable channels (and crisp infographic cards to Zalo OA).
+export function guideFormatFor(platform:string):PublicationVariant{return platform==='zalo'?'images':'video';}
 export function desiredPublicationChannels(cfg:any){return Object.fromEntries(PUBLICATION_PLATFORMS.map(p=>[p,cfg.publicationAutomation?.[p]===true]));}
 export function publicationVariants(story:any,platform:string):PublicationVariant[]{
  if(platform==='youtube'||platform==='tiktok')return ['video'];
@@ -28,5 +30,5 @@ export async function publicationPlan(kind?:string){
  // post. Connecting OAuth must never silently consent to an upload.
  if(cfg.publicationStandbyEnabledAt)delete map.tiktok;
  const platforms=Object.keys(map);
- return {platforms:['website',...platforms],publicationConnections:map,publicationFormats:Object.fromEntries(platforms.map(p=>[p,kind==='gold'?[goldFormatFor(p)]:(PUBLICATION_FORMATS[p]||['video'])])),publicationSpacingMinutes:spacingMinutes(cfg.publicationSpacingMinutes),...(cfg.publicationStandbyEnabledAt?{preparationPolicy:'all-platforms-v1',preparationEpoch:cfg.publicationStandbyEnabledAt,preparationConnections}:{}),...(kind==='gold'?{publicationPolicy:GOLD_PUBLICATION_POLICY}:{})};
+ return {platforms:['website',...platforms],publicationConnections:map,publicationFormats:Object.fromEntries(platforms.map(p=>[p,kind==='gold'?[goldFormatFor(p)]:kind==='guide'?[guideFormatFor(p)]:(PUBLICATION_FORMATS[p]||['video'])])),publicationSpacingMinutes:spacingMinutes(cfg.publicationSpacingMinutes),...(cfg.publicationStandbyEnabledAt?{preparationPolicy:'all-platforms-v1',preparationEpoch:cfg.publicationStandbyEnabledAt,preparationConnections}:{}),...(kind==='gold'?{publicationPolicy:GOLD_PUBLICATION_POLICY}:{})};
 }

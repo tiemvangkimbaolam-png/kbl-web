@@ -148,13 +148,13 @@ async function render({ job, lease, bridge, config, workDir }) {
     if (!/^[a-zA-Z0-9_-]{1,100}$/.test(storyId || '')) throw Error('Mã hồ sơ dựng không hợp lệ.');
     // Each immutable set of inputs has its own directory. A revised script or
     // image must never reuse the previous video just because storyId matches.
-    const apiNews=job.context.story?.newsPolicy==='api-local-news-v1';
+    const apiNews=job.context.story?.newsPolicy==='api-local-news-v1',isGuide=job.context.story?.kind==='guide';
     const newsPrepared=apiNews?await require('./news-integrated.cjs').prepare({story:job.context.story,write,workDir}):null;
-    const snapshotCards = job.context.story?.kind === 'gold' || !!job.context.story?.productSnapshots || apiNews;
+    const snapshotCards = job.context.story?.kind === 'gold' || isGuide || !!job.context.story?.productSnapshots || apiNews;
     // Gold/product videos contain the complete approved card. News keeps its
     // existing renderer; no live-price lookup can replace a card mid-render.
     const renderer = !snapshotCards && tools.remotion && tools.chrome && config.renderer !== 'ffmpeg' ? 'remotion' : 'ffmpeg';
-    const inputHash = crypto.createHash('sha256').update(JSON.stringify({ version: 5, ...(apiNews ? { newsVisual: newsPrepared?{signature:require('./news-motion-data.cjs').signature(),mediaHash:newsPrepared.media.hash}:require('./news-motion.cjs').signature() } : {}), ...(snapshotCards ? { cardTheme: require('./cards.cjs').THEME_VERSION, captionTheme: 1 } : {}), renderer, kind:job.context.story?.kind, company:job.context.company,products:job.context.story?.productSnapshots||null,images: images.map(x => x.assetId), script: write.script, voice: voice.VOICE, rate: captions.pace(write.script), width: 1080, height: 1920, fps: renderer === 'remotion' ? 30 : 24, font: process.platform === 'win32' ? 'Arial' : 'DejaVu Sans' })).digest('hex');
+    const inputHash = crypto.createHash('sha256').update(JSON.stringify({ version: 5, ...(isGuide ? { guideTheme: require('./guide-cards.cjs').GUIDE_THEME_VERSION, guideSpec: job.context.story?.guideSpec } : {}), ...(apiNews ? { newsVisual: newsPrepared?{signature:require('./news-motion-data.cjs').signature(),mediaHash:newsPrepared.media.hash}:require('./news-motion.cjs').signature() } : {}), ...(snapshotCards ? { cardTheme: require('./cards.cjs').THEME_VERSION, captionTheme: 1 } : {}), renderer, kind:job.context.story?.kind, company:job.context.company,products:job.context.story?.productSnapshots||null,images: images.map(x => x.assetId), script: write.script, voice: voice.VOICE, rate: captions.pace(write.script), width: 1080, height: 1920, fps: renderer === 'remotion' ? 30 : 24, font: process.platform === 'win32' ? 'Arial' : 'DejaVu Sans' })).digest('hex');
     const dir = path.join(workDir, storyId, inputHash);
     fs.mkdirSync(dir, { recursive: true });
     for (let i = 0; i < images.length; i++) {
@@ -165,8 +165,8 @@ async function render({ job, lease, bridge, config, workDir }) {
     }
     const productSnapshots=job.context.story?.productSnapshots;const sceneFiles=images.map((_,i)=>'scene-'+i+'.png'),posterFiles=[];
     if(productSnapshots){const count=require('./runtime/product-batch.cjs').productImageCount(job.context.story);if(productSnapshots.length!==count||images.length!==count||images.some((image,i)=>productSnapshots[i].imageIds?.[0]!==image.assetId))throw Error('Bộ sản phẩm cần đúng SKU/ảnh đã chốt.');for(let i=0;i<count;i++){const file=await require('./cards.cjs').card({dir,ffmpeg:tools.ffmpeg,company:job.context.company,product:productSnapshots[i],at:job.context.story.editionAt,source:sceneFiles[i],index:i});sceneFiles[i]=path.basename(file);posterFiles.push(file);}}
-    if(!productSnapshots&&job.context.story?.kind!=='gold'&&!apiNews){for(let i=0;i<images.length;i++)posterFiles.push(await require('./cards.cjs').newsPoster({dir,ffmpeg:tools.ffmpeg,source:sceneFiles[i],index:i,illustration:job.context.story?.kind!=='product'}));}
-    const speech = await voice.prepare({ version: 1, text: write.script, rate: captions.pace(write.script), animatedText: true }, path.join(dir, 'speech'), { ttsRuntimeDir: tools.runtimeDir, voiceCacheDir: path.join(workDir, 'voice-cache'), ffprobePath: tools.ffprobe, requireBoundaryTimings: true });
+    if(!productSnapshots&&!['gold','guide'].includes(job.context.story?.kind)&&!apiNews){for(let i=0;i<images.length;i++)posterFiles.push(await require('./cards.cjs').newsPoster({dir,ffmpeg:tools.ffmpeg,source:sceneFiles[i],index:i,illustration:job.context.story?.kind!=='product'}));}
+    const speech = await voice.prepare({ version: 1, text: write.script, rate: isGuide ? 1.0 : captions.pace(write.script), animatedText: true }, path.join(dir, 'speech'), { ttsRuntimeDir: tools.runtimeDir, voiceCacheDir: path.join(workDir, 'voice-cache'), ffprobePath: tools.ffprobe, requireBoundaryTimings: true, newsWordBoundaries: apiNews || isGuide });
     if (speech.timingMode !== 'word-boundaries')
         throw Error('Chưa có mốc chữ khớp giọng; giữ việc để kiểm tra.');
     const duration = speech.duration;
@@ -202,6 +202,9 @@ async function render({ job, lease, bridge, config, workDir }) {
                 fs.copyFileSync(path.join(__dirname, 'remotion', 'src', file), path.join(sourceDir, file));
             const maxRate = Math.max(650000, Math.min(2400000, Math.round(159000000 / duration - 128000))), bitrate = Math.round(maxRate / 1000) + 'k';
             await run(process.execPath, [tools.remotion.cli, 'render', path.join(sourceDir, 'index.ts'), 'KBLVideo', building, '--props=' + propsFile, '--public-dir=' + dir, '--codec=h264', '--video-bitrate=' + bitrate, '--audio-bitrate=128k', '--concurrency=2', '--browser-executable=' + tools.chrome, '--log=error'], tools.remotion.dir, 45);
+        } else if (isGuide) {
+            const gRes = await require('./guide-cards.cjs').renderGuideVideo({ story: job.context.story, jobId: job.id, lease, bridge, tools, run, dir, timings: speech.timings, duration });
+            posterFiles.push(...gRes.posterFiles);
         } else if (apiNews) {
             if(newsPrepared)await require('./news-motion-data.cjs').render({dir,ffmpeg:tools.ffmpeg,run,write,timings:speech.timings,duration,at:job.context.story.editionAt,...newsPrepared});
             else await require('./news-motion.cjs').render({ dir, ffmpeg: tools.ffmpeg, run, write, timings: speech.timings, duration, at: job.context.story.editionAt });

@@ -2,6 +2,7 @@ import * as S from './store';
 import { fail, productInput } from './domain.mjs';
 import C from '../../windows/pos-contract.cjs';
 import { publicProductDetails } from './product-view.mjs';
+import { recordShopHistorySnapshot } from './price-history';
 
 export async function bind(workerId: string) {
     const at = Date.now();
@@ -84,7 +85,9 @@ export async function prices(workerId: string, input: any) {
     const p = C.prices(input);
     const rows = p.rows.map((r: any) => ({ id: 'pos-' + r.code, data: { ...r, source: 'POS Kim Bảo Lâm', capturedAt: input.observedAt, timestampKind: 'received-from-pos' } }));
     if (!Number.isSafeInteger(input.observedAt) || input.observedAt < 1 || input.observedAt > Date.now() + 60000) fail('Thời điểm nhận giá POS không hợp lệ.');
-    return apply(workerId, 'price', rows, false, input.revision);
+    const res = await apply(workerId, 'price', rows, false, input.revision);
+    if (!res.duplicate) await recordShopHistorySnapshot(input.observedAt).catch(() => {});
+    return res;
 }
 export async function pawns(workerId: string, input: any) {
     const p = C.pawn(input), rows: Row[] = [];
@@ -142,8 +145,9 @@ export async function lookup(token: string) {
 export async function refreshPhotoVisibility() {
     // Chỉ chạm đúng ảnh có cờ public thay đổi; chạy lặp mỗi phút sẽ tính là ghi
     // toàn bộ bảng ảnh vào hạn mức D1.
-    const wanted = "CASE WHEN EXISTS(SELECT 1 FROM records r,json_each(json_extract(r.data,'$.imageIds')) im WHERE r.kind='product' AND json_extract(r.data,'$.published')=1 AND im.value=assets.id) OR EXISTS(SELECT 1 FROM records r,json_each(json_extract(r.data,'$.images')) im WHERE r.kind='article' AND json_extract(im.value,'$.assetId')=assets.id) THEN 1 ELSE 0 END";
+    const wanted = "CASE WHEN EXISTS(SELECT 1 FROM records r,json_each(json_extract(r.data,'$.imageIds')) im WHERE r.kind='product' AND json_extract(r.data,'$.published')=1 AND im.value=assets.id) OR EXISTS(SELECT 1 FROM records r,json_each(json_extract(r.data,'$.images')) im WHERE r.kind='article' AND (json_extract(im.value,'$.assetId')=assets.id OR im.value=assets.id)) THEN 1 ELSE 0 END";
     await S.sql().prepare("UPDATE assets SET public=" + wanted + " WHERE purpose='product' AND deleted_at IS NULL AND public<>" + wanted).run();
+    await S.sql().prepare("UPDATE assets SET public=1 WHERE purpose IN ('social-card','news-image') AND deleted_at IS NULL AND public=0 AND EXISTS(SELECT 1 FROM records r,json_each(json_extract(r.data,'$.images')) im WHERE r.kind='article' AND (json_extract(im.value,'$.assetId')=assets.id OR im.value=assets.id))").run();
 }
 export async function attachPhoto(workerId: string, sku: string, assetId: string) {
     await bind(workerId);

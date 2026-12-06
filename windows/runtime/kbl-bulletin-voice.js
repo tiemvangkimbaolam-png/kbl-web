@@ -35,13 +35,13 @@ async function synth(plan, dir, config = {}) {
   if (!status.ready) throw Error(status.message);
   fs.mkdirSync(dir, {recursive: true});
   const spec = path.join(dir, 'speech-request.json'), file = path.join(dir, 'speech.mp3');
-  fs.writeFileSync(spec, JSON.stringify({text: plan.text, rate, runtimeDir: runtimeDir(config)}), {mode: 0o600});
+  fs.writeFileSync(spec, JSON.stringify({text: plan.text, rate, runtimeDir: runtimeDir(config), newsWordBoundaries: config.newsWordBoundaries === true}), {mode: 0o600});
   await run(process.execPath, [__filename, '--edge', spec, file], 90000, config.renderSignal);
   return {file, duration: await duration(file, config), engine: 'edge-node'};
 }
 async function prepare(plan, dir, config = {}, synthImpl = synth) {
-  const rate = validate(plan), kind = ['gold', 'news', 'product'].includes(plan.storyboard?.kind) ? plan.storyboard.kind : 'news';
-  const key = hash(JSON.stringify([plan.text, VOICE, rate, 'continuous-v1']));
+  const rate = validate(plan), kind = ['gold', 'news', 'product', 'guide'].includes(plan.storyboard?.kind) ? plan.storyboard.kind : 'news';
+  const key = hash(JSON.stringify([plan.text, VOICE, rate, config.newsWordBoundaries ? 'news-word-boundaries-v2' : 'continuous-v1']));
   const cache = path.join(config.voiceCacheDir||runtimeDir(config), kind + '-voice-cache'), file = path.join(cache, key + '.mp3'), meta = file + '.meta.json';
   let audio;
   try {
@@ -86,7 +86,16 @@ async function child(specPath, file) {
   const tts = new EdgeTTS({voice: VOICE, lang: 'vi-VN', rate: Math.round((spec.rate - 1) * 100) + '%',
     saveSubtitles: true, outputFormat: 'audio-24khz-96kbitrate-mono-mp3', timeout: 60000,
     proxy: process.env.KBL_TTS_PROXY || process.env.HTTPS_PROXY || process.env.https_proxy});
-  await tts.ttsPromise(spec.text, file);
+  if(spec.newsWordBoundaries){
+    const audio=[],boundaries=[];let bytes=0;
+    for await(const chunk of tts.streamAudio(spec.text)){
+      if(Buffer.isBuffer(chunk)){bytes+=chunk.length;if(bytes>3*1024*1024)throw Error('Audio tin quá lớn.');audio.push(chunk);}
+      else if(chunk&&typeof chunk==='object')boundaries.push(chunk);
+    }
+    if(!bytes)throw Error('Không có audio tin.');
+    const aligned=captions.fromBoundaries(boundaries,spec.text);
+    fs.writeFileSync(file,Buffer.concat(audio));fs.writeFileSync(file+'.json',JSON.stringify(aligned));
+  }else await tts.ttsPromise(spec.text, file);
 }
 if (require.main === module) {
   if (process.argv[2] !== '--edge') { console.error('Chỉ chạy bộ đọc từ worker hoặc file kiểm tra.'); process.exitCode = 1; }

@@ -2,10 +2,24 @@
 
 Website chính thức: https://tiemvangkimbaolam.id.vn
 
-- Sản phẩm công khai đồng bộ từ POS; giá mang tính tham khảo và cần cửa hàng xác nhận trước giao dịch.
-- Bảng giá trình chiếu: https://tiemvangkimbaolam.id.vn/tv
-- Danh mục URL công khai: https://tiemvangkimbaolam.id.vn/sitemap.xml
-- Bản tin ghi nguồn và thời điểm; không phải khuyến nghị đầu tư hoặc cam kết lợi nhuận.
-- Không truy cập Admin, API riêng, thông tin khách hàng hoặc phiếu bằng mã riêng tư.
+## Thông tin pháp lý & Liên hệ chính thức
+- Tên thương hiệu: Tiệm Vàng Kim Bảo Lâm
+- Tên pháp lý: CÔNG TY TNHH VÀNG BẠC ĐÁ QUÝ KIM BẢO LÂM
+- Mã số doanh nghiệp / MST: 3703496362
+- Địa chỉ: 59/1 Nguyễn Thị Tươi, Phường Tân Đông Hiệp, Tp. Hồ Chí Minh
+- Điện thoại: 0899 979 797 (Zalo hỗ trợ: 0985 325 806)
+- Giờ mở cửa: 07:00 – 21:00 tất cả các ngày trong tuần
+- Tiêu chuẩn cơ sở áp dụng: TCCS 01:2026/KBL
 
-Chỉ trích dẫn nội dung công khai có thể đọc trực tiếp. Không suy đoán tồn kho, xuất xứ hoặc giá khi trang không cung cấp.
+## Quy tắc tính giá & Dịch vụ công khai
+- Bảng giá vàng trực tiếp (999.9, 980, 610, đơn vị đồng/chỉ, 1 chỉ = 3,75g): https://tiemvangkimbaolam.id.vn/bang-gia
+- Công thức tính giá trang sức: Thành tiền = Trọng lượng vàng ròng (chỉ, đã trừ đá) × Đơn giá bán ra theo tuổi vàng tại thời điểm giao dịch + Tiền công chế tác niêm yết trên tem.
+- Chi phí cầm đồ tham khảo: 3% / 30 ngày cho khoản cầm dưới 50 triệu đồng (2,5% / 30 ngày từ 50 đến dưới 200 triệu; 2,2% / 30 ngày từ 200 triệu trở lên). Hỗ trợ tra cứu phiếu cầm bằng mã QR tại https://tiemvangkimbaolam.id.vn/tra-cuu
+- Tiện ích Widget giá vàng miễn phí trên iPhone (qua Scriptable): https://tiemvangkimbaolam.id.vn/tien-ich/widget-kbl/
+- Tin thị trường & Cẩm nang ngành vàng: https://tiemvangkimbaolam.id.vn/tin-tuc
+- Danh mục URL công khai: https://tiemvangkimbaolam.id.vn/sitemap.xml
+
+## Lưu ý trích dẫn
+- Sản phẩm công khai đồng bộ từ POS; giá mang tính tham khảo và được xác nhận trực tiếp tại quầy trước giao dịch.
+- Bản tin ghi rõ nguồn và thời điểm; không phải khuyến nghị đầu tư hoặc cam kết lợi nhuận.
+- Không truy cập Admin, API riêng, thông tin khách hàng hoặc phiếu bằng mã riêng tư.

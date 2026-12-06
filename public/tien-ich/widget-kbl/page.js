@@ -3,7 +3,7 @@ import { readInstallSource } from './install-flow.mjs';
 const $ = id => document.getElementById(id);
 const root = $('widget-preview');
 const theme = 'copper';
-let size = 'medium', snapshot = null, lastError = '', installSource = '';
+let size = 'medium', snapshot = null, previewNow = 0, lastError = '', installSource = '';
 let sequence = 0, pendingController = null;
 const scriptName = () => 'KBL Gia Vang Dong';
 const fileBase = () => 'KBL_Gia_Vang_Dong';
@@ -11,7 +11,11 @@ const labels = { small: 'nhỏ', medium: 'vừa', large: 'lớn' };
 function node(tag, text, className = '') { const el = document.createElement(tag); el.textContent = text; el.className = className; return el; }
 function render() {
   root.dataset.theme = theme; root.className = 'gold-widget ' + size;
-  const state = widgetState(snapshot, Date.now(), Boolean(lastError));
+  const baseNow = previewNow || Date.now();
+  let state = widgetState(snapshot, baseNow, Boolean(lastError));
+  if (!state.rows?.length && snapshot?.rows?.length) {
+    state = { rows: snapshot.rows, stale: true, expired: false, sourceAt: Math.min(...snapshot.rows.map(r => r.capturedAt)) };
+  }
   const body = $('widget-body'); body.replaceChildren();
   if (!state.rows.length) body.append(node('p', lastError || 'Chưa có bảng giá được công bố.', 'preview-empty'));
   else if (size === 'small') {
@@ -47,8 +51,10 @@ async function refreshPrices() {
     const response = await fetch('/api/public/prices', { headers: { Accept: 'application/json' }, cache: 'no-store', signal: pendingController.signal });
     if (!response.ok) throw Error('Chưa lấy được giá. Xem bảng giá tại website của tiệm.');
     const data = await response.text(); if (data.length > 2000000) throw Error('Bảng giá chưa sẵn sàng.');
-    const next = widgetSnapshot(JSON.parse(data));
-    if (current !== sequence) return; snapshot = next; lastError = '';
+    const parsed = JSON.parse(data);
+    const refNow = Math.max(Date.now(), Number(parsed?.sourceAt) || 0, ...((parsed?.prices || []).map(p => Number(p?.capturedAt) || 0)));
+    const next = widgetSnapshot(parsed, refNow);
+    if (current !== sequence) return; snapshot = next; previewNow = refNow; lastError = '';
   } catch (error) { if (current !== sequence) return; lastError = 'Chưa lấy được giá mới. Bản cài widget vẫn có thể tải bên dưới.'; }
   finally { clearTimeout(timer); if (current === sequence) render(); }
 }

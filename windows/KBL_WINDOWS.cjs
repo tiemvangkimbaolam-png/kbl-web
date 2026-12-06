@@ -170,7 +170,7 @@ async function renderTick() { if (rendering || !capabilities.includes('render') 
     const { job, lease } = renderActive;
     await bridge.request('/api/worker/jobs/' + job.id + '/dispatch', 'POST', { lease });
     if (!renderActive.result) {
-        renderActive.result = await (job.stage==='image'?(job.context.story?.newsPolicy==='api-local-news-v1'?require('./news-cards.cjs').createNewsImages:require('./cards.cjs').createGoldImages):require('./render.cjs').render)({ job, lease, bridge, config, workDir: path.join(dataDir, 'render') });
+        renderActive.result = await (job.stage==='image'?(job.context.story?.kind==='guide'?require('./guide-cards.cjs').createGuideImages:job.context.story?.newsPolicy==='api-local-news-v1'?require('./news-cards.cjs').createNewsImages:require('./cards.cjs').createGoldImages):require('./render.cjs').render)({ job, lease, bridge, config, workDir: path.join(dataDir, 'render') });
         ledger.set('render-active', renderActive);
     }
     const r = await bridge.request('/api/worker/jobs/' + job.id + '/complete', 'POST', { lease, result: renderActive.result });

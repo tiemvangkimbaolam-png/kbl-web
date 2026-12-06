@@ -1,12 +1,25 @@
 import {sql} from './store';
 export const UNFINISHED_STORY_WHERE = "s.kind='story' AND (json_extract(s.data,'$.status') IN ('working','waiting-revision') OR (json_extract(s.data,'$.status')='published' AND EXISTS(SELECT 1 FROM jobs j WHERE j.story_id=s.id AND j.stage='publish' AND j.status<>'complete')))";
 
-type Lane = 'gold' | 'product' | 'editorial' | 'api-news';
+type Lane = 'gold' | 'product' | 'editorial' | 'api-news' | 'guide';
 const laneSQL = "CASE WHEN json_extract(s.data,'$.kind') IN ('gold','product') THEN json_extract(s.data,'$.kind') ELSE 'editorial' END";
 const prioritySQL = "CASE WHEN json_extract(s.data,'$.newsMode')='market-impact' THEN 0 WHEN json_extract(s.data,'$.newsMode')='daily-digest' THEN 1 ELSE 2 END";
 
 export function unfinishedStoryHeadQuery(lane?: Lane) {
-    const scope = lane==='api-news'?" AND json_extract(s.data,'$.newsPolicy')='api-local-news-v1'":lane==='editorial'?` AND (${laneSQL})='editorial' AND COALESCE(json_extract(s.data,'$.newsPolicy'),'')<>'api-local-news-v1'`:lane === 'gold' || lane === 'product' ? ` AND (${laneSQL})='${lane}'` : '';
+    if (lane === 'guide') {
+        const columns = `s.id,2 AS priority,s.created_at`;
+        return `SELECT id FROM (
+            SELECT * FROM (SELECT ${columns} FROM records s INDEXED BY story_status
+                WHERE s.kind='story' AND json_extract(s.data,'$.status') IN ('working','waiting-revision') AND json_extract(s.data,'$.kind')='guide'
+                ORDER BY s.created_at,s.id LIMIT 1)
+            UNION ALL
+            SELECT * FROM (SELECT ${columns} FROM jobs j INDEXED BY jobs_publish_unfinished
+                CROSS JOIN records s INDEXED BY records_kind_id
+                WHERE j.stage='publish' AND j.status<>'complete' AND s.kind='story' AND s.id=j.story_id AND json_extract(s.data,'$.status')='published' AND json_extract(s.data,'$.kind')='guide'
+                ORDER BY s.created_at,s.id LIMIT 1)
+        ) ORDER BY priority,created_at,id LIMIT 1`;
+    }
+    const scope = lane==='api-news'?" AND json_extract(s.data,'$.newsPolicy')='api-local-news-v1'":lane==='editorial'?` AND (${laneSQL})='editorial' AND COALESCE(json_extract(s.data,'$.newsPolicy'),'')<>'api-local-news-v1' AND COALESCE(json_extract(s.data,'$.kind'),'')<>'guide'`:lane === 'gold' || lane === 'product' ? ` AND (${laneSQL})='${lane}'` : '';
     const activeIndex=lane==='api-news'?'story_api_news_order':'story_active_lane_order';
     const columns = `s.id,${prioritySQL} AS priority,s.created_at`;
     // News already published on the website reconciles each social outbox in
@@ -34,5 +47,5 @@ export async function oldestUnfinishedStoryId(lane?: Lane) {
     return row?.id || null;
 }
 export async function unfinishedPublicationHeads() {
-    return (await Promise.all([oldestUnfinishedStoryId('gold'),oldestUnfinishedStoryId('product'),oldestUnfinishedStoryId('editorial'),oldestUnfinishedStoryId('api-news')])).filter((id): id is string => !!id);
+    return (await Promise.all([oldestUnfinishedStoryId('gold'),oldestUnfinishedStoryId('product'),oldestUnfinishedStoryId('editorial'),oldestUnfinishedStoryId('api-news'),oldestUnfinishedStoryId('guide')])).filter((id): id is string => !!id);
 }

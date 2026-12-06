@@ -1,56 +1,26 @@
-@font-face {
-  font-family: 'Be Vietnam Pro';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(/fonts/BeVietnamPro-Regular.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Be Vietnam Pro';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url(/fonts/BeVietnamPro-Medium.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Be Vietnam Pro';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(/fonts/BeVietnamPro-SemiBold.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Be Vietnam Pro';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(/fonts/BeVietnamPro-Bold.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Be Vietnam Pro';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url(/fonts/BeVietnamPro-ExtraBold.ttf) format('truetype');
-}
+@import url("/site-font.css");
+/* Alias legacy Playfair Display references to Be Vietnam Pro so static policy pages also render in a single clean Vietnamese font. */
 @font-face {
   font-family: 'Playfair Display';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(/fonts/PlayfairDisplay-Regular.ttf) format('truetype');
+  src: url('/fonts/BeVietnamPro-Regular.ttf') format('truetype');
 }
 @font-face {
   font-family: 'Playfair Display';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/fonts/PlayfairDisplay.ttf) format('truetype');
+  src: url('/fonts/BeVietnamPro-SemiBold.ttf') format('truetype');
 }
 @font-face {
   font-family: 'Playfair Display';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 700 900;
   font-display: swap;
-  src: url(/fonts/PlayfairDisplay-Bold.ttf) format('truetype');
+  src: url('/fonts/BeVietnamPro-Bold.ttf') format('truetype');
+}
+html, body, h1, h2, h3, h4, button, input, select, textarea {
+  font-family: var(--font-site) !important;
 }
