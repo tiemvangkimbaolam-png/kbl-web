@@ -25,19 +25,51 @@ export const CORE_GOLD_KEYWORDS=[
   'tiệm vàng uy tín dĩ an',
   'tiệm vàng tân đông hiệp',
   'tiệm vàng nguyễn thị tươi',
+  'tiệm vàng khu phố tân hiệp',
+  'tiệm vàng gần ngã tư chiêu liêu',
   'tiệm vàng gần đây',
   'giá vàng hôm nay',
   'giá vàng 9999 hôm nay',
   'giá vàng 610 hôm nay bao nhiêu 1 chỉ',
   'giá vàng 980 hôm nay',
   'bảng giá vàng tây 18k 750 610',
+  'nhẫn trơn 1 phân',
+  'nhẫn trơn 2 phân',
+  'nhẫn trơn 3 phân',
+  'nhẫn trơn 5 phân',
+  'nhẫn vàng nửa chỉ',
+  'nhẫn trơn 1 chỉ',
+  'nhẫn trơn 2 chỉ',
+  'nhẫn trơn 5 chỉ',
   'nhẫn tròn trơn 9999',
+  'làm nhẫn trơn theo số chỉ yêu cầu',
+  'đặt đánh nhẫn vàng theo yêu cầu',
+  'mua vàng tích góp 1 phân 2 phân',
+  'hạt đậu vàng 9999 tích sản',
+  'vàng vía thần tài',
   'nhẫn kim tiền vàng 610',
-  'bộ vòng ximen vàng 610',
+  'nhẫn kim tiền 2 phân 3 phân 5 phân',
+  'bộ vòng ximen 7 chiếc vàng 610',
+  'vòng ximen khóa bấm',
   'kiềng cưới vàng 980 24k',
+  'bộ trang sức cưới 5 chỉ 1 cây',
+  'lắc cưới long phụng',
   'nhẫn cưới đẹp dĩ an',
-  'trang sức vàng 610 mẫu mới',
-  'thu đổi vàng cũ minh bạch',
+  'nhẫn cưới khắc tên theo yêu cầu',
+  'dây chuyền khoen lật vàng 610',
+  'dây chuyền chữ công',
+  'dây chuyền đuôi phụng',
+  'lắc tay bi vàng 610',
+  'bông tai nụ đính đá',
+  'nhẫn nam bản to vàng 610',
+  'nhẫn lông voi phong thủy',
+  'mặt dây phật bản mệnh tỳ hưu',
+  'vòng vàng em bé đầy tháng thôi nôi',
+  'gia công trang sức vàng theo mẫu',
+  'hàn dây chuyền vàng đứt lấy liền',
+  'đánh bóng xi mới vàng tây',
+  'nới ni thu ni nhẫn lấy ngay',
+  'thu đổi vàng cũ minh bạch giá tốt',
   'cầm đồ vàng uy tín dĩ an'
 ];
 
@@ -49,10 +81,10 @@ export const CATEGORY_SEO:Record<string,{title:string;desc:string;intro:string;k
     keywords:['mẫu trang sức vàng đẹp','trang sức vàng 610','nữ trang vàng 9999','tiệm vàng dĩ an','tiệm vàng tân đông hiệp']
   },
   'nhan':{
-    title:'Nhẫn Vàng 610, 980, 999.9 Đẹp · Nhẫn Kim Tiền & Đính Đá | Kim Bảo Lâm',
-    desc:'Mẫu nhẫn vàng 610, nhẫn kim tiền tài lộc, nhẫn nữ đính đá, nhẫn nam và nhẫn tròn trơn 999.9 chuẩn tuổi tại Tiệm Vàng Kim Bảo Lâm (Nguyễn Thị Tươi, Tân Đông Hiệp – Dĩ An).',
-    intro:'Tuyển chọn các mẫu nhẫn kim tiền tài lộc, nhẫn kiểu đính đá sang trọng, nhẫn khoen lật và nhẫn trơn tích trữ với chất vàng sáng đẹp, giữ chấu đá bền chắc.',
-    keywords:['nhẫn vàng 610','nhẫn kim tiền vàng 610','nhẫn vàng đẹp','nhẫn trơn 9999','mua nhẫn vàng dĩ an']
+    title:'Nhẫn Vàng 610, 980, 999.9 · Nhẫn Trơn 1 Phân – 5 Chỉ & Nhẫn Kim Tiền | Kim Bảo Lâm',
+    desc:'Đầy đủ nhẫn tròn trơn 1 phân, 2 phân, 3 phân, 5 phân (nửa chỉ), 1 chỉ, 2 chỉ, nhận làm nhẫn trơn theo số chỉ yêu cầu, nhẫn kim tiền tài lộc & nhẫn đính đá tại Tiệm Vàng Kim Bảo Lâm Dĩ An.',
+    intro:'Đầy đủ từ nhẫn tròn trơn tích sản 1 phân, 2 phân, 3 phân, 5 phân, 1 chỉ (nhận chế tác riêng theo đúng số phân – số chỉ khách yêu cầu) đến nhẫn kim tiền tài lộc, nhẫn khoen lật và nhẫn kiểu đính đá sang trọng.',
+    keywords:['nhẫn trơn 1 phân','nhẫn trơn 2 phân','nhẫn trơn 3 phân','nhẫn trơn 5 phân','nhẫn trơn 1 chỉ','làm nhẫn trơn theo số chỉ yêu cầu','nhẫn kim tiền vàng 610']
   },
   'nhan-nam':{
     title:'Nhẫn Nam Vàng 610 Bản To, Nhẫn Nam Đính Đá & Phong Thủy | Kim Bảo Lâm',
@@ -127,10 +159,10 @@ export const CATEGORY_SEO:Record<string,{title:string;desc:string;intro:string;k
     keywords:['vòng vàng nữ trung niên','vòng ximen đẹp','vòng tay vàng quà tặng mẹ','vòng vàng 610 đẹp']
   },
   'vang-9999-980':{
-    title:'Trang Sức Vàng 999.9 (24K) & Vàng Cưới 980 · Nhẫn Trơn, Kiềng Cưới | Kim Bảo Lâm',
-    desc:'Nhẫn tròn trơn 999.9 (vàng 24K 4 số 9), kiềng cưới, dây chuyền và lắc cưới vàng 980 chuẩn tuổi tích trữ & hồi môn tại Tiệm Vàng Kim Bảo Lâm Dĩ An.',
-    intro:'Dòng vàng ta cao tuổi 999.9 và 980 ánh vàng đậm truyền thống, chuẩn hàm lượng cho nhu cầu tích sản lâu dài và sính lễ cưới hỏi.',
-    keywords:['nhẫn tròn trơn 9999','trang sức cưới vàng 980','kiềng cưới vàng 24k','mua vàng 9999 dĩ an','vàng 4 số 9']
+    title:'Nhẫn Trơn 999.9 (1 Phân, 2 Phân, 3 Phân, 5 Phân, 1 Chỉ) & Vàng Cưới 980 | Kim Bảo Lâm',
+    desc:'Chuyên nhẫn tròn trơn 999.9 (24K) đủ cỡ 1 phân, 2 phân, 3 phân, 5 phân, 1 chỉ, 2 chỉ, 5 chỉ, nhận đánh nhẫn trơn theo số chỉ yêu cầu, cùng kiềng cưới & bộ vàng cưới 980 tại Dĩ An – Tân Đông Hiệp.',
+    intro:'Chuyên dòng vàng tích sản và hồi môn chuẩn tuổi 999.9 & 980: sẵn có nhẫn trơn từ 1 phân, 2 phân, 3 phân, 5 phân đến 1 chỉ, 2 chỉ, 5 chỉ; đặc biệt nhận đặt làm nhẫn trơn theo đúng trọng lượng riêng khách yêu cầu cùng trọn bộ kiềng, dây, lắc cưới truyền thống.',
+    keywords:['nhẫn trơn 1 phân','nhẫn trơn 2 phân','nhẫn trơn 3 phân','nhẫn trơn 5 phân','nhẫn trơn 1 chỉ','làm nhẫn trơn theo số chỉ yêu cầu','nhẫn tròn trơn 9999','kiềng cưới vàng 980']
   }
 };
 
@@ -162,11 +194,25 @@ export function storeLD(company:any={}){
     knowsAbout:[
       'Giá vàng 999.9 (24K) hôm nay',
       'Giá vàng 980 và vàng Tây 610',
-      'Nhẫn tròn trơn 999.9 tích trữ',
-      'Trang sức cưới, kiềng cưới 24K & nhẫn cưới',
-      'Nhẫn kim tiền, vòng ximen, dây chuyền khoen lật vàng 610',
+      'Nhẫn tròn trơn 1 phân, 2 phân, 3 phân, 5 phân, 1 chỉ, 2 chỉ, 5 chỉ',
+      'Làm nhẫn trơn theo số phân – số chỉ yêu cầu riêng',
+      'Trang sức cưới, kiềng cưới 24K, bộ vàng cưới 5 chỉ – 1 cây & nhẫn cưới khắc tên',
+      'Nhẫn kim tiền tài lộc, bộ vòng ximen 7 chiếc, dây chuyền khoen lật & chữ công vàng 610',
+      'Vòng vàng em bé đầy tháng, thôi nôi & quà vàng vía Thần Tài',
+      'Gia công trang sức theo mẫu, nới thu ni nhẫn, hàn dây đứt & đánh bóng xi mới lấy liền',
       'Thu đổi trang sức vàng minh bạch & Cầm đồ vàng niêm phong QR'
     ],
+    hasOfferCatalog:{
+      '@type':'OfferCatalog',
+      name:'Danh mục Vàng Tích Sản, Trang Sức & Dịch Vụ Kim Hoàn Kim Bảo Lâm',
+      itemListElement:[
+        {'@type':'OfferCatalog',name:'Nhẫn tròn trơn 999.9 tích sản (1 phân, 2 phân, 3 phân, 5 phân, 1 chỉ, 2 chỉ, 5 chỉ & đặt đánh theo số chỉ yêu cầu)'},
+        {'@type':'OfferCatalog',name:'Bộ trang sức cưới vàng 980 / 999.9 (kiềng cổ cô dâu, lắc long phụng, bông tai cưới, nhẫn cưới đôi)'},
+        {'@type':'OfferCatalog',name:'Trang sức vàng Tây 610 thời trang (nhẫn kim tiền, vòng ximen 7 chiếc khóa bấm, dây khoen lật, dây chữ công, bông tai nụ, mặt Phật – Tỳ Hưu)'},
+        {'@type':'OfferCatalog',name:'Quà tặng vàng em bé đầy tháng – thôi nôi, hạt đậu vàng & vật phẩm phong thủy vía Thần Tài'},
+        {'@type':'OfferCatalog',name:'Dịch vụ chế tác theo yêu cầu, chỉnh ni nhẫn, hàn sửa dây đứt, đính đá, đánh bóng làm mới & thu đổi nâng cấp mẫu'}
+      ]
+    },
     legalName:SHOP_LEGAL_NAME,
     taxID:SHOP_TAX_ID,
     url:BASE+'/',
@@ -267,6 +313,27 @@ export function buildGeoFaqs(rawPrices:any[]=[]):GeoFaqItem[]{
       answer:'Để đo ni nhẫn tại nhà, bạn đo đường kính lọt lòng chiếc nhẫn đang đeo vừa bằng milimét (ví dụ 15,6 mm tương ứng Ni 9) hoặc quấn mảnh giấy quanh gốc ngón tay chia cho 3,14. Để đưa bảng giá vàng Kim Bảo Lâm ra màn hình chính iPhone miễn phí, bạn mở trang Tiện ích Widget KBL, sao chép mã cài đặt vào ứng dụng Scriptable trong 3 bước.',
       linkHref:'/tien-ich/widget-kbl/',
       linkLabel:'Cài Widget giá vàng iPhone miễn phí ↗'
+    },
+    {
+      id:'nhan-tron-1-phan-2-phan-theo-yeu-cau',
+      question:'Kim Bảo Lâm có bán nhẫn trơn 1 phân, 2 phân, 3 phân, 5 phân, 1 chỉ và nhận làm theo số chỉ yêu cầu không?',
+      answer:'Có đầy đủ. Tiệm Vàng Kim Bảo Lâm luôn có sẵn các dòng nhẫn tròn trơn 999.9 (24K) chia nhỏ linh hoạt từ 1 phân, 2 phân, 3 phân, 5 phân (nửa chỉ) đến 1 chỉ, 2 chỉ, 5 chỉ — cực kỳ vừa túi tiền để tích góp hằng tháng, mừng đầy tháng – thôi nôi hoặc mua lấy may ngày vía Thần Tài. Đặc biệt, tiệm nhận chế tác và đánh nhẫn trơn chuẩn tuổi theo đúng số phân, số chỉ và ni tay riêng mà quý khách yêu cầu.',
+      linkHref:'/san-pham/vang-9999-980',
+      linkLabel:'Xem dòng vàng 999.9 & 980 ↗'
+    },
+    {
+      id:'vang-cuoi-ximen-gia-cong-sua-chua',
+      question:'Tiệm có những mẫu vàng cưới, nhẫn kim tiền, vòng ximen nào và có nhận sửa chữa, đánh bóng trang sức lấy liền không?',
+      answer:'Tại quầy luôn trưng bày đa dạng bộ vàng cưới hồi môn (kiềng cổ 24K/980, lắc long phụng, nhẫn cưới khắc tên), nhẫn kim tiền tài lộc, bộ vòng ximen 7 chiếc vàng 610 khóa bấm, dây chuyền khoen lật – chữ công – đuôi phụng, mặt Phật Bản Mệnh – Tỳ Hưu và vòng vàng em bé. Tiệm đồng thời nhận gia công theo mẫu riêng, nới/thu ni nhẫn, hàn dây chuyền đứt, gắn lại hột đá và đánh bóng xi mới trang sức nhanh gọn ngay tại cửa hàng.',
+      linkHref:'/san-pham/tat-ca',
+      linkLabel:'Khám phá bộ sưu tập trưng bày ↗'
+    },
+    {
+      id:'thu-doi-vang-cu-doi-mau-moi',
+      question:'Chính sách thu mua vàng cũ, đổi bù sang mẫu mới tại Tiệm Vàng Kim Bảo Lâm như thế nào?',
+      answer:'Mọi giao dịch bán ra, mua lại và đổi bù nâng cấp mẫu mới tại Kim Bảo Lâm đều được cân điện tử chính xác từng phân – từng ly và tính tự động minh bạch trên hệ thống POS theo đúng quy định niêm yết tại quầy, xuất phiếu thu/chi rõ ràng kèm mã QR bảo hành để bảo vệ tối đa quyền lợi tích sản lâu dài của khách hàng.',
+      linkHref:'/chinh-sach-bao-hanh-doi-tra.html',
+      linkLabel:'Xem chính sách bảo hành & thu đổi ↗'
     }
   ];
 }
