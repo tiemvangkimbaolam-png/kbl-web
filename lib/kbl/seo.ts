@@ -19,11 +19,128 @@ export const SHOP_SOCIAL_LINKS={
 
 export const CATEGORIES=[['tat-ca','Sản phẩm đang trưng bày','all'],['nhan','Nhẫn','ring'],['nhan-nam','Nhẫn nam','ring-men'],['nhan-nu','Nhẫn nữ','ring-women'],['nhan-cap','Nhẫn cặp','ring-couple'],['day-chuyen','Dây chuyền','necklace'],['day-co-mat','Dây có mặt','necklace-pendant'],['day-le','Dây lẻ','necklace-plain'],['mat-day','Mặt dây','pendant'],['bong-tai','Bông tai','earring'],['lac-tay','Lắc tay','bracelet'],['vong','Vòng','bangle'],['vong-em-be','Vòng em bé','bangle-baby'],['vong-nguoi-lon','Vòng người lớn','bangle-adult'],['vang-9999-980','Trang sức vàng 999.9 / 980','gold-group']] as const;
 
-export function pageSEO(title:string,description:string,path:string,image='/kbl-og-banner.jpg'):Metadata{
+export const CORE_GOLD_KEYWORDS=[
+  'tiệm vàng kim bảo lâm',
+  'tiệm vàng dĩ an',
+  'tiệm vàng uy tín dĩ an',
+  'tiệm vàng tân đông hiệp',
+  'tiệm vàng nguyễn thị tươi',
+  'tiệm vàng gần đây',
+  'giá vàng hôm nay',
+  'giá vàng 9999 hôm nay',
+  'giá vàng 610 hôm nay bao nhiêu 1 chỉ',
+  'giá vàng 980 hôm nay',
+  'bảng giá vàng tây 18k 750 610',
+  'nhẫn tròn trơn 9999',
+  'nhẫn kim tiền vàng 610',
+  'bộ vòng ximen vàng 610',
+  'kiềng cưới vàng 980 24k',
+  'nhẫn cưới đẹp dĩ an',
+  'trang sức vàng 610 mẫu mới',
+  'thu đổi vàng cũ minh bạch',
+  'cầm đồ vàng uy tín dĩ an'
+];
+
+export const CATEGORY_SEO:Record<string,{title:string;desc:string;intro:string;keywords:string[]}>={
+  'tat-ca':{
+    title:'Bộ sưu tập Trang sức Vàng 999.9, 980, 610 Mẫu Mới | Tiệm Vàng Kim Bảo Lâm Dĩ An',
+    desc:'Khám phá bộ sưu tập nhẫn kim tiền, dây chuyền, bông tai, lắc tay, vòng ximen vàng 610 và trang sức cưới 999.9, 980 ảnh thật 100% tại Tiệm Vàng Kim Bảo Lâm (Tân Đông Hiệp – Dĩ An).',
+    intro:'Tổng hợp toàn bộ mẫu trang sức vàng 999.9 (24K), vàng nữ trang 980 và vàng Tây 610 đang trưng bày thực tế tại quầy, niêm yết minh bạch trọng lượng vàng ròng và tiền công theo chuẩn TCCS 01:2026/KBL.',
+    keywords:['mẫu trang sức vàng đẹp','trang sức vàng 610','nữ trang vàng 9999','tiệm vàng dĩ an','tiệm vàng tân đông hiệp']
+  },
+  'nhan':{
+    title:'Nhẫn Vàng 610, 980, 999.9 Đẹp · Nhẫn Kim Tiền & Đính Đá | Kim Bảo Lâm',
+    desc:'Mẫu nhẫn vàng 610, nhẫn kim tiền tài lộc, nhẫn nữ đính đá, nhẫn nam và nhẫn tròn trơn 999.9 chuẩn tuổi tại Tiệm Vàng Kim Bảo Lâm (Nguyễn Thị Tươi, Tân Đông Hiệp – Dĩ An).',
+    intro:'Tuyển chọn các mẫu nhẫn kim tiền tài lộc, nhẫn kiểu đính đá sang trọng, nhẫn khoen lật và nhẫn trơn tích trữ với chất vàng sáng đẹp, giữ chấu đá bền chắc.',
+    keywords:['nhẫn vàng 610','nhẫn kim tiền vàng 610','nhẫn vàng đẹp','nhẫn trơn 9999','mua nhẫn vàng dĩ an']
+  },
+  'nhan-nam':{
+    title:'Nhẫn Nam Vàng 610 Bản To, Nhẫn Nam Đính Đá & Phong Thủy | Kim Bảo Lâm',
+    desc:'Bộ sưu tập nhẫn nam vàng Tây 610 lịch lãm, nhẫn nam đính đá chủ, nhẫn lông voi và nhẫn nam chữ Lộc chuẩn tuổi vàng tại Tiệm Vàng Kim Bảo Lâm.',
+    intro:'Thiết kế nhẫn nam form dáng cứng cáp, sắc nét từ vàng Tây 610 giúp tôn vẻ lịch lãm, sang trọng và bền dáng khi đeo hằng ngày.',
+    keywords:['nhẫn nam vàng 610','nhẫn nam đính đá','nhẫn nam bản to','nhẫn lông voi vàng','nhẫn nam đẹp dĩ an']
+  },
+  'nhan-nu':{
+    title:'Nhẫn Nữ Vàng 610 Mẫu Mới · Nhẫn Kim Tiền, Nhẫn Đính Đá Đẹp | Kim Bảo Lâm',
+    desc:'Xem ngay các mẫu nhẫn nữ vàng 610 tinh xảo: nhẫn kim tiền, nhẫn hoa đá CZ, nhẫn hồ ly và nhẫn mảnh thời trang giá minh bạch tại Kim Bảo Lâm.',
+    intro:'Đa dạng kiểu nhẫn nữ thanh lịch từ nhẫn kim tiền may mắn, nhẫn đính đá lấp lánh đến nhẫn trơn hiện đại, dễ phối trang phục công sở và dự tiệc.',
+    keywords:['nhẫn nữ vàng 610','nhẫn kim tiền nữ','nhẫn nữ đính đá đẹp','nhẫn vàng tây nữ','nhẫn hồ ly vàng 610']
+  },
+  'nhan-cap':{
+    title:'Nhẫn Cưới & Nhẫn Cặp Vàng 610, 18K Đẹp Tại Dĩ An – Tân Đông Hiệp | Kim Bảo Lâm',
+    desc:'Mẫu nhẫn cưới, nhẫn cặp đính hôn vàng Tây 610 bền đẹp, ít móp méo, hỗ trợ đo ni chuẩn và bảo hành làm sáng tại Tiệm Vàng Kim Bảo Lâm.',
+    intro:'Các thiết kế nhẫn đôi, nhẫn cưới hài hòa giữa nét truyền thống và hiện đại, cứng cáp bền màu để đồng hành lâu dài cùng các cặp đôi.',
+    keywords:['nhẫn cưới đẹp dĩ an','nhẫn cưới vàng 610','nhẫn cặp vàng tây','nhẫn đính hôn','tiệm vàng bán nhẫn cưới uy tín']
+  },
+  'day-chuyen':{
+    title:'Dây Chuyền Vàng 610, 980 Nam Nữ · Dây Khoen Lật, Dây Chữ Công | Kim Bảo Lâm',
+    desc:'Mẫu dây chuyền vàng Tây 610, dây chuyền khoen lật, dây chữ công, dây chuyền mì và dây chuyền liền mặt sáng bóng tại Tiệm Vàng Kim Bảo Lâm.',
+    intro:'Dây chuyền nam nữ chế tác tỉ mỉ với khóa gài chắc chắn, đa dạng kiểu mắt xích khoen lật, chữ công, dây xoắn và dây mảnh thời trang.',
+    keywords:['dây chuyền vàng 610','dây chuyền khoen lật','dây chuyền nữ vàng tây','dây chuyền nam vàng 610','giá dây chuyền vàng 610']
+  },
+  'day-co-mat':{
+    title:'Dây Chuyền Có Mặt Vàng 610 Tinh Xảo · Quà Tặng Sang Trọng | Kim Bảo Lâm',
+    desc:'Bộ dây chuyền kèm mặt vàng Tây 610 đồng bộ: mặt đính đá, mặt cỏ 4 lá, mặt hoa tuyết và mặt phong thủy tại Tiệm Vàng Kim Bảo Lâm.',
+    intro:'Sự kết hợp cân đối sẵn giữa dây mảnh sáng ánh kim và mặt dây tinh tế, phù hợp đeo hằng ngày hoặc làm quà tặng ý nghĩa.',
+    keywords:['dây chuyền liền mặt vàng 610','dây chuyền có mặt đẹp','dây chuyền cỏ 4 lá vàng','bộ dây mặt vàng tây']
+  },
+  'day-le':{
+    title:'Dây Chuyền Lẻ Vàng 610 Đủ Cỡ Dài & Trọng Lượng | Tiệm Vàng Kim Bảo Lâm',
+    desc:'Chọn dây chuyền lẻ vàng 610 đặc và rỗng nhiều kiểu khoen bền chắc, dễ dàng phối cùng mặt Phật, Tỳ Hưu hoặc mặt đá sẵn có.',
+    intro:'Các mẫu dây chuyền trơn rời đủ trọng lượng và chiều dài, thuận tiện để khách thay dây mới hoặc phối cùng mặt dây yêu thích.',
+    keywords:['dây chuyền vàng 610 không mặt','dây chuyền đặc vàng 610','dây chuyền thay mặt','mua dây chuyền vàng dĩ an']
+  },
+  'mat-day':{
+    title:'Mặt Dây Chuyền Vàng 610 · Mặt Phật, Tỳ Hưu & Mặt Đá Đẹp | Kim Bảo Lâm',
+    desc:'Mẫu mặt dây chuyền vàng 610 chạm khắc sắc nét: mặt Phật Bản Mệnh, Quan Âm, Tỳ Hưu, đồng điếu và mặt đính đá thời trang.',
+    intro:'Mặt dây chuyền kim hoàn hoàn thiện sắc sảo, niêm yết rõ khối lượng vàng ròng đã trừ đá theo đúng chuẩn minh bạch của tiệm.',
+    keywords:['mặt dây chuyền vàng 610','mặt phật bọc vàng','mặt tỳ hưu vàng','mặt dây chuyền nữ đính đá']
+  },
+  'bong-tai':{
+    title:'Bông Tai Vàng 610 Đẹp · Bông Tai Nụ, Khoen Tròn & Dáng Dài | Kim Bảo Lâm',
+    desc:'Khám phá bông tai vàng Tây 610 mẫu mới: bông tai nụ đính đá sáng, bông tai khoen bấm chắc chắn và bông tai dự tiệc tại Kim Bảo Lâm.',
+    intro:'Thiết kế bông tai nhẹ nhàng, chốt khóa êm chắc, tôn đường nét khuôn mặt và giữ độ sáng bóng lâu dài.',
+    keywords:['bông tai vàng 610','khuyên tai vàng tây','bông tai nụ đính đá','bông tai khoen tròn vàng 610']
+  },
+  'lac-tay':{
+    title:'Lắc Tay Vàng 610 Nam Nữ · Lắc Tay Bi, Lắc Kim Tiền Mẫu Mới | Kim Bảo Lâm',
+    desc:'Tuyển tập lắc tay vàng Tây 610 thời trang: lắc tay bi, lắc kim tiền tài lộc, lắc đính đá nữ và lắc bản nam mạnh mẽ tại Kim Bảo Lâm.',
+    intro:'Các mẫu lắc tay mềm mại ôm cổ tay hoặc bản xích cá tính, khóa hộp an toàn, phù hợp cả đeo thường ngày lẫn làm quà tặng.',
+    keywords:['lắc tay vàng 610','lắc tay nữ vàng tây','lắc tay kim tiền','lắc tay nam vàng 610','lắc bi vàng 610']
+  },
+  'vong':{
+    title:'Vòng Tay Vàng 610, Bộ Vòng Ximen 7 Chiếc & Kiềng Tay | Kim Bảo Lâm',
+    desc:'Mẫu vòng tay vàng 610, bộ vòng ximen 7 chiếc truyền thống, vòng bản cứng chạm máy và vòng cưới 980 tại Tiệm Vàng Kim Bảo Lâm.',
+    intro:'Đầy đủ dòng vòng ximen nhiều chiếc, vòng tay bản liền khóa bấm thông minh và vòng vàng cao tuổi sang trọng.',
+    keywords:['vòng ximen vàng 610','bộ ximen 7 chiếc','vòng tay vàng 610','vòng bản vàng tây']
+  },
+  'vong-em-be':{
+    title:'Vòng Vàng Em Bé Đầy Tháng, Thôi Nôi Chuẩn Tuổi An Toàn | Kim Bảo Lâm',
+    desc:'Mẫu vòng tay, lắc chân vàng cho bé dịp đầy tháng, thôi nôi bo tròn nhẵn mịn, an toàn cho làn da trẻ nhỏ tại Tiệm Vàng Kim Bảo Lâm.',
+    intro:'Thiết kế bo trơn mịn màng không góc cạnh, có thể tăng chỉnh kích cỡ linh hoạt, là món quà chúc phúc đầy tháng – thôi nôi ý nghĩa.',
+    keywords:['vòng vàng em bé đầy tháng','lắc vàng thôi nôi cho bé','quà đầy tháng vàng','vòng tay trẻ em vàng']
+  },
+  'vong-nguoi-lon':{
+    title:'Vòng Tay Vàng Người Lớn · Vòng Ximen & Vòng Bản Sang Trọng | Kim Bảo Lâm',
+    desc:'Chọn vòng tay vàng 610, vòng ximen và vòng cẩm thạch bọc vàng sang trọng làm quà biếu mẹ, quà tặng người thân tại Kim Bảo Lâm.',
+    intro:'Kiểu dáng quý phái, chạm khắc tinh tế với đầy đủ ni tay thông dụng để khách dễ dàng chọn vừa vặn.',
+    keywords:['vòng vàng nữ trung niên','vòng ximen đẹp','vòng tay vàng quà tặng mẹ','vòng vàng 610 đẹp']
+  },
+  'vang-9999-980':{
+    title:'Trang Sức Vàng 999.9 (24K) & Vàng Cưới 980 · Nhẫn Trơn, Kiềng Cưới | Kim Bảo Lâm',
+    desc:'Nhẫn tròn trơn 999.9 (vàng 24K 4 số 9), kiềng cưới, dây chuyền và lắc cưới vàng 980 chuẩn tuổi tích trữ & hồi môn tại Tiệm Vàng Kim Bảo Lâm Dĩ An.',
+    intro:'Dòng vàng ta cao tuổi 999.9 và 980 ánh vàng đậm truyền thống, chuẩn hàm lượng cho nhu cầu tích sản lâu dài và sính lễ cưới hỏi.',
+    keywords:['nhẫn tròn trơn 9999','trang sức cưới vàng 980','kiềng cưới vàng 24k','mua vàng 9999 dĩ an','vàng 4 số 9']
+  }
+};
+
+export function pageSEO(title:string,description:string,path:string,image='/kbl-og-banner.jpg',extraKeywords:string[]=[]):Metadata{
   const imgUrl=image.startsWith('http')?image:BASE+image;
+  const keywords=[...new Set([...extraKeywords,...CORE_GOLD_KEYWORDS])];
   return {
     title,
     description,
+    keywords,
     alternates:{canonical:BASE+path},
     openGraph:{type:'website',locale:'vi_VN',siteName:SHOP_OFFICIAL_NAME,title,description,url:BASE+path,images:[{url:imgUrl,width:1200,height:630,alt:title}]},
     twitter:{card:'summary_large_image',title,description,images:[imgUrl]}
@@ -40,8 +157,16 @@ export function storeLD(company:any={}){
     '@type':'JewelryStore',
     '@id':BASE+'/#tiem',
     name:rawName,
-    alternateName:['Kim Bảo Lâm','Tiệm vàng Nguyễn Thị Tươi','Tiệm vàng Tân Đông Hiệp','Tiệm vàng Dĩ An'],
-    areaServed:['Phường Tân Đông Hiệp','Dĩ An','TP. Hồ Chí Minh'],
+    alternateName:['Kim Bảo Lâm','Tiệm vàng Nguyễn Thị Tươi','Tiệm vàng Tân Đông Hiệp','Tiệm vàng Dĩ An','Tiệm vàng khu phố Tân Hiệp'],
+    areaServed:['Phường Tân Đông Hiệp','Dĩ An','Đông Hòa','Tân Bình','An Phú','Thuận An','Thủ Đức','TP. Hồ Chí Minh'],
+    knowsAbout:[
+      'Giá vàng 999.9 (24K) hôm nay',
+      'Giá vàng 980 và vàng Tây 610',
+      'Nhẫn tròn trơn 999.9 tích trữ',
+      'Trang sức cưới, kiềng cưới 24K & nhẫn cưới',
+      'Nhẫn kim tiền, vòng ximen, dây chuyền khoen lật vàng 610',
+      'Thu đổi trang sức vàng minh bạch & Cầm đồ vàng niêm phong QR'
+    ],
     legalName:SHOP_LEGAL_NAME,
     taxID:SHOP_TAX_ID,
     url:BASE+'/',
@@ -117,8 +242,8 @@ export function buildGeoFaqs(rawPrices:any[]=[]):GeoFaqItem[]{
     },
     {
       id:'dia-chi-gio-mo-cua',
-      question:'Tiệm Vàng Kim Bảo Lâm ở đâu, mở cửa mấy giờ?',
-      answer:`Tiệm Vàng Kim Bảo Lâm đặt tại địa chỉ ${SHOP_CANONICAL_ADDRESS} (điện thoại / Zalo hỗ trợ: ${SHOP_PHONE_DISPLAY}). Cửa hàng mở cửa từ 07:00 đến 21:00 tất cả các ngày trong tuần, kể cả Thứ Bảy, Chủ Nhật và ngày lễ.`,
+      question:'Tiệm Vàng Kim Bảo Lâm ở đâu tại khu vực Dĩ An – Tân Đông Hiệp, mở cửa mấy giờ?',
+      answer:`Tiệm Vàng Kim Bảo Lâm tọa lạc tại ${SHOP_CANONICAL_ADDRESS} (tuyến đường Nguyễn Thị Tươi sầm uất khu vực Tân Đông Hiệp – Dĩ An, thuận tiện di chuyển từ Ngã tư Chiêu Liêu, Tân Bình, Đông Hòa và Thủ Đức; điện thoại / Zalo: ${SHOP_PHONE_DISPLAY}). Cửa hàng mở cửa từ 07:00 đến 21:00 tất cả các ngày trong tuần, kể cả Thứ Bảy, Chủ Nhật và ngày lễ.`,
       linkHref:SHOP_SOCIAL_LINKS.maps,
       linkLabel:'Mở Google Maps chỉ đường ↗'
     },

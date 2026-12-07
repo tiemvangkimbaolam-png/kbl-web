@@ -4,9 +4,11 @@ import {publicPrices} from '@/lib/kbl/public-prices';
 import {pageSEO,jsonLD,storeLD,faqLD,buildGeoFaqs} from '@/lib/kbl/seo';
 export const dynamic='force-dynamic';
 export const metadata=pageSEO(
-  'Bảng giá vàng hôm nay Tân Đông Hiệp | Tiệm Vàng Kim Bảo Lâm (999.9, 980, 610)',
-  'Giá vàng 999.9, 980, 610 mua vào và bán ra hôm nay tại Tiệm Vàng Kim Bảo Lâm (59/1 Nguyễn Thị Tươi, Phường Tân Đông Hiệp, TP.HCM). Đơn vị đồng/chỉ, cập nhật trực tiếp từ cửa hàng.',
-  '/bang-gia'
+  'Bảng Giá Vàng Hôm Nay 999.9, 980, 610 Mới Nhất (Đồng/Chỉ) | Tiệm Vàng Kim Bảo Lâm Dĩ An – Tân Đông Hiệp',
+  'Tra cứu giá vàng 999.9 (vàng 24K 4 số 9), vàng 980 và giá vàng Tây 610 hôm nay bao nhiêu 1 chỉ tại Tiệm Vàng Kim Bảo Lâm (59/1 Nguyễn Thị Tươi, Tân Đông Hiệp – Dĩ An, TP.HCM). Đồng bộ trực tiếp từ POS cửa hàng.',
+  '/bang-gia',
+  '/kbl-og-banner.jpg',
+  ['giá vàng 610 hôm nay bao nhiêu 1 chỉ','bảng giá vàng 9999 hôm nay','giá vàng dĩ an hôm nay','giá vàng tân đông hiệp']
 );
 export default async function Page(){
   const data=await publicPrices();
