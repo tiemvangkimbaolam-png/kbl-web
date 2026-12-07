@@ -248,7 +248,7 @@ async function render({ job, lease, bridge, config, workDir }) {
             for (let i = 0; i < n; i++) {
                 const seg = i === n - 1 ? (duration - i * half) + 0.6 : half + fadeDur;
                 ffInputs.push('-loop', '1', '-framerate', String(fps), '-t', seg.toFixed(3), '-i', sceneFiles[i]);
-                parts.push(`[${i}:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:0xfffdf7,format=yuv420p,setsar=1[v${i}]`);
+                parts.push(`[${i}:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:0xfffdf7,format=yuv420p,setsar=1,fps=${fps},settb=AVTB[v${i}]`);
             }
             ffInputs.push('-i', 'voice.mp3');
             let prev = 'v0';
@@ -259,7 +259,7 @@ async function render({ job, lease, bridge, config, workDir }) {
             }
             parts.push(`[${prev}]drawbox=x=56:y=240:w=968:h=6:color=0xd4a44a@0.32:t=fill,drawbox=x=52:y=1300:w=976:h=190:color=0x4a0e16@0.92:t=fill,drawbox=x=52:y=1300:w=976:h=190:color=0xe8bd68@0.88:t=3[vpill]`);
             parts.push(`color=c=0x7a1822:s=72x6:r=${fps}:d=${totalSec}[prog]`);
-            parts.push(`[vpill][prog]overlay=x='56+896*clip(t/${totalSec},0,1)':y=240:shortest=1[vprog]`);
+            parts.push(`[vpill][prog]overlay=x=56+896*t/${totalSec}:y=240:shortest=1[vprog]`);
             parts.push(`[vprog]subtitles=filename=captions.ass:fontsdir=card-fonts[v]`);
             await run(tools.ffmpeg, ['-y', '-nostdin', ...ffInputs, '-filter_complex', parts.join(';'), '-map', '[v]', '-map', n + ':a', '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast', '-crf', '21', '-maxrate', '1800k', '-bufsize', '3600k', '-c:a', 'aac', '-b:a', '128k', '-pix_fmt', 'yuv420p', '-af', 'apad', '-t', totalSec, '-movflags', '+faststart', 'video.building.mp4'], dir);
         } else {
