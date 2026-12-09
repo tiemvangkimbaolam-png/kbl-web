@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-09",
+  "issue": "Published one-product group link returned404 because page required exactly3 snapshots",
+  "storyId": "eb9a3679a3cfa3f0f9fc4cf9d079d1cc",
+  "sku": "KBL-KRQH54",
+  "beforeStatus": 404,
+  "afterStatus": 200,
+  "afterUrl": "https://tiemvangkimbaolam.id.vn/vi/san-pham/KBL-KRQH54?utm_source=facebook",
+  "browserVerified": true,
+  "realFacebookIPhoneTest": "not_tested",
+  "routeTestsPassed": 22,
+  "cloudflareBuild": "passed",
+  "dryRun": "passed",
+  "previousVersion": "a5e36559-50da-4492-95a2-47c86eff6a3c",
+  "deployedVersion": "6db9b052-0f52-4667-8332-c99a37b165cf",
+  "priceApiSmoke": "6 rows available, source pos",
+  "protected": [
+    "No POS changes",
+    "No social post edits or reposts",
+    "No data migrations",
+    "Existing render-complete gate and public-catalog filtering retained"
+  ]
+}

@@ -41,18 +41,28 @@
     },
     "integrate": {
       "status": "done",
-      "note": "Two news renderer files installed idle; exact worker restarted healthy and heartbeat online; prior local claim timing restored. No republish.",
+      "note": "Product post links support1-3 snapshots;22 tests/build/dryrun passed. Production old URL redirected to KBL-KRQH54 with tracking and actual browser verified. Real iPhone Facebook not tested.",
       "evidence": [
         {
-          "path": "docs\\NEWS_LAYER_MOTION_VERIFICATION_20261201.json",
-          "sha256": "957f35ff9d5e4ade66807ddddf9994508e7286d1487200784febc8dc62cc3898",
-          "bytes": 1739
+          "path": "docs\\PRODUCT_POST_LINK_VERIFICATION_20261209.json",
+          "sha256": "3c938a16cabc63a406698a539524a23edb78071642c8b2acdd940f25e5e76c33",
+          "bytes": 863
+        },
+        {
+          "path": "app\\g\\[id]\\page.tsx",
+          "sha256": "94c0828bffef56fabf9a45f4260571774d1a3664c732ca20c3d5343ae0443d3b",
+          "bytes": 2315
+        },
+        {
+          "path": "tests\\product-post-link.test.mjs",
+          "sha256": "b87358a021fd1cc06db0e32342b11d20bb9b9614213d16d52fedfda04e309f30",
+          "bytes": 4320
         }
       ],
-      "at": "2026-12-01T00:40:53.771865+00:00"
+      "at": "2026-12-09T11:31:25.383212+00:00"
     }
   },
-  "next_action": "Renderer enhancement completed and installed. Prior newsroom BLS availability and a future real publication observation remain separate open items. Do not republish preview or activate paid provider.",
+  "next_action": "Product-post link repair complete; normal publication continues with existing group URLs.",
   "history": [
     {
       "at": "2026-10-31T13:56:42.601346+00:00",
@@ -995,9 +1005,15 @@
       "stage": "integrate",
       "status": "done",
       "note": "Two news renderer files installed idle; exact worker restarted healthy and heartbeat online; prior local claim timing restored. No republish."
+    },
+    {
+      "at": "2026-12-09T11:31:25.383212+00:00",
+      "stage": "integrate",
+      "status": "done",
+      "note": "Product post links support1-3 snapshots;22 tests/build/dryrun passed. Production old URL redirected to KBL-KRQH54 with tracking and actual browser verified. Real iPhone Facebook not tested."
     }
   ],
-  "updated_at": "2026-12-01T00:40:53.771865+00:00",
+  "updated_at": "2026-12-09T11:31:25.383212+00:00",
   "goldSocialFormats": {
     "status": "deployed_and_facebook_verified",
     "policy": "gold-platform-v1",
