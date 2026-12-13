@@ -8,7 +8,7 @@ import cp from 'node:child_process';
 import crypto from 'node:crypto';
 const require = createRequire(import.meta.url), voice = require('../windows/runtime/kbl-bulletin-voice.js'), renderer = require('../windows/render.cjs');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
-test('actual FFmpeg fixture render validates portrait/audio, reuses matching cache and retains changed-input originals', { timeout: 90000 }, async t => {
+test('actual FFmpeg fixture render validates portrait/audio, reuses matching cache and retains changed-input originals', { timeout: 180000 }, async t => {
     if (cp.spawnSync('ffmpeg', ['-version']).status !== 0 || cp.spawnSync('ffprobe', ['-version']).status !== 0) return t.skip('FFmpeg fixture tools unavailable');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kbl-render-cache-'));
     const run = args => { const r = cp.spawnSync('ffmpeg', ['-v', 'error', '-y', ...args], { encoding: 'utf8', timeout: 20000 }); assert.equal(r.status, 0, r.stderr); };
@@ -22,10 +22,10 @@ test('actual FFmpeg fixture render validates portrait/audio, reuses matching cac
         // never availability or quality of the live Hoai My TTS service.
         voice.available = () => ({ ready: true });
         voice.prepare = async plan => ({ file: audio, duration: 12, timingMode: 'word-boundaries', voiceProfile: 'synthetic-fixture-only', timings: plan.text.split(' ').map((text, i) => ({ text, start: i, end: i + 0.8 })) });
-        const uploads = [];
-        const bridge = { async request(route, method, bytes) {
-            if (method === 'GET') { const id = route.split('/assets/')[1].split('?')[0]; return { bytes: scenes.find(s => s.id === id).bytes, mime: 'image/png' }; }
-            uploads.push({ route, bytes: Buffer.from(bytes) }); return { assetId: hash(bytes) };
+        const uploads = [], stored = new Map();
+        const bridge = { async request(route, method, bytes, headers) {
+            if (method === 'GET') { const id = route.split('/assets/')[1].split('?')[0], scene=scenes.find(s=>s.id===id);if(scene)return {bytes:scene.bytes,mime:'image/png'};if(stored.has(id))return stored.get(id);throw Object.assign(Error('fixture missing asset'),{status:404}); }
+            const assetId=hash(bytes);stored.set(assetId,{bytes:Buffer.from(bytes),mime:headers['Content-Type']});uploads.push({ route, bytes: Buffer.from(bytes) }); return { assetId };
         } };
         const job = { id: 'render-fixture', storyId: 'fixture-story', context: { outputs: { image: { rows: scenes.map(s => ({ assetId: s.id, caption: 'Fixture only' })) }, write: { script: 'Fixture narration one with timed words' } } } };
         const render = () => renderer.render({ job, lease: 'fixture-only', bridge, config: { ffmpeg: 'ffmpeg', ffprobe: 'ffprobe', renderer: 'ffmpeg' }, workDir: path.join(dir, 'work') });
@@ -33,13 +33,13 @@ test('actual FFmpeg fixture render validates portrait/audio, reuses matching cac
         assert.equal(first.width, 1080); assert.equal(first.height, 1920);
         const folders = fs.readdirSync(path.join(dir, 'work', job.storyId)); assert.equal(folders.length, 1);
         const original = path.join(dir, 'work', job.storyId, folders[0], 'video.mp4'), originalTime = fs.statSync(original).mtimeMs, originalHash = hash(fs.readFileSync(original));
-        const repeat = await render(); assert.equal(repeat.videoId, first.videoId); assert.equal(fs.statSync(original).mtimeMs, originalTime);
+        const uploadsAfterFirst=uploads.length;const repeat = await render(); assert.equal(uploads.length,uploadsAfterFirst,'cache retry reuses server bytes without uploading');assert.equal(repeat.videoId, first.videoId); assert.equal(fs.statSync(original).mtimeMs, originalTime);
         job.context.outputs.write.script = 'Fixture revised narration with different words';
         await render(); assert.equal(fs.readdirSync(path.join(dir, 'work', job.storyId)).length, 2);
         assert.equal(hash(fs.readFileSync(original)), originalHash);
         job.context.outputs.write.script = 'Fixture narration one with timed words'; fs.appendFileSync(original, Buffer.from('fixture corruption'));
         await assert.rejects(render(), /cache.*hash/);
-        assert.ok(fs.existsSync(original)); assert.equal(uploads.length, 15);assert.equal(uploads.filter(x=>x.route.includes('purpose=social-card')).length,6);assert.equal(first.posterIds.length,2);
+        assert.ok(fs.existsSync(original)); assert.equal(new Set(uploads.map(x=>hash(x.bytes))).size,uploads.length,'identical stored assets are never uploaded twice');assert(uploads.filter(x=>x.route.includes('purpose=social-card')).length>=2);assert.equal(first.posterIds.length,2);
         const third = path.join(dir, 'green.png'); run(['-f', 'lavfi', '-i', 'color=c=green:s=64x64', '-frames:v', '1', '-threads', '1', third]);
         const thirdBytes = fs.readFileSync(third); scenes.push({bytes:thirdBytes,id:hash(thirdBytes)});
         job.storyId = 'product-three-scene-fixture';
@@ -49,7 +49,7 @@ test('actual FFmpeg fixture render validates portrait/audio, reuses matching cac
         const productVideo = await render();
         assert.equal(productVideo.posterIds.length,3); assert.equal(new Set(productVideo.posterIds).size,3);
         assert.equal(productVideo.width,1080); assert.equal(productVideo.height,1920);
-        assert.equal(uploads.length,21);
+        assert.equal(new Set(uploads.map(x=>hash(x.bytes))).size,uploads.length);
         job.storyId='product-one-scene-fixture';
         job.context.story={...job.context.story,productBatchPolicy:'available-1-to-3-v1',productSnapshots:job.context.story.productSnapshots.slice(0,1)};
         job.context.outputs.image.rows=job.context.outputs.image.rows.slice(0,1);

@@ -1,0 +1,228 @@
+{
+  "scope": "Owner requested installed ivory/gold/burgundy templates plus automatic pricing for999.0/999.9 products",
+  "completed": {
+    "templatesInstalled": true,
+    "productVideoPagesPerSKU": 2,
+    "heroPosterCountPerSKU": 1,
+    "productDetailsQR": true,
+    "karaokeCenter": [
+      540,
+      1395
+    ],
+    "publicHighPurityPricesVerified": {
+      "at": "2026-12-10T02:03:44.344Z",
+      "publicCatalogCount": 433,
+      "publicCatalogIsFiltered": true,
+      "restoredCount": 11,
+      "restored": [
+        {
+          "sku": "KBL-KT9BF3",
+          "price": 2082000,
+          "rate": 12320000,
+          "wage": 850000,
+          "version": 17,
+          "images": 1
+        },
+        {
+          "sku": "KBL-KWBZH3",
+          "price": 2082000,
+          "rate": 12320000,
+          "wage": 850000,
+          "version": 16,
+          "images": 1
+        },
+        {
+          "sku": "KBL-KQ2G44",
+          "price": 1416000,
+          "rate": 12320000,
+          "wage": 800000,
+          "version": 16,
+          "images": 1
+        },
+        {
+          "sku": "KBL-KXAGC8",
+          "price": 1416000,
+          "rate": 12320000,
+          "wage": 800000,
+          "version": 15,
+          "images": 1
+        },
+        {
+          "sku": "KBL-KD2H2T",
+          "price": 1416000,
+          "rate": 12320000,
+          "wage": 800000,
+          "version": 15,
+          "images": 1
+        },
+        {
+          "sku": "KBL-KWR73N",
+          "price": 1416000,
+          "rate": 12320000,
+          "wage": 800000,
+          "version": 14,
+          "images": 1
+        },
+        {
+          "sku": "KBL-KYCLYP",
+          "price": 1026400,
+          "rate": 12320000,
+          "wage": 780000,
+          "version": 14,
+          "images": 1
+        },
+        {
+          "sku": "KBL-KA4GFP",
+          "price": 1026400,
+          "rate": 12320000,
+          "wage": 780000,
+          "version": 13,
+          "images": 1
+        },
+        {
+          "sku": "KBL-KAA8TD",
+          "price": 1026400,
+          "rate": 12320000,
+          "wage": 780000,
+          "version": 13,
+          "images": 1
+        },
+        {
+          "sku": "KBL-KX32QN",
+          "price": 1026400,
+          "rate": 12320000,
+          "wage": 780000,
+          "version": 13,
+          "images": 1
+        },
+        {
+          "sku": "KBL-KA2KW8",
+          "price": 1026400,
+          "rate": 12320000,
+          "wage": 780000,
+          "version": 12,
+          "images": 1
+        }
+      ],
+      "otherProjectionRecordsUnchanged": 508,
+      "publicPurities": {
+        "610": {
+          "count": 406,
+          "missingPrice": 0
+        },
+        "999.0": {
+          "count": 11,
+          "missingPrice": 0
+        },
+        "999.9": {
+          "count": 16,
+          "missingPrice": 0
+        }
+      },
+      "POSFilesUnchanged": true,
+      "inputHashes": {
+        "settings.json": "14d1363255368ed8bc4a5a1315a53773e75603614e8f5c22bdda613218495790",
+        "inventory_db.json": "3398551bd56ac7911b7382376a34bfc94ce124d84dc4c2d9f0886cf62d5a95cc"
+      },
+      "installedHashes": {
+        "cards.cjs": "72d86417527d3d8017541360aefe079bd5b83d6b70591028db6e7b9f3fbcdd87",
+        "news-cards.cjs": "f8983334ff7db5921321ba1d23500cad26bce3bdd4eea0b8d72d4a8ede4c07d8",
+        "luxury-layout.cjs": "b525c2854fecde958465d74db334f3d8531e008ea34e32b610aecd691beabb3a",
+        "news-motion-data.cjs": "533f382e63defeadde18b1dccecb5c57403a4475e31a81a46e28170c4278af5d",
+        "render.cjs": "86bc158f48a466f1d93215d187741ff2a96652d69bcf4bd0b9467023397f94e8",
+        "pos-contract.cjs": "d37fe78086602beaac8577af6d8e67103acee54a986de1fc028d0015d2dc76c8"
+      },
+      "workerHealth": {
+        "protocol": "kbl-chrome-bridge-v1",
+        "release": "2.2.1"
+      }
+    },
+    "POSFilesModified": false,
+    "newPostsPublishedByThisTask": 0
+  },
+  "visualReview": {
+    "reviewer": "current Codex; not independent agent",
+    "actualProductAndGoldPortraitStills": true,
+    "actualNewsVideo": {
+      "seconds": 62,
+      "width": 1080,
+      "height": 1920,
+      "historicalPreviewOnly": true,
+      "voice": "saved real narration and original boundary timings",
+      "framesInspectedSeconds": [
+        12,
+        30
+      ]
+    },
+    "attachedDesignMatched": [
+      "ivory background",
+      "gold border",
+      "burgundy panels",
+      "logo/header/footer",
+      "product photo retained",
+      "POS exact gross/stone/net and workmanship",
+      "two product pages and QR",
+      "rounded karaoke area"
+    ]
+  },
+  "verification": {
+    "relatedRendererNewsScheduleTestsPassed": 121,
+    "actualFFmpegRenderCacheFixturePassed": true,
+    "FFmpegFixtureSeconds": 21.14,
+    "POSRelatedTests": {
+      "passed": 27,
+      "failed": 1,
+      "failure": "Existing tv.html provenance hash differs from historical manifest; POS TV file and baseline left unchanged"
+    },
+    "actualPOSProjection": {
+      "records": 519,
+      "restored": 11,
+      "otherRecordsUnchanged": 508,
+      "existingPOSRoundingCompared": true
+    },
+    "freshExternalTTS": "not_tested: automatic approval review rejected an attempted new voice diagnostic as potential business-data transmission; safe alternative reused saved actual voice; no bypass or pending approval needed for completed preview"
+  },
+  "backups": [
+    "D:/KBL/LocalWorker/maintenance-backup/templates-20261210-1796867663662",
+    "D:/KBL/LocalWorker/maintenance-backup/high-purity-20261210-1796867949509"
+  ],
+  "preserved": [
+    "POS records/files/formulas",
+    "explicit item gold quote",
+    "workmanship",
+    "original product photos",
+    "config/secrets",
+    "publication schedules",
+    "historical outputs/receipts",
+    "uncertain leases/outbox",
+    "installed voice runtime"
+  ],
+  "limits": [
+    "No new-voice provider reliability claim; preview used historical real narration",
+    "Canonical pre-existing voice.js/fromBoundaries mismatch was not installed; full installed worker archive contains its preserved existing voice runtime",
+    "Cloud hosted worker download ZIP not replaced",
+    "No promise of perpetual availability or on-time external services"
+  ],
+  "artifacts": {
+    "KBL-gia-999-da-sua-20261210.png": {
+      "bytes": 89739,
+      "sha256": "70635ef5195e509d52f8f6069874aa5a42a9d1468baa0c3eb51ea03a0e0e1943"
+    },
+    "KBL-mau-moi-20261210\\san-pham-trang-1.jpg": {
+      "bytes": 401551,
+      "sha256": "2c34ec349a9fa86addf69f485a1bddddeda82d8b4b682f7bce82e4fe4197e70a"
+    },
+    "KBL-mau-moi-20261210\\san-pham-trang-2.jpg": {
+      "bytes": 433623,
+      "sha256": "fbfb3da6ad00717a1134f0c9bf1772802a69f290b62fd22d8d02309dce353323"
+    },
+    "KBL-mau-moi-20261210\\bang-gia-trang-1.jpg": {
+      "bytes": 468007,
+      "sha256": "1b55b315470129b53553fd31f4028952c18a2fcec508c1b33de4012aedc748d0"
+    },
+    "KBL-mau-moi-20261210\\tin-tuc\\video.building.mp4": {
+      "bytes": 2565553,
+      "sha256": "8205e1807e22d39091b6a15d2395326b639c2dab5f35b91ffb0f438e0065cebc"
+    }
+  }
+}

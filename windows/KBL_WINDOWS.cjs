@@ -17,6 +17,7 @@ bridge.attachHub(hub);
 const pos = require('./pos-relay.cjs').create({ config, ledger, bridge });
 const secret = crypto.randomBytes(32).toString('hex'), PORT = 39878;
 let syncing = false, rendering = false, renderStatus = 'Chưa kiểm tra công cụ dựng.', capabilities = [], renderActive = ledger.get('render-active');
+const localCleanup = require('./local-cleanup.cjs').create({workDir:path.join(dataDir,'render'),ledger,bridge,isBusy:()=>rendering||!!renderActive});
 let toolCheckAt = 0;
 function refreshRenderTools() {
     if (rendering || Date.now() - toolCheckAt < 60000) return;
@@ -158,7 +159,7 @@ const server = http.createServer(async (req, res) => {
         send(e.status || 409, { success: false, message: e.message });
     }
 });
-async function renderTick() { if (rendering || !capabilities.includes('render') || Date.now() < (ledger.get('render-next-at') || 0))
+async function renderTick() { if (rendering || localCleanup.busy || !capabilities.includes('render') || Date.now() < (ledger.get('render-next-at') || 0))
     return; rendering = true; try {
     if (!renderActive) {
         const r = await bridge.request('/api/worker/claim', 'POST', { capabilities: ['render','image'] });
@@ -170,14 +171,15 @@ async function renderTick() { if (rendering || !capabilities.includes('render') 
     const { job, lease } = renderActive;
     await bridge.request('/api/worker/jobs/' + job.id + '/dispatch', 'POST', { lease });
     if (!renderActive.result) {
-        renderActive.result = await (job.stage==='image'?(job.context.story?.kind==='guide'?require('./guide-cards.cjs').createGuideImages:job.context.story?.newsPolicy==='api-local-news-v1'?require('./news-cards.cjs').createNewsImages:require('./cards.cjs').createGoldImages):require('./render.cjs').render)({ job, lease, bridge, config, workDir: path.join(dataDir, 'render') });
+        renderActive.result = await (job.stage==='image'?require('./image-task.cjs').imageTask(job):require('./render.cjs').render)({ job, lease, bridge, config, workDir: path.join(dataDir, 'render') });
         ledger.set('render-active', renderActive);
     }
     const r = await bridge.request('/api/worker/jobs/' + job.id + '/complete', 'POST', { lease, result: renderActive.result });
     if (r.stored) {
+        if(job.stage==='render')localCleanup.track(job.storyId||job.story_id);
         renderActive = null;
         ledger.set('render-active', null);
-        console.log('Đã lưu biên nhận video vào website. Bản gốc ở Windows.');
+        console.log('Đã lưu kết quả dựng vào website; file tạm local được dọn sau khi đủ biên nhận đăng.');
     }
 }
 catch (e) {
@@ -288,6 +290,7 @@ async function tick() {
     finally {
         syncing = false;
     }
+    localCleanup.tick().then(r=>{if(r?.deleted)console.log('Đã dọn '+r.deleted+' bộ dựng local sau khi đăng đủ kênh ('+Math.round(r.bytes/1048576)+' MB).');}).catch(e=>console.log('Giữ file local: '+String(e.message).slice(0,180)));
     renderTick().catch(() => { });
 }
 server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? 'KBL mới đã chạy ở cổng 39878. Không mở thêm bản thứ hai.' : e.message); process.exitCode = 1; });

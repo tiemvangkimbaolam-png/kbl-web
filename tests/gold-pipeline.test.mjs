@@ -305,6 +305,7 @@ test('gold changes wait for their own receipts but a held editorial image cannot
 test('new gold editions freeze selected publication connection without changing earlier captured stories', async () => {
     const cfg=stored('settings','main');
     const connection='a'.repeat(32);
+    record('social-connection',connection,{platform:'telegram',status:'connected',targetId:'fixture-chat'});
     db.prepare("UPDATE records SET data=? WHERE kind='settings' AND id='main'").run(JSON.stringify({...cfg,publicationConnections:{telegram:connection}}));
     await price();const result=await G.captureGoldSlot(at);
     assert.deepEqual(stored('story',result.storyId).platforms,['website','telegram']);
@@ -405,6 +406,7 @@ test('latest-after-active policy defers a scheduled quote until previous receipt
 test('new gold plans route Facebook/Threads/YouTube/TikTok to one video and other channels to images, preserving frozen plans',async()=>{
  const selected=Object.fromEntries(['facebook','instagram','threads','telegram','youtube','tiktok'].map((p,i)=>[p,String(i+1).repeat(32)]));
  db.prepare("UPDATE records SET data=json_set(data,'$.publicationConnections',json(?)) WHERE kind='settings'").run(JSON.stringify(selected));
+ for(const [platform,id] of Object.entries(selected))record('social-connection',id,{platform,status:'connected',targetId:'fixture-'+platform});
  const plan=await PLAN.publicationPlan('gold');
  assert.equal(plan.publicationPolicy,'gold-platform-v1');
  assert.deepEqual(plan.platforms,['website',...Object.keys(selected)]);
@@ -461,6 +463,7 @@ test('a validated gold photo publishes with frozen caption/hashtags while narrat
 });
 
 test('missing video on a selected YouTube/TikTok channel stays pending rather than dropping the required variant',async()=>{
+ record('social-connection','a'.repeat(32),{platform:'youtube',status:'connected',targetId:'fixture-youtube'});record('social-connection','b'.repeat(32),{platform:'tiktok',status:'connected',targetId:'fixture-tiktok'});
  db.prepare("UPDATE records SET data=json_set(data,'$.publicationEnabled',json('true'),'$.publicationConnections',json(?)) WHERE kind='settings'").run(JSON.stringify({youtube:'a'.repeat(32),tiktok:'b'.repeat(32)}));
  await price();const {storyId}=await G.captureGoldSlot(at);await P.tick({housekeeping:false});
  const ids=['a'.repeat(64),'b'.repeat(64)];for(const id of ids)db.prepare('INSERT INTO assets(id,story_id,mime,bytes,purpose,created_at) VALUES(?,?,?,?,?,?)').run(id,storyId,'image/jpeg',100,'news-image',at);
@@ -529,6 +532,7 @@ test('unchanged observations and stale prices cannot create follow-up news',asyn
 });
 
 test('a newly selected channel gets one fresh unchanged quote without retrofitting history or changing the schedule',async()=>{
+ record('social-connection','a'.repeat(32),{platform:'facebook',status:'connected',targetId:'fixture-page'});
  db.prepare("UPDATE records SET data=json_set(data,'$.publicationEnabled',json('true')) WHERE kind='settings'").run();
  await price();const first=await G.captureGoldSlot(at),frozen=stored('story',first.storyId);await P.ensureJob(first.storyId,'publish');finishGoldFixture(first.storyId);
  const later=at+120000;Date.now=()=>later;await price(value,later,2);

@@ -1,6 +1,6 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), cp = require('node:child_process'), qr = require('./qr.bundle.cjs');
-const NEWS_CARD_THEME_VERSION = 2;
+const NEWS_CARD_THEME_VERSION = 3;
 const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fileUrl = p => 'file:///' + path.resolve(p).replace(/\\/g, '/');
@@ -213,7 +213,7 @@ async function createNewsImages({ job, lease, bridge, config, workDir }) {
     const c = cards[i], prefix = 'news-' + i, output = prefix + '.jpg';
     if (chrome) {
       const htmlFile = path.join(dir, prefix + '.html'), pngFile = path.join(dir, prefix + '.png');
-      fs.writeFileSync(htmlFile, buildNewsCardHtml({ card: c, index: i, qrFile, logoFile, bannerFile: findEditorialBanner(i) }), 'utf8');
+      fs.writeFileSync(htmlFile, require('./luxury-layout.cjs').decorate(buildNewsCardHtml({ card: c, index: i, qrFile, logoFile, bannerFile: findEditorialBanner(i) })), 'utf8');
       await run(chrome, [
         '--headless=new', '--disable-gpu', '--hide-scrollbars',
         '--force-device-scale-factor=1', '--window-size=1080,1920',

@@ -1,0 +1,80 @@
+{
+  "release": "b7034f67-a7c6-4e85-bef6-c6a98395cb0b",
+  "site": "https://tiemvangkimbaolam.id.vn",
+  "retirement": {
+    "batch": "owner-stop-1796826463855",
+    "stories": 189,
+    "cancelledJobs": 183,
+    "uncertainJobsRetained": 6,
+    "activeOldQueuedJobs": 0,
+    "deletes": 0
+  },
+  "repairs": [
+    "Manual news uses API/local pipeline",
+    "New plans omit unavailable selected connections; frozen old plans preserved",
+    "Retired stories cannot advance, publish, or be requeued",
+    "Recent Groq401 gets bounded cooldown",
+    "Required event URL included in writer instructions",
+    "Retired work hidden from active Admin list"
+  ],
+  "verification": {
+    "latestRelatedTestsPassed": 71,
+    "cloudflareBuild": "passed",
+    "sqlRetirementFixture": "passed",
+    "actualRetirement": "verified",
+    "actualNewResearch": "complete",
+    "actualNewWriting": "retained real Gemini3.8 response, decoded HTML entities without changing frozen evidence",
+    "actualReview": "Current Codex checked saved source texts and retained Gemini output; owner-assisted review recorded honestly, not a second-model API response or independent agent",
+    "actualRender": {
+      "seconds": 62,
+      "width": 1080,
+      "height": 1920,
+      "sha256": "361be49ed583491c4c3d9daaf82f950b4a4b75175b4324fcb856294a70815a6d"
+    },
+    "actualNewPublicationReceipts": 5,
+    "typecheck": "Not clean: existing Admin typing and optional remotion module errors; Cloudflare build passed"
+  },
+  "actualPost": {
+    "storyId": "4e6fc5cdf9b24ebf9e01c5bf74cef21d",
+    "title": "Giá vàng và các dữ kiện thị trường cần theo dõi",
+    "extraApiCalls": {
+      "approved": 2,
+      "used": 2,
+      "expires": "2026-12-10T00:00:00+07:00",
+      "defaultDailyCap": 24
+    },
+    "urls": {
+      "website": "https://tiemvangkimbaolam.id.vn/tin-tuc/4e6fc5cdf9b24ebf9e01c5bf74cef21d",
+      "facebook": "https://www.facebook.com/reel/1552455436715841/",
+      "instagram": "https://www.instagram.com/reel/Dgu3chGoaD5/",
+      "threads": "https://www.threads.com/@tiemvangkimbaolam.id.vn/post/Dgu3YCRBdJ4",
+      "youtube": "https://www.youtube.com/watch?v=67sLxbwwfm8"
+    }
+  },
+  "unchanged": [
+    "POS data/formulas",
+    "social credentials and selected account IDs",
+    "actual gold08:00/13:00 schedule",
+    "product daily schedule",
+    "published articles/receipts",
+    "uncertain original leases/files"
+  ],
+  "limitations": [
+    "TikTok requires individual consent",
+    "No guarantee external source/voice/provider services never fail"
+  ],
+  "nativeRepairs": [
+    "Join exact numeric TTS fragments retaining real boundaries",
+    "Verify owned stored asset bytes/hash before uploading again after lost ACK",
+    "Installed and canonical render differences preserved"
+  ],
+  "youtubeRecovery": {
+    "connectionId": "7c61a4d7f3e94d17a93bfc0c709fc5d0",
+    "sameChannel": "UCFQfdYzFhmSDt-V5xMyQ6Dg",
+    "futureReceivingEnabled": true,
+    "ownerExplicitlyAuthorized": true,
+    "currentStoryAdditionAudited": true,
+    "oldStoriesUntouched": true,
+    "publishedId": "67sLxbwwfm8"
+  }
+}

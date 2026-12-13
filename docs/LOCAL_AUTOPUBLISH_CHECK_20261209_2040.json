@@ -1,0 +1,73 @@
+{
+  "at": "2026-12-09",
+  "scope": "Diagnose stopped KBL automatic publication; restore local inventory sync without changing POS, existing jobs or receipts",
+  "actualReceipts": [
+    {
+      "platform": "facebook",
+      "variant": "images",
+      "atVN": "2026-12-09 16:20:05",
+      "url": "https://www.facebook.com/122116788465441128/posts/122131998915441128"
+    },
+    {
+      "platform": "facebook",
+      "variant": "video",
+      "atVN": "2026-12-09 18:22:00",
+      "url": "https://www.facebook.com/reel/1693719105826842/"
+    }
+  ],
+  "causes": {
+    "gold": "Old2026-12-06 13:00 edition still awaits selected YouTube connection; connection reconnect-required. Frozen lane waits for all selected receipts.",
+    "goldSchedule": [
+      "08:00",
+      "13:00"
+    ],
+    "product": "Installed local mapper rejected519 input rows because its limit was500. Server accepts5000; repo canonical mapper already supports5000.",
+    "news": "New news blocked by event-source/citation validation; some render jobs parked after timeout. Groq401 while Gemini responds."
+  },
+  "installedFix": {
+    "files": [
+      "D:/KBL/LocalWorker/pos-contract.cjs",
+      "D:/KBL/LocalWorker/pos-relay.cjs"
+    ],
+    "guard": 5000,
+    "unchangedInventoryValidationMs": 180000,
+    "pricesValidationMs": 60000,
+    "backup": "D:/KBL/LocalWorker/maintenance-backup/inventory519-20261209-2040",
+    "renderActiveBeforeRestart": null,
+    "unconfirmedBrowserOutboxBeforeRestart": 0,
+    "chromePreserved": true,
+    "protectedInventoryHashUnchanged": true,
+    "protectedSettingsHashUnchanged": true,
+    "cloudAfter": {
+      "fresh": true,
+      "receivedAtVN": "20:40:04 09/12/2026",
+      "inventoryRows": 519,
+      "eligibleProducts": 42,
+      "nextBatchCount": 1
+    }
+  },
+  "verification": {
+    "real519Projection": "passed",
+    "oldFirst500PriceAndMappingIdentity": "passed",
+    "max5000": "passed",
+    "over5000": "rejected",
+    "duplicateAndPartial": "rejected",
+    "restartAnd3minInventoryAckFixture": "passed",
+    "jsSyntax": "passed",
+    "newActualPublicationAfterRepair": "not_tested_outside_configured_slots"
+  },
+  "protected": {
+    "posWritten": false,
+    "cloudCodeDeployed": false,
+    "scheduledTimesChanged": false,
+    "selectedConnectionsChanged": false,
+    "oldJobsReset": false,
+    "receiptsChanged": false
+  },
+  "remaining": [
+    "Owner must reauthorize YouTube; keep selected old connection identity/frozen plans reconciled.",
+    "News validation/render timeout work remains open; never bypass evidence validation.",
+    "19:30 is absent from actual settings; did not silently add it.",
+    "Future scheduled product publication needs an actual new provider receipt."
+  ]
+}

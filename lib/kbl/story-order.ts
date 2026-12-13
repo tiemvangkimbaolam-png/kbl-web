@@ -1,5 +1,5 @@
 import {sql} from './store';
-export const UNFINISHED_STORY_WHERE = "s.kind='story' AND (json_extract(s.data,'$.status') IN ('working','waiting-revision') OR (json_extract(s.data,'$.status')='published' AND EXISTS(SELECT 1 FROM jobs j WHERE j.story_id=s.id AND j.stage='publish' AND j.status<>'complete')))";
+export const UNFINISHED_STORY_WHERE = "s.kind='story' AND (json_extract(s.data,'$.status') IN ('working','waiting-revision') OR (json_extract(s.data,'$.status')='published' AND EXISTS(SELECT 1 FROM jobs j WHERE j.story_id=s.id AND j.stage='publish' AND j.status<>'complete' AND j.status<>'cancelled')))";
 
 type Lane = 'gold' | 'product' | 'editorial' | 'api-news' | 'guide';
 const laneSQL = "CASE WHEN json_extract(s.data,'$.kind') IN ('gold','product') THEN json_extract(s.data,'$.kind') ELSE 'editorial' END";
@@ -15,7 +15,7 @@ export function unfinishedStoryHeadQuery(lane?: Lane) {
             UNION ALL
             SELECT * FROM (SELECT ${columns} FROM jobs j INDEXED BY jobs_publish_unfinished
                 CROSS JOIN records s INDEXED BY records_kind_id
-                WHERE j.stage='publish' AND j.status<>'complete' AND s.kind='story' AND s.id=j.story_id AND json_extract(s.data,'$.status')='published' AND json_extract(s.data,'$.kind')='guide'
+                WHERE j.stage='publish' AND j.status<>'complete' AND j.status<>'cancelled' AND s.kind='story' AND s.id=j.story_id AND json_extract(s.data,'$.status')='published' AND json_extract(s.data,'$.kind')='guide'
                 ORDER BY s.created_at,s.id LIMIT 1)
         ) ORDER BY priority,created_at,id LIMIT 1`;
     }
@@ -35,7 +35,7 @@ export function unfinishedStoryHeadQuery(lane?: Lane) {
         UNION ALL
         SELECT * FROM (SELECT ${columns} FROM jobs j INDEXED BY jobs_publish_unfinished
             CROSS JOIN records s INDEXED BY records_kind_id
-            WHERE j.stage='publish' AND j.status<>'complete' AND s.kind='story' AND s.id=j.story_id AND json_extract(s.data,'$.status')='published'${scope}
+            WHERE j.stage='publish' AND j.status<>'complete' AND j.status<>'cancelled' AND s.kind='story' AND s.id=j.story_id AND json_extract(s.data,'$.status')='published'${scope}
             ORDER BY priority,s.created_at,s.id LIMIT 1)
     ) ORDER BY priority,created_at,id LIMIT 1`;
 }

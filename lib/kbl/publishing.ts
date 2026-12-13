@@ -25,7 +25,7 @@ export async function publishSocialStory(storyId:string,platform:string,connecti
  if(base.protocol!=='https:'||base.username||base.password||base.pathname!=='/')throw Error('Cần origin HTTPS của website.');
  const story=await S.get('story',storyId),delivery=platform==='tiktok'?await S.get('tiktok-delivery',key):null,cfg=await S.settings();
  const consented=delivery?.storyId===storyId&&delivery.connectionId===connectionId&&delivery.assetId===input.videoId&&delivery.caption===input.caption&&delivery.options?.consented===true;
- if((!story?.platforms?.includes(platform)&&!consented)||!cfg.publicationEnabled)return{waiting:true,status:'disabled'};
+ if(story?.publicationStopped===true||(!story?.platforms?.includes(platform)&&!consented)||!cfg.publicationEnabled)return{waiting:true,status:'disabled'};
  const receiptId=storyId+':'+platform+':'+variant,receipt=await S.sql().prepare('SELECT external_id,url FROM receipts WHERE id=?').bind(receiptId).first<any>();if(receipt)return{published:true,status:'published',externalId:receipt.external_id,url:receipt.url};
  const legacy=await S.sql().prepare('SELECT external_id,url FROM receipts WHERE id=?').bind(storyId+':'+platform).first<any>();if(legacy)return{published:true,status:'published',externalId:legacy.external_id,url:legacy.url};
  const lock=await S.sql().prepare("INSERT INTO records(kind,id,data,created_at,updated_at) VALUES('publishing-lock',?,?,?,?) ON CONFLICT(kind,id) DO UPDATE SET data=excluded.data,updated_at=excluded.updated_at WHERE CAST(records.data AS INTEGER)<? RETURNING id").bind(key,String(at+90000),at,at,at).first();if(!lock)return{waiting:true,status:'busy'};

@@ -1,3 +1,4 @@
+import {localRetentionStatus} from './local-retention';
 import {CADENCE_POLICY} from './publication-schedule.mjs';
 import {recordTraffic,trafficSummary} from './traffic';
 import {readTVDesign,saveTVDesign} from './tv-design-api';
@@ -244,7 +245,7 @@ export async function handle(req: Request): Promise<Response> {
                 const storyLimit=view==='tong-quan'?30:80,jobLimit=view==='tong-quan'?100:250,eventLimit=view==='tong-quan'?16:80;
                 const [cfg, accounts, workers, products, stories, prices, orders, consultations, channels, commands, jobs, events, receipts, storage, editions, aiHealth] = await Promise.all([
                     S.settings(),S.list('account',20),S.list('worker',20),needs('san-pham')?S.sql().prepare("SELECT id,data,version,created_at,updated_at FROM records WHERE kind='product' ORDER BY created_at DESC,id ASC LIMIT 5000").all<any>().then(r=>r.results.map((x:any)=>({...JSON.parse(x.data),id:x.id,version:x.version,createdAt:x.created_at,updatedAt:x.updated_at}))):Promise.resolve([]),rows('story',storyLimit,'tong-quan','ai-team','noi-dung'),rows('price',view==='bang-gia'||!view?40:12,'tong-quan','seo','bang-gia'),rows('order',100,'don-hang'),rows('consultation',100,'tu-van'),rows('channel',20,'ket-noi'),rows('command',30,'ai-team','ket-noi'),
-                    query('SELECT id,story_id,stage,status,owner,exclude_account,lease_until,attempt,error,created_at,updated_at FROM jobs ORDER BY created_at DESC LIMIT '+jobLimit,'tong-quan','ai-team','noi-dung'),
+                    query("SELECT id,story_id,stage,status,owner,exclude_account,lease_until,attempt,error,created_at,updated_at FROM jobs WHERE NOT EXISTS(SELECT 1 FROM records stopped WHERE stopped.kind='story' AND stopped.id=jobs.story_id AND json_extract(stopped.data,'$.publicationStopped')=1) ORDER BY created_at DESC LIMIT "+jobLimit,'tong-quan','ai-team','noi-dung'),
                     query('SELECT * FROM events ORDER BY id DESC LIMIT '+eventLimit,'tong-quan','ai-team'),query('SELECT * FROM receipts ORDER BY at DESC LIMIT 100','noi-dung'),
                     needs('luu-tru')?S.sql().prepare('SELECT COALESCE(SUM(bytes),0) bytes,COUNT(*) files FROM assets WHERE deleted_at IS NULL').first():null,
                     query('SELECT * FROM editions ORDER BY created_at DESC LIMIT 12','noi-dung','luu-tru'),rows('ai-provider-health',5,'tong-quan','ai-team','tu-van')]);
@@ -367,6 +368,7 @@ export async function handle(req: Request): Promise<Response> {
                 const job = await S.sql().prepare('SELECT * FROM jobs WHERE id=?').bind(path[2]).first<any>();
                 if (!job)
                     fail('Không tìm thấy công việc.', 404);
+                if((await S.get('story',job.story_id))?.publicationStopped===true)fail('Lượt cũ đã dừng theo yêu cầu chủ; chỉ tạo hồ sơ mới.',409);
                 if (!['blocked', 'attention'].includes(job.status))
                     fail('Chỉ tiếp tục việc đang cần xử lý.');
                 const v = await body(req);
@@ -448,6 +450,10 @@ export async function handle(req: Request): Promise<Response> {
                     fail('Lệnh không thuộc máy này.', 403);
                 await S.put('command', c.id, { ...c, status: v.ok === true ? 'done' : 'failed', message: String(v.message || '').slice(0, 400) });
                 return response({ ok: true });
+            }
+            if (method === 'GET' && path[1] === 'local-retention') {
+                let ids:any;try{ids=JSON.parse(u.searchParams.get('storyIds')||'null');}catch{fail('Danh sách hồ sơ dọn chưa hợp lệ.');}
+                return response(await localRetentionStatus(wid,ids));
             }
             if (method === 'GET' && path[1] === 'queue') {
                 if(u.searchParams.get('active')==='1'){

@@ -1,0 +1,354 @@
+{
+  "at": "2026-12-11T12:21:48.171Z",
+  "retiredCount": 22,
+  "stories": [
+    {
+      "id": "51aa2431161042dc837f3b39be32905f",
+      "kind": "news",
+      "status": "blocked",
+      "message": "Dựng tin lỗi nhiều lần: NEWS_VOICE_WAIT: node.exe: Edge TTS chưa tạo được giọng Hoài My: Unexpected server response: 429\n. Giữ lease, tệp và kết quả để kiểm tra; không chặn các luồng khác."
+    },
+    {
+      "id": "98e399de87be04590ed08b362f94175a",
+      "kind": "gold",
+      "status": "published",
+      "message": null
+    },
+    {
+      "id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "kind": "guide",
+      "status": "published",
+      "message": null
+    }
+  ],
+  "receipts": [
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "platform": "website",
+      "external_id": "98e399de87be04590ed08b362f94175a",
+      "url": "/tin-tuc/98e399de87be04590ed08b362f94175a",
+      "at": 1796986246977
+    },
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "platform": "facebook",
+      "external_id": "1182655474133200",
+      "url": "https://www.facebook.com/reel/1182655474133200/",
+      "at": 1796986361733
+    },
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "platform": "instagram",
+      "external_id": "18110025584528694",
+      "url": "https://www.instagram.com/p/DgzjhFrCrax/",
+      "at": 1796986365241
+    },
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "platform": "threads",
+      "external_id": "18139808618500292",
+      "url": "https://www.threads.com/@tiemvangkimbaolam.id.vn/post/Dgzjpo2tMc8",
+      "at": 1796986422579
+    },
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "platform": "youtube",
+      "external_id": "4wD-ThA5JlA",
+      "url": "https://www.youtube.com/watch?v=4wD-ThA5JlA",
+      "at": 1796986427272
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "platform": "website",
+      "external_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "url": "/tin-tuc/dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "at": 1796990672934
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "platform": "facebook",
+      "external_id": "1735998091437049",
+      "url": "https://www.facebook.com/reel/1735998091437049/",
+      "at": 1796990741878
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "platform": "instagram",
+      "external_id": "18124695209072086",
+      "url": "https://www.instagram.com/reel/Dgzr-T4vn92/",
+      "at": 1796990798923
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "platform": "threads",
+      "external_id": "18151446310584605",
+      "url": "https://www.threads.com/@tiemvangkimbaolam.id.vn/post/Dgzr-vgt3VE",
+      "at": 1796990802640
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "platform": "youtube",
+      "external_id": "F-7QQikvxdg",
+      "url": "https://www.youtube.com/watch?v=F-7QQikvxdg",
+      "at": 1796990806046
+    }
+  ],
+  "jobs": [
+    {
+      "story_id": "51aa2431161042dc837f3b39be32905f",
+      "stage": "research",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "51aa2431161042dc837f3b39be32905f",
+      "stage": "write",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "51aa2431161042dc837f3b39be32905f",
+      "stage": "review",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "51aa2431161042dc837f3b39be32905f",
+      "stage": "image",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "51aa2431161042dc837f3b39be32905f",
+      "stage": "image-review",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "51aa2431161042dc837f3b39be32905f",
+      "stage": "render",
+      "status": "attention",
+      "error": "NEWS_VOICE_WAIT: node.exe: Edge TTS chưa tạo được giọng Hoài My: Unexpected server response: 429\n"
+    },
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "stage": "research",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "stage": "write",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "stage": "review",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "stage": "image",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "stage": "image-review",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "stage": "render",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "98e399de87be04590ed08b362f94175a",
+      "stage": "publish",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "stage": "research",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "stage": "write",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "stage": "review",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "stage": "image",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "stage": "image-review",
+      "status": "complete",
+      "error": null
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "stage": "render",
+      "status": "complete",
+      "error": "The operation was aborted due to timeout"
+    },
+    {
+      "story_id": "dcf3ae35e2265f0bde1a5c1751dd5de5",
+      "stage": "publish",
+      "status": "complete",
+      "error": null
+    }
+  ],
+  "installed": {
+    "at": 1796985060456,
+    "installed": [
+      {
+        "variant": "source",
+        "file": "KBL_WINDOWS.cjs",
+        "hash": "2ba7cd93eccec49827d0bfc8d963221866d4e8c95fa9a15e0ee1ab3ae262193c"
+      },
+      {
+        "variant": "source",
+        "file": "render.cjs",
+        "hash": "1d9f0cc716e3f74744f14ecf688fa27bc5e8863b9f3c0727a9f20468ddbd9c3f"
+      },
+      {
+        "variant": "source",
+        "file": "image-task.cjs",
+        "hash": "63961d396bd7798061204e9e7538fd6cd4f995b8e51f7e53751afc6d100cc7fc"
+      },
+      {
+        "variant": "source",
+        "file": "gold-focus.cjs",
+        "hash": "741492d44404b4401e9c904fcaffbc9bfe0332c05369fd81a9a0e26c6907e17a"
+      },
+      {
+        "variant": "installed",
+        "file": "KBL_WINDOWS.cjs",
+        "hash": "cf21787403df2eb799bfba09f6922b0498876b4e61b621c43dcf5744989b8837"
+      },
+      {
+        "variant": "installed",
+        "file": "render.cjs",
+        "hash": "880bf386f50815f1044460dd0da5c93c56586be547fed7ee24f77a9335aec397"
+      },
+      {
+        "variant": "installed",
+        "file": "image-task.cjs",
+        "hash": "63961d396bd7798061204e9e7538fd6cd4f995b8e51f7e53751afc6d100cc7fc"
+      },
+      {
+        "variant": "installed",
+        "file": "gold-focus.cjs",
+        "hash": "741492d44404b4401e9c904fcaffbc9bfe0332c05369fd81a9a0e26c6907e17a"
+      }
+    ],
+    "activeRetained": true,
+    "configAndClaimsPreserved": true
+  },
+  "preview": {
+    "dir": "C:\\Users\\84985\\Documents\\Codex\\2026-12-09\\kie\\outputs\\KBL-bang-gia-theo-giong-20261211",
+    "file": "C:\\Users\\84985\\Documents\\Codex\\2026-12-09\\kie\\outputs\\KBL-bang-gia-theo-giong-20261211\\KBL-bang-gia-doc-den-dau-hien-den-do.mp4",
+    "historicalOnly": true,
+    "duration": 41,
+    "sceneCount": 8
+  },
+  "tests": {
+    "goldTimingChecks": 8,
+    "routeChecks": 4,
+    "historicalVoice": true,
+    "duration": 41,
+    "scenes": [
+      {
+        "type": "open",
+        "start": 0,
+        "end": 10.565
+      },
+      {
+        "type": "rate",
+        "code": "9999",
+        "side": "buy",
+        "start": 10.565,
+        "end": 15.118
+      },
+      {
+        "type": "rate",
+        "code": "9999",
+        "side": "sell",
+        "start": 15.118,
+        "end": 18.868
+      },
+      {
+        "type": "rate",
+        "code": "980",
+        "side": "buy",
+        "start": 18.868,
+        "end": 22.842
+      },
+      {
+        "type": "rate",
+        "code": "980",
+        "side": "sell",
+        "start": 22.842,
+        "end": 26.565
+      },
+      {
+        "type": "rate",
+        "code": "610",
+        "side": "buy",
+        "start": 26.565,
+        "end": 30.21
+      },
+      {
+        "type": "rate",
+        "code": "610",
+        "side": "sell",
+        "start": 30.21,
+        "end": 33.815
+      },
+      {
+        "type": "close",
+        "start": 33.815,
+        "end": 41
+      }
+    ],
+    "snapshotUnchanged": true,
+    "voiceHash": "50b26aa3ea4d86f3340c370db68af7ebca3632e4551e49c3393a59ff9fc3f4fb"
+  },
+  "facebook": {
+    "profile": "61593233867356",
+    "apiPage": "1317299534797652",
+    "samePageVerifiedInBrowser": true,
+    "newReel": "1182655474133200",
+    "publicVerifiedInBrowser": true,
+    "viewsAtInspection": 10,
+    "followersAtInspection": 120,
+    "recommendationStatus": "Được đề xuất",
+    "last30Days": {
+      "start": "2026-11-11",
+      "end": "2026-12-10",
+      "views": 432,
+      "viewsChangePercent": -90,
+      "interactions": 4,
+      "interactionsChangePercent": -98
+    },
+    "note": "Tiny new-post sample includes inspection activity; not evidence of suppression."
+  },
+  "limitation": "New news passed text/review/images but Edge TTS returned 429 again after cooled-down one-time same-lease retry. Original result/lease/files retained; no news publication claimed."
+}

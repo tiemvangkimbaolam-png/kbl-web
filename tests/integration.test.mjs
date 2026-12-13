@@ -101,3 +101,10 @@ test('news automation is owner-only, rejects foreign origins and changes no gold
  const after=JSON.parse(DB.prepare("SELECT data FROM records WHERE kind='settings' AND id='main'").get().data);a.equal(after.newsAutomationPolicy,'api-local-news-v1');delete after.newsAutomationPolicy;delete after.newsAutomationEnabledAt;a.deepEqual(after,before);
  a.equal((await call('admin/news-automation','POST',{publicationEnabled:false})).status,400);
 });
+
+test('owner-retired unknown jobs are hidden from active Admin work and cannot be requeued',async()=>{
+ const sid='retired-api-fixture',jid='retired-api-job',at=Date.now();
+ DB.prepare("INSERT INTO records(kind,id,data,created_at,updated_at) VALUES('story',?,?,?,?)").run(sid,JSON.stringify({kind:'news',status:'canceled',publicationStopped:true}),at,at);
+ DB.prepare("INSERT INTO jobs(id,story_id,stage,status,owner,lease_hash,created_at,updated_at) VALUES(?,?,'render','attention','win','original-hash',?,?)").run(jid,sid,at,at);
+ const before=DB.prepare('SELECT * FROM jobs WHERE id=?').get(jid),result=await call('admin/jobs/'+jid,'POST',{confirmOriginalStopped:true});a.equal(result.status,409);a.deepEqual(DB.prepare('SELECT * FROM jobs WHERE id=?').get(jid),before);a.ok(!(await call('admin/state?view=noi-dung')).value.jobs.some(j=>j.id===jid));
+});

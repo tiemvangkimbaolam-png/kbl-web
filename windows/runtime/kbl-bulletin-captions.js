@@ -4,7 +4,15 @@ const normalize=s=>String(s||'').replace(/\s+/g,' ').trim();
 const words=s=>normalize(s).split(' ').filter(Boolean);
 function pace(text){const numbers=(text.match(/\d+(?:[.,]\d+)?/g)||[]).length,careful=/lãi suất|chính sách|nghị định|tỷ giá|phần trăm|chưa xác nhận/i.test(text);return numbers>=2||careful?0.95:/tin nóng|khẩn|vừa|đột ngột/i.test(text)?1.08:1.02;}
 function estimate(text,start,end){const tokens=words(text),weights=tokens.map(w=>Math.max(2,w.length)+(/[.!?;:,]$/.test(w)?3:0)),sum=weights.reduce((a,b)=>a+b,0);let at=start;return tokens.map((word,i)=>{const next=i===tokens.length-1?end:at+(end-start)*weights[i]/sum;const row={text:word,start:at,end:next};at=next;return row;});}
-function read(file,text,duration){try{const p=file+'.json';if(fs.statSync(p).size>300000)return [];const rows=JSON.parse(fs.readFileSync(p,'utf8'));if(!Array.isArray(rows)||rows.length>1000)return [];let last=0;const out=[];for(const row of rows){const start=Number(row.start)/1000,end=Number(row.end)/1000;if(!Number.isFinite(start)||!Number.isFinite(end)||start<last-.03||start<0||end<=start||end>duration+.1)return [];const tokens=estimate(row.part,start,end);out.push(...tokens);last=end;}return normalize(out.map(x=>x.text).join(' '))===normalize(text)?out:[];}catch{return [];}}
+function read(file,text,duration){try{const p=file+'.json';if(fs.statSync(p).size>300000)return [];const rows=JSON.parse(fs.readFileSync(p,'utf8'));if(!Array.isArray(rows)||rows.length>1000)return [];let last=0;const out=[];for(const row of rows){const start=Number(row.start)/1000,end=Number(row.end)/1000;if(!Number.isFinite(start)||!Number.isFinite(end)||start<last-.03||start<0||end<=start||end>duration+.1)return [];const tokens=estimate(row.part,start,end);out.push(...tokens);last=end;}if(normalize(out.map(x=>x.text).join(' '))===normalize(text))return out;
+// Some real word-boundary responses split one numeric token (4%-4.25%)
+// into adjacent fragments. Join only exact original characters and preserve
+// the service start/end boundaries; never infer or redistribute their times.
+const aligned=[];let cursor=0;
+for(const token of words(text)){const first=out[cursor];if(!first)return [];let joined='',end=first.end;
+ while(joined.length<token.length&&cursor<out.length){const part=out[cursor++];joined+=part.text;end=part.end;if(!token.startsWith(joined))return [];}
+ if(joined!==token)return [];aligned.push({text:token,start:first.start,end});
+}return cursor===out.length?aligned:[];}catch{return [];}}
 function phrases(text){const chunks=normalize(text).match(/.+?(?:[.!?]+(?=\s|$)|$)/g)||[text],out=[];for(const chunk of chunks){const tokens=words(chunk);for(let i=0;i<tokens.length;i+=20)out.push(tokens.slice(i,i+20).join(' '));}if(out.length>20)throw Error('Tin quá dài; cần tóm tắt trước khi dựng.');return out.filter(Boolean);}
 const time=s=>{const centis=Math.round(Math.max(0,s)*100);return Math.floor(centis/360000)+':'+String(Math.floor(centis/6000)%60).padStart(2,'0')+':'+String(Math.floor(centis/100)%60).padStart(2,'0')+'.'+String(centis%100).padStart(2,'0');};
 const escape=s=>String(s).replace(/[\\{}]/g,'').replace(/[\r\n]/g,' ');

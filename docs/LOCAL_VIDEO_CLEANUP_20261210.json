@@ -1,0 +1,89 @@
+{
+  "scope": "Owner requested automatic removal of local rendered video after publishing to prevent disk growth",
+  "installed": {
+    "at": 1796869194387,
+    "installed": true,
+    "backup": "D:/KBL/LocalWorker/maintenance-backup/local-cleanup-20261210-1796869194382",
+    "files": {
+      "KBL_WINDOWS.cjs": {
+        "before": "5c761dd0cedd96a26da0c109a8ab3e641cba38728be4fc8dd2d4363f2651b070",
+        "after": "22c591213edfba4cc59379a902799fcc1dad4ff18de670b94c762a927c68008e"
+      },
+      "local-cleanup.cjs": {
+        "after": "817c36f64f68874892f7c951f1451841fcf441b517bb01334e189cf4e8aedeff"
+      }
+    },
+    "configUnchanged": true
+  },
+  "cloudVersion": "3b5cc068-97c8-4116-82a3-958d723ae0e6",
+  "actualWindows": {
+    "at": 1796869287713,
+    "cloudVersion": "3b5cc068-97c8-4116-82a3-958d723ae0e6",
+    "health": {
+      "protocol": "kbl-chrome-bridge-v1",
+      "release": "2.2.1"
+    },
+    "installedFileHashesVerified": true,
+    "deletedDirectoriesAbsent": true,
+    "originalPOSHashesUnchanged": true,
+    "POSHashes": {
+      "settings.json": "14d1363255368ed8bc4a5a1315a53773e75603614e8f5c22bdda613218495790",
+      "inventory_db.json": "3398551bd56ac7911b7382376a34bfc94ce124d84dc4c2d9f0886cf62d5a95cc"
+    },
+    "cleanupState": {
+      "deletedBytes": 581170063,
+      "deletedFiles": 11661,
+      "lastCheckAt": 1796869247422,
+      "lastSummary": {
+        "checked": 7,
+        "deleted": 0,
+        "bytes": 0
+      },
+      "retainedDeletionAudits": 182
+    },
+    "maintenanceRestored": true
+  },
+  "actualDeletion": {
+    "storyRenderDirectories": 182,
+    "bytesFreed": 581170063,
+    "filesRemoved": 11661,
+    "remainingHeldDirectories": 7
+  },
+  "policy": {
+    "checkIntervalSeconds": 60,
+    "maxStoriesPerBatch": 10,
+    "newlyRenderedStoriesPrioritized": true,
+    "requires": [
+      "owned completed render",
+      "same local video SHA256 as saved remote result",
+      "every frozen required channel and format has nonempty external ID and HTTPS receipt; website canonical relative URL accepted only for the exact story",
+      "no unfinished jobs, pending delivery, video standby, uncertain local completion, held claim or render",
+      "each deletion target stays inside this worker render tree; any symlink/junction rejected"
+    ],
+    "deleted": "entire derived story render directory including video/audio/captions/cards/intermediate clips/headless render profiles",
+    "preserved": [
+      "POS source/data/formulas and original product photos",
+      "Chrome login profiles outside render tree",
+      "source/config/secrets",
+      "bounded shared voice/photo caches",
+      "unconfirmed, stopped or prepared work",
+      "server receipts and bounded local cleanup audit"
+    ]
+  },
+  "verification": {
+    "relatedTestsPassed": 70,
+    "cloudflareBuild": "passed",
+    "realAuthenticatedReadOnlyAPI": "verified",
+    "realWindowsDeletion": "verified",
+    "nativeAutomaticCheckAfterRestart": "verified",
+    "POSHashesUnchanged": true,
+    "independentReview": false
+  },
+  "limitations": [
+    "No new social post submitted for this cleanup test; actual existing published receipts were checked",
+    "Seven held directories intentionally retained until eligible; no age-only deletion",
+    "Worker must be running and idle for cleanup; offline/malformed status keeps files",
+    "Shared bounded voice/photo caches remain; this is derived render cleanup, not general disk cleaning",
+    "Cloud hosted downloadable worker ZIP was not replaced; attached current full worker source archive includes the feature"
+  ]
+}

@@ -1,7 +1,8 @@
 import {scheduleNews} from './news-watch';
 import {NEWS_VISUAL_POLICY,validateNewsVisualResult} from './news-visual-core.mjs';
 import {publicNewsCredits,newsNearGold} from './news-public.mjs';
-import {isApiNews,newsCards} from './news-local-core.mjs';
+import {isApiNews,newsCards,NEWS_LOCAL_POLICY} from './news-local-core.mjs';
+import {NEWS_EDITORIAL_POLICY,editorialBrief} from './news-editorial.mjs';
 import {processApiNews,validateNewsCardImages} from './news-automation';
 import {CADENCE_POLICY} from './publication-schedule.mjs';
 import {processNewsImages} from './news-images';
@@ -28,10 +29,16 @@ import {pruneCounters} from './maintenance';
 import {preferredSpecialist} from './team-specialists.mjs';
 import {oldestUnfinishedStoryId,unfinishedPublicationHeads} from './story-order';
 export const now = () => Date.now();
-export async function createStory(input: any, stableId?: string) { const storyId = stableId || id(); if (stableId && await get('story', storyId)) {
-    await ensureJob(storyId, 'research');
-    return storyId;
-} await put('story', storyId, { title: String(input.title || 'Bản tin vàng mới').slice(0, 200), topic: String(input.topic || 'Thông tin vàng và thị trường Việt Nam').slice(0, 2000), kind: input.kind === 'outlook' ? 'outlook' : 'news', sourceUrl: input.sourceUrl ? sourceURL(input.sourceUrl) : null, ...await publicationPlan(), status: 'working', editionAt: now() }); await ensureJob(storyId, 'research'); await event('story-created', 'Đã đưa bản tin vào hàng đợi.', storyId); return storyId; }
+export async function createStory(input: any, stableId?: string) {
+    const storyId=stableId||id();
+    if(stableId&&await get('story',storyId)){await ensureJob(storyId,'research');return storyId;}
+    const cfg=await settings(),kind=input.kind==='outlook'?'outlook':'news',apiNews=kind==='news'&&cfg.newsAutomationPolicy===NEWS_LOCAL_POLICY;
+    const plan=await publicationPlan();
+    if(apiNews){plan.publicationFormats=Object.fromEntries(Object.keys(plan.publicationConnections).map(p=>[p,p==='zalo'?['images']:['video']]));plan.publicationSpacingMinutes=0;}
+    await put('story',storyId,{title:String(input.title||'Bản tin vàng mới').slice(0,200),topic:String(input.topic||'Thông tin vàng và thị trường Việt Nam').slice(0,2000),kind,sourceUrl:input.sourceUrl?sourceURL(input.sourceUrl):null,...plan,
+        ...(apiNews?{newsPolicy:NEWS_LOCAL_POLICY,newsVisualPolicy:NEWS_VISUAL_POLICY,newsEditorialPolicy:NEWS_EDITORIAL_POLICY,newsEditorialBrief:{...editorialBrief('daily-digest'),assignment:'Điểm tin theo yêu cầu tại thời điểm chốt: chọn 2–3 dữ kiện mới trong 24 giờ, phân biệt kỳ vọng với kết quả đã công bố; không lấp lịch bằng tin cũ.'},newsMode:'daily-digest'}:{}),status:'working',editionAt:now()});
+    await ensureJob(storyId,'research');await event('story-created','Đã đưa bản tin vào hàng đợi.',storyId);return storyId;
+}
 export async function ensureJob(storyId: string, stage: string, exclude: string | null = null) {
     const at = now(), jobId = `KBL-${storyId}-${stage}`;
     await sql().prepare('INSERT OR IGNORE INTO jobs(id,story_id,stage,status,exclude_account,created_at,updated_at) VALUES(?,?,?,\'queued\',?,?,?)').bind(jobId, storyId, stage, exclude, at, at).run();
@@ -124,7 +131,8 @@ export async function claim(workerId: string, accountId: string | null, capabili
     for (const candidate of rows) {
         if(candidate.stage==='consult')continue;
         if(accountId&&['gold','product','guide'].includes(candidate.story_kind))continue;
-        const candidateStory=candidate.story_kind==='news'||candidate.stage==='image'?await get('story',candidate.story_id):null;
+        const candidateStory=await get('story',candidate.story_id);
+        if(candidateStory?.publicationStopped===true)continue;
         if(accountId&&candidate.story_kind==='news'&&cfg.newsAutomationPolicy==='api-local-news-v1')continue;
         if(accountId&&isApiNews(candidateStory))continue;
         if(candidate.stage==='image'){const st=candidateStory;if(!accountId&&!['gold','guide'].includes(st?.kind)&&!isApiNews(st))continue;if(accountId&&['gold','guide'].includes(st?.kind))continue;}
@@ -134,7 +142,7 @@ export async function claim(workerId: string, accountId: string | null, capabili
         const preferred = useSpecialists && preferredSpecialist(specialists, candidate.stage, { at: now(), exclude: candidate.exclude_account, busy: busySpecialists });
         if (preferred && preferred !== accountId) continue;
         const token = randomToken(), hash = await sha(token), at = now();
-        const claimed = await sql().prepare('UPDATE jobs SET status=\'leased\',owner=?,lease_hash=?,lease_until=?,attempt=attempt+1,updated_at=? WHERE id=? AND status=\'queued\' AND NOT EXISTS(SELECT 1 FROM jobs j WHERE j.owner=? AND j.status IN (\'leased\',\'running\',\'attention\') AND NOT (j.status=\'attention\' AND EXISTS(SELECT 1 FROM records s WHERE s.kind=\'story\' AND s.id=j.story_id AND json_extract(s.data,\'$.newsPolicy\')=\'api-local-news-v1\' AND json_extract(s.data,\'$.status\')=\'blocked\'))) RETURNING *').bind(owner, hash, at + 30 * 60000, at, candidate.id, owner).first<any>();
+        const claimed = await sql().prepare('UPDATE jobs SET status=\'leased\',owner=?,lease_hash=?,lease_until=?,attempt=attempt+1,updated_at=? WHERE id=? AND status=\'queued\' AND NOT EXISTS(SELECT 1 FROM jobs j WHERE j.owner=? AND j.status IN (\'leased\',\'running\',\'attention\') AND NOT EXISTS(SELECT 1 FROM records stopped WHERE stopped.kind=\'story\' AND stopped.id=j.story_id AND json_extract(stopped.data,\'$.publicationStopped\')=1) AND NOT (j.status=\'attention\' AND EXISTS(SELECT 1 FROM records s WHERE s.kind=\'story\' AND s.id=j.story_id AND json_extract(s.data,\'$.newsPolicy\')=\'api-local-news-v1\' AND json_extract(s.data,\'$.status\')=\'blocked\'))) RETURNING *').bind(owner, hash, at + 30 * 60000, at, candidate.id, owner).first<any>();
         if (!claimed)
             continue;
         await event('job-claimed', `${(LABELS as Record<string, string>)[claimed.stage]} · ${owner}`, claimed.story_id);
@@ -313,6 +321,7 @@ async function repairAfterReview(job: any, reason: string) {
     if (changed[0].meta.changes === 1) await event('review-revision', `Đã giữ kết luận duyệt và giao sửa vòng ${round}: ${reason}`, job.story_id);
 }
 export async function advance(job: any) {
+    if((await get('story',job.story_id))?.publicationStopped===true)return;
     const result = JSON.parse(job.result || '{}');
     if(job.stage==='review'&&result.approved===false&&isApiNews(await get('story',job.story_id)))return;
     if (job.stage === 'consult') {
@@ -357,6 +366,7 @@ export async function advance(job: any) {
 export async function publishWebsite(storyId: string) {
     const story = await get('story', storyId);
     if (!story) return { waiting: true, reason: 'Không tìm thấy hồ sơ xuất bản.' };
+    if(story.publicationStopped===true)return {waiting:true,reason:'Chủ đã dừng lượt cũ; giữ lịch sử, không đăng tiếp.'};
     if(story.newsVisualPolicy===NEWS_VISUAL_POLICY){if(now()<Number(story.newsPublishAfter||0)||newsNearGold(now()))return {waiting:true,reason:'Tin chờ đúng giờ và giãn cách bảng giá.'};if(story.status!=='published'){const prior=await get('news-last-publication','main');if(prior&&prior.storyId!==storyId&&now()-prior.at<18*60000)return {waiting:true,reason:'Giãn cách giữa hai bản tin.'};}}
     if(isApiNews(story)&&story.status==='blocked')return {waiting:true,reason:story.message||'Bản tin đang được giữ để kiểm tra.'};
     if(story.newsEditorialPolicy==='gold-newsroom-v1'&&story.status!=='published'&&story.newsExpiresAt&&now()>=story.newsExpiresAt)return {waiting:true,reason:'Tin đã quá hạn sự kiện; giữ kết quả để đối soát, không đăng bản xem trước sau khi tin đã ra.'};

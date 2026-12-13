@@ -206,6 +206,7 @@ function raster(price, drawData=true) {
             ring(x(hiPt.at),y(hiPt.value),upBright,7,4);
             ring(x(loPt.at),y(loPt.value),downBright,7,4);
         }
+        dot(x(last.at),y(last.value),rgb('copper'),9);
         dot(x(last.at),y(last.value),brightCol,7);
         dot(x(last.at),y(last.value),white,3);
     }

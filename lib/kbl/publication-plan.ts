@@ -1,4 +1,4 @@
-import { settings } from './store';
+import { settings,get } from './store';
 export type PublicationVariant='images'|'video';
 // The operator connects accounts once; each platform gets the formats it can
 // actually publish. Facebook/Instagram/Threads/Telegram post approved images
@@ -29,6 +29,8 @@ export async function publicationPlan(kind?:string){
  // TikTok is prepared separately until the owner has approved the individual
  // post. Connecting OAuth must never silently consent to an upload.
  if(cfg.publicationStandbyEnabledAt)delete map.tiktok;
+ // Only new editions omit disconnected targets; captured plans are never rewritten.
+ for(const [platform,id] of Object.entries(map)){const connection=await get('social-connection',id);if(connection?.platform!==platform||connection.status!=='connected'||!connection.targetId)delete map[platform];}
  const platforms=Object.keys(map);
  return {platforms:['website',...platforms],publicationConnections:map,publicationFormats:Object.fromEntries(platforms.map(p=>[p,kind==='gold'?[goldFormatFor(p)]:kind==='guide'?[guideFormatFor(p)]:(PUBLICATION_FORMATS[p]||['video'])])),publicationSpacingMinutes:spacingMinutes(cfg.publicationSpacingMinutes),...(cfg.publicationStandbyEnabledAt?{preparationPolicy:'all-platforms-v1',preparationEpoch:cfg.publicationStandbyEnabledAt,preparationConnections}:{}),...(kind==='gold'?{publicationPolicy:GOLD_PUBLICATION_POLICY}:{})};
 }
