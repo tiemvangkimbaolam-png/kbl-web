@@ -70,13 +70,13 @@ Trả về DUY NHẤT JSON hợp lệ theo schema.`;
 }
 
 // One-time idempotent migration on live active stores: replace the evening 19:xx
-// gold bulletin with the 19:00 Gold Guide & Tips 9:16 video while keeping 08:00 & 13:00 gold.
+// gold bulletin with the 19:00 Gold Guide & Tips 9:16 video and move afternoon gold to 16:00 (08:00 & 16:00).
 export async function ensureEveningGuideSchedule(){
  const cfg:any=await S.settings();
  if(!cfg.teamEnabled||!cfg.publicationEnabled||cfg.guideSchedulePolicy===GUIDE_SCHEDULE_POLICY)return cfg;
- const currentGold:string[]=Array.isArray(cfg.goldSchedule)?cfg.goldSchedule:['08:00','13:00'];
- const daytimeGold=currentGold.filter((t:string)=>!/^19:/.test(String(t)));
- const nextGold=daytimeGold.length?daytimeGold:['08:00','13:00'];
+ const currentGold:string[]=Array.isArray(cfg.goldSchedule)?cfg.goldSchedule:['08:00','16:00'];
+ const daytimeGold=[...new Set(currentGold.filter((t:string)=>!/^19:/.test(String(t))).map((t:string)=>String(t)==='13:00'?'16:00':String(t)))];
+ const nextGold=daytimeGold.length?daytimeGold:['08:00','16:00'];
  const saved=await S.get('settings','main');
  if(saved){
   await S.put('settings','main',{...saved,goldSchedule:nextGold,guideSchedule:cfg.guideSchedule||GUIDE_DEFAULT_TIMES,autoGuide:cfg.autoGuide!==false,guideSchedulePolicy:GUIDE_SCHEDULE_POLICY},saved.version).catch(()=>{});

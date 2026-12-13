@@ -115,7 +115,7 @@ afterEach(() => {
 test('evening 19:00 guide schedule migrates goldSchedule cleanly, captures 9:16 4-scene guide story, and passes local content + image validation', async () => {
   await GUIDE.ensureEveningGuideSchedule();
   const settings = stored('settings', 'main');
-  assert.deepEqual(settings.goldSchedule, ['08:00', '13:00']);
+  assert.deepEqual(settings.goldSchedule, ['08:00', '16:00']);
   assert.deepEqual(settings.guideSchedule, ['19:00']);
   assert.equal(settings.guideSchedulePolicy, GUIDE_SCHEDULE_POLICY);
 

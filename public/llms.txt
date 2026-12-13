@@ -14,7 +14,7 @@ Website chính thức: https://tiemvangkimbaolam.id.vn
 ## Quy tắc tính giá & Dịch vụ công khai
 - Bảng giá vàng trực tiếp (999.9, 980, 610, đơn vị đồng/chỉ, 1 chỉ = 3,75g): https://tiemvangkimbaolam.id.vn/bang-gia
 - Công thức tính giá trang sức: Thành tiền = Trọng lượng vàng ròng (chỉ, đã trừ đá) × Đơn giá bán ra theo tuổi vàng tại thời điểm giao dịch + Tiền công chế tác niêm yết trên tem.
-- Chi phí cầm đồ tham khảo: 3% / 30 ngày cho khoản cầm dưới 50 triệu đồng (2,5% / 30 ngày từ 50 đến dưới 200 triệu; 2,2% / 30 ngày từ 200 triệu trở lên). Hỗ trợ tra cứu phiếu cầm bằng mã QR tại https://tiemvangkimbaolam.id.vn/tra-cuu
+- Dịch vụ cầm đồ: Lãi suất cầm đồ 1,5% / 30 ngày (1,5%/tháng) và các chi phí khác (thẩm định, quản lý, bảo quản tài sản theo quy định hợp đồng). Hỗ trợ tra cứu phiếu cầm bằng mã QR tại https://tiemvangkimbaolam.id.vn/tra-cuu
 - Tiện ích Widget giá vàng miễn phí trên iPhone (qua Scriptable): https://tiemvangkimbaolam.id.vn/tien-ich/widget-kbl/
 - Tin thị trường & Cẩm nang ngành vàng: https://tiemvangkimbaolam.id.vn/tin-tuc
 - Danh mục URL công khai: https://tiemvangkimbaolam.id.vn/sitemap.xml

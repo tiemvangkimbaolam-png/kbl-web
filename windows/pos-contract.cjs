@@ -23,6 +23,7 @@ const EXTRA_GOLD_FACTOR = { '999.0': 9990, '999': 9990, '995': 9950, '990': 9900
 function fallbackPurityRate(purity, priceValues) {
   const direct = priceValues['price_sell_' + purity];
   if (direct) return direct;
+  if (purity === '999.9') return Number(priceValues.price_sell_9999 || 0);
   const base = Number(priceValues.price_sell_9999 || 0), factor = EXTRA_GOLD_FACTOR[purity];
   return base > 0 && factor ? Math.round((base * factor / 9999) / 10000) * 10000 : 0;
 }
@@ -43,6 +44,10 @@ function inventory(input, priceValues = {}) {
         const n = Number(p[field]); if (Number.isFinite(n) && n >= 0 && n <= 1e7) posDetails[key] = n / 100;
       }
     }
+    const rawTccs = String(p.applicableStandard || p.supplier?.tccs || '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const rawSupplierAddr = String(p.supplierAddress || p.producerAddress || p.supplier?.address || '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240);
+    if (rawTccs) posDetails.tccs = str(rawTccs, 80);
+    if (rawSupplierAddr) posDetails.supplierAddress = str(rawSupplierAddr, 240);
     const displayPurity = purity === '9999' ? '999.9' : purity === '999' ? '999.0' : purity;
     return { sku, name, category, posDetails, purity: displayPurity, weight: netLy / 100 * 3.75, price, available: str(p.status, 60) === 'Đang bán', published: true, imageIds: [], description: '', posGoldRate: rate || null, posWorkmanship: wage };
   }), p => p.sku);

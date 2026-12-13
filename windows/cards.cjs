@@ -1,6 +1,6 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), cp = require('node:child_process'), qr = require('./qr.bundle.cjs');
-const THEME_VERSION = 4;
+const THEME_VERSION = 5;
 const THEME = Object.freeze({ paper: '0xfffdf7', peach: '0xfaf0dc', copper: '0x6e1822', ink: '0x2b1610', muted: '0x543a2c', line: '0xd5a349' });
 const money = n => new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0)) + ' đ';
 const clean = s => String(s || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -66,35 +66,39 @@ function validate({ product, prices, at, source }) {
     return rows.map(matches => matches[0]);
 }
 
-function buildLuxuryCardHtml({ company, product, rows, dateStr, qrFile, photoFile, logoFile, index, preview }) {
+function buildLuxuryCardHtml({ company, product, rows, dateStr, qrFile, photoFile, logoFile, index, preview, page = 0, editorial }) {
     const fontReg = fileUrl(path.join(__dirname, 'card-assets/BeVietnamPro-Regular.ttf'));
     const fontBold = fileUrl(path.join(__dirname, 'card-assets/BeVietnamPro-Bold.ttf'));
     const shopName = clean(company.name || 'TIỆM VÀNG KIM BẢO LÂM').toUpperCase();
     const shopAddr = clean(company.address || '59/1 Nguyễn Thị Tươi, P. Tân Đông Hiệp, TP. Hồ Chí Minh');
     const shopPhone = clean(company.phone || '0899 979 797');
     const isProduct = Boolean(product);
-    const totalSteps = isProduct ? 1 : 2;
-    const step = isProduct ? 1 : (index % 2) + 1;
+    const totalSteps = editorial?.total || 2;
+    const step = editorial ? editorial.index + 1 : isProduct ? page + 1 : (index % 2) + 1;
     const dots = Array.from({ length: totalSteps }, (_, i) =>
         `<span class="dot ${i + 1 === step ? 'active' : i + 1 < step ? 'done' : ''}"></span>`
     ).join('');
 
-    let kicker = 'BẢN TIN BẢNG GIÁ TỰ ĐỘNG · 08:00 & 13:00';
+    let kicker = 'BẢN TIN BẢNG GIÁ TỰ ĐỘNG · 08:00 & 16:00';
     let badge = index === 0 ? 'BẢNG GIÁ VÀNG HÔM NAY · TÂN ĐÔNG HIỆP' : 'THAM CHIẾU QUỐC TẾ & TIỆN ÍCH KHÁCH HÀNG';
     let headline = index === 0 ? 'GIÁ VÀNG KIM BẢO LÂM HÔM NAY' : 'THEO DÕI GIÁ LIVE & CÀI WIDGET IPHONE';
     let sub = index === 0 ? 'Đồng bộ trực tiếp từ hệ thống POS tại 59/1 Nguyễn Thị Tươi' : 'Quét mã QR xem giá vàng cập nhật từng phút ngay trên điện thoại';
     let ctaStrip = index === 0 ? 'NIÊM YẾT MINH BẠCH · XÁC NHẬN GIÁ TRỰC TIẾP TẠI QUẦY' : 'MỞ CỬA 07:00 – 21:00 TẤT CẢ CÁC NGÀY · ĐỔI BÙ RÕ RÀNG';
     let stageHtml = '';
 
-    if (isProduct) {
+    if (editorial) {
+        kicker = 'BẢN TIN THỊ TRƯỜNG VÀNG TỰ ĐỘNG';badge = 'TIÊU ĐIỂM THỊ TRƯỜNG VÀNG';
+        headline = clean(editorial.title);sub = clean(editorial.sub);stageHtml = editorial.stage;
+        ctaStrip = 'TIN CÓ NGUỒN & THỜI ĐIỂM RÕ RÀNG · KHÔNG TƯ VẤN ĐẦU TƯ';
+    } else if (isProduct) {
         const purity = clean(product.purity || '610').replace(/^9999$/, '999.9');
-        const netChiNum = Number.isFinite(Number(product.posDetails?.netWeightChi))
+        const netChiNum = product.posDetails?.netWeightChi !== null && product.posDetails?.netWeightChi !== undefined && Number.isFinite(Number(product.posDetails.netWeightChi))
             ? Number(product.posDetails.netWeightChi)
             : (Number.isFinite(Number(product.weight)) && Number(product.weight) > 0 ? Number(product.weight) / 3.75 : null);
         const weightLabel = netChiNum !== null
             ? new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 }).format(netChiNum) + ' chỉ'
             : 'Xác nhận tại tiệm';
-        const wageLabel = Number.isFinite(Number(product.posWorkmanship)) && Number(product.posWorkmanship) > 0
+        const wageLabel = Number.isFinite(Number(product.posWorkmanship)) && product.posWorkmanship !== null && product.posWorkmanship !== undefined && Number(product.posWorkmanship) >= 0
             ? money(product.posWorkmanship)
             : 'Theo tem POS';
 
@@ -123,6 +127,14 @@ function buildLuxuryCardHtml({ company, product, rows, dateStr, qrFile, photoFil
               <div class="mini-qr"><img src="${fileUrl(qrFile)}" alt="QR" /></div>
             </div>
           </div>`;
+        if (page === 1) {
+            badge = 'THÔNG SỐ TÁCH ĐÁ MINH BẠCH & QR GIỮ MẪU';headline = 'CHI TIẾT TEM & GIỮ MẪU NHANH QUA QR';
+            sub = 'Tách rõ Tổng KL Tịnh – KL Hột/Đá – KL Vàng ròng theo đúng tem POS';
+            ctaStrip = 'GIỮ MẪU MIỄN PHÍ · THỬ TRANG SỨC ONLINE · ĐỔI BÙ MINH BẠCH';
+            const weight = key => {const v=product.posDetails?.[key];return v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0?new Intl.NumberFormat('vi-VN',{maximumFractionDigits:3}).format(Number(v))+' chỉ':'Xác nhận tại tiệm';};
+            const facts=[['Mã sản phẩm',clean(product.sku)],['Hàm lượng vàng','Vàng '+purity],['Tổng trọng lượng',weight('grossWeightChi')],['Trọng lượng hột/đá',weight('stoneWeightChi')],['KL Vàng ròng tính tiền',weightLabel]];
+            stageHtml=`<div class="lux-card detail-grid"><div class="detail-photo"><img src="${fileUrl(photoFile)}" alt="${escHtml(product.name)}" /></div><div>${facts.map(([k,v],i)=>`<div class="detail-row ${i===4?'net':''}"><span>${escHtml(k)}</span><b>${escHtml(v)}</b></div>`).join('')}</div></div><div class="qr-cta"><div class="qr-frame"><img src="${fileUrl(qrFile)}" alt="QR sản phẩm" /></div><div class="qr-info"><span>QUÉT MÃ XEM TRANG SẢN PHẨM & GIỮ MẪU</span><h3>${escHtml(product.name)}</h3><p>Giá tham khảo: <b>${escHtml(money(product.price))}</b><br/>Hỏi mẫu / đặt giữ ngay qua Zalo ${escHtml(shopPhone)}.</p></div></div>`;
+        }
     } else if (index === 0) {
         const [p9999, p980, p610] = rows;
         stageHtml = `
@@ -154,8 +166,8 @@ function buildLuxuryCardHtml({ company, product, rows, dateStr, qrFile, photoFil
               <span>KL Vàng ròng × Giá bán ra + Tiền công niêm yết trên tem</span>
             </div>
             <div class="gp-note-box">
-              <b>✦ Cầm đồ minh bạch 3% / 30 ngày</b>
-              <span>Tính theo ngày thực tế · Quét QR tự tra cứu phiếu cầm</span>
+              <b>✦ Cầm đồ minh bạch</b>
+              <span>Lãi/phí theo phiếu · Quét QR tự tra cứu phiếu cầm</span>
             </div>
           </div>`;
     } else {
@@ -306,6 +318,7 @@ function buildLuxuryCardHtml({ company, product, rows, dateStr, qrFile, photoFil
   .prod-price-bar strong { display: block; font-size: 40px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
   .mini-qr { width: 92px; height: 92px; background: #FFFDF8; padding: 5px; border-radius: 12px; border: 2px solid #E5B95E; flex-shrink: 0; }
   .mini-qr img { width: 100%; height: 100%; display: block; }
+.detail-grid{display:grid;grid-template-columns:270px 1fr;gap:22px;align-items:center}.detail-photo{height:270px;border:3px solid #d5a349;border-radius:22px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff8e8}.detail-photo img{width:100%;height:100%;object-fit:contain}.detail-row{display:flex;justify-content:space-between;gap:14px;background:#fbf3e2;border-radius:16px;padding:14px 18px;margin-bottom:10px;font-size:21px;min-height:54px}.detail-row b{color:#6e1822;white-space:nowrap}.detail-row.net{border:2px solid #d5a349;background:#fff3d6}.headline-wrap h1{font-size:${headline.length>80?36:44}px}
 </style></head><body>
   <div class="ornament-border"></div>
   <div class="header">
@@ -343,24 +356,24 @@ function buildLuxuryCardHtml({ company, product, rows, dateStr, qrFile, photoFil
 </body></html>`;
 }
 
-async function card({ dir, ffmpeg, company = {}, product, prices, at, source, index = 0, preview = false }) {
+async function card({ dir, ffmpeg, company = {}, product, prices, at, source, index = 0, preview = false, page = 0 }) {
     ({ company, product, prices } = structuredClone({ company, product, prices }));
     const rows = validate({ product, prices, at, source });
     if (!Number.isSafeInteger(index) || index < 0 || index > 10) throw Error('Chỉ số mẫu không hợp lệ.');
     fs.mkdirSync(dir, { recursive: true }); copyFonts(dir);
-    const prefix = 'card-' + index;
+    const prefix = 'card-' + index + (product && page ? '-detail' : '');
     const dateStr = new Date(at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric', hour12: false });
     const url = product ? 'https://tiemvangkimbaolam.id.vn/vi/san-pham/' + encodeURIComponent(product.sku) : 'https://tiemvangkimbaolam.id.vn/bang-gia';
     const qrFile = path.join(dir, prefix + '-qr.png');
     await qr.toFile(qrFile, url, { width: 220, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#5C121B', light: '#FFFDF8' } });
 
     const file = path.join(dir, prefix + '.jpg');
-    const chrome = findChrome();
+    const chrome = findChrome();if(!chrome)throw Error('Mẫu mới cần Chrome/Edge đã cài; giữ nguyên lượt để kiểm tra.');
     if (chrome) {
         const htmlFile = path.join(dir, prefix + '.html');
         const pngFile = path.join(dir, prefix + '.png');
         const photoFile = source ? path.resolve(dir, source) : null;
-        fs.writeFileSync(htmlFile, buildLuxuryCardHtml({ company, product, rows, dateStr, qrFile, photoFile, logoFile: findLogo(), index, preview }), 'utf8');
+        fs.writeFileSync(htmlFile, require('./luxury-layout.cjs').decorate(buildLuxuryCardHtml({ company, product, rows, dateStr, qrFile, photoFile, logoFile: findLogo(), index, preview, page })), 'utf8');
         await run(chrome, [
             '--headless=new', '--disable-gpu', '--hide-scrollbars',
             '--force-device-scale-factor=1', '--window-size=1080,1920',
@@ -426,4 +439,4 @@ async function newsPoster({ dir, ffmpeg, source, index, illustration = true }) {
     return path.join(dir, file);
 }
 
-module.exports = { card, createGoldImages, newsPoster, THEME_VERSION, THEME };
+module.exports = { card, createGoldImages, newsPoster, THEME_VERSION, THEME, buildLuxuryCardHtml, findChrome, findLogo };

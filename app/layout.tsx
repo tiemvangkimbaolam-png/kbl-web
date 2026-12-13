@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   manifest:'/kbl.webmanifest',
   appleWebApp:{capable:true,title:'Kim Bảo Lâm',statusBarStyle:'default'},
   title: 'Tiệm Vàng Kim Bảo Lâm | Giá vàng hôm nay Tân Đông Hiệp & Trang sức',
-  description: 'Bảng giá vàng 999.9, 980, 610 hôm nay tại Tân Đông Hiệp — Tiệm Vàng Kim Bảo Lâm (59/1 Nguyễn Thị Tươi, P. Tân Đông Hiệp, TP.HCM). Trang sức vàng chuẩn TCCS, cầm đồ 3%/30 ngày, tra cứu phiếu QR.',
+  description: 'Bảng giá vàng 999.9, 980, 610 hôm nay tại Tân Đông Hiệp — Tiệm Vàng Kim Bảo Lâm (59/1 Nguyễn Thị Tươi, P. Tân Đông Hiệp, TP.HCM). Trang sức vàng chuẩn TCCS, cầm đồ lãi suất 1,5% và chi phí khác, tra cứu phiếu QR.',
   icons: { icon: '/kbl-logo.png', apple: '/kbl-app-192.png' },
   openGraph: {
     type: 'website',

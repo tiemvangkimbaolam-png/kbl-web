@@ -83,19 +83,31 @@ async function child(specPath, file) {
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   validate({version: 1, text: spec.text, rate: spec.rate});
   const {EdgeTTS} = require(require.resolve('node-edge-tts', {paths: [spec.runtimeDir]}));
-  const tts = new EdgeTTS({voice: VOICE, lang: 'vi-VN', rate: Math.round((spec.rate - 1) * 100) + '%',
-    saveSubtitles: true, outputFormat: 'audio-24khz-96kbitrate-mono-mp3', timeout: 60000,
-    proxy: process.env.KBL_TTS_PROXY || process.env.HTTPS_PROXY || process.env.https_proxy});
-  if(spec.newsWordBoundaries){
-    const audio=[],boundaries=[];let bytes=0;
-    for await(const chunk of tts.streamAudio(spec.text)){
-      if(Buffer.isBuffer(chunk)){bytes+=chunk.length;if(bytes>3*1024*1024)throw Error('Audio tin quá lớn.');audio.push(chunk);}
-      else if(chunk&&typeof chunk==='object')boundaries.push(chunk);
+  let lastError;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt > 0) await new Promise(r => setTimeout(r, attempt * 3500 + Math.floor(Math.random() * 1200)));
+    try {
+      const tts = new EdgeTTS({voice: VOICE, lang: 'vi-VN', rate: Math.round((spec.rate - 1) * 100) + '%',
+        saveSubtitles: true, outputFormat: 'audio-24khz-96kbitrate-mono-mp3', timeout: 60000,
+        proxy: process.env.KBL_TTS_PROXY || process.env.HTTPS_PROXY || process.env.https_proxy});
+      if(spec.newsWordBoundaries){
+        const audio=[],boundaries=[];let bytes=0;
+        for await(const chunk of tts.streamAudio(spec.text)){
+          if(Buffer.isBuffer(chunk)){bytes+=chunk.length;if(bytes>3*1024*1024)throw Error('Audio tin quá lớn.');audio.push(chunk);}
+          else if(chunk&&typeof chunk==='object')boundaries.push(chunk);
+        }
+        if(!bytes)throw Error('Không có audio tin.');
+        const aligned=captions.fromBoundaries(boundaries,spec.text);
+        fs.writeFileSync(file,Buffer.concat(audio));fs.writeFileSync(file+'.json',JSON.stringify(aligned));
+        return;
+      }
+      await tts.ttsPromise(spec.text, file);
+      if (fs.existsSync(file) && fs.statSync(file).size > 256) return;
+    } catch (err) {
+      lastError = err;
     }
-    if(!bytes)throw Error('Không có audio tin.');
-    const aligned=captions.fromBoundaries(boundaries,spec.text);
-    fs.writeFileSync(file,Buffer.concat(audio));fs.writeFileSync(file+'.json',JSON.stringify(aligned));
-  }else await tts.ttsPromise(spec.text, file);
+  }
+  throw lastError || Error('Không tạo được audio Edge TTS.');
 }
 if (require.main === module) {
   if (process.argv[2] !== '--edge') { console.error('Chỉ chạy bộ đọc từ worker hoặc file kiểm tra.'); process.exitCode = 1; }

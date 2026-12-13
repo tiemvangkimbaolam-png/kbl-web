@@ -302,8 +302,8 @@ export function buildGeoFaqs(rawPrices:any[]=[]):GeoFaqItem[]{
     },
     {
       id:'phi-cam-do-vang',
-      question:'Phí cầm đồ vàng tại Tiệm Vàng Kim Bảo Lâm là bao nhiêu?',
-      answer:'Tổng chi phí cầm đồ tham khảo tại Tiệm Vàng Kim Bảo Lâm là 3% / 30 ngày cho khoản cầm dưới 50 triệu đồng (2,5% / 30 ngày từ 50 đến dưới 200 triệu đồng; 2,2% / 30 ngày từ 200 triệu đồng trở lên), tính theo số ngày thực tế. Khách hàng có thể tự tra cứu thông tin phiếu cầm trực tuyến bằng mã QR bảo mật trên phiếu.',
+      question:'Lãi suất và chi phí cầm đồ vàng tại Tiệm Vàng Kim Bảo Lâm là bao nhiêu?',
+      answer:'Lãi suất cầm đồ tại Tiệm Vàng Kim Bảo Lâm là 1,5% / 30 ngày (1,5%/tháng) và các chi phí khác (thẩm định, quản lý, bảo quản niêm phong tài sản theo thỏa thuận trên hợp đồng), tính minh bạch theo số ngày thực tế. Khách hàng có thể tự tra cứu thông tin phiếu cầm trực tuyến bằng mã QR bảo mật trên phiếu.',
       linkHref:'/tra-cuu',
       linkLabel:'Tra cứu phiếu cầm bằng QR ↗'
     },

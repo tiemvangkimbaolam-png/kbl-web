@@ -226,7 +226,7 @@ test('only new versioned news receives the price-slot hold and attribution capti
     const {write,segments}=core.validatedWrite({...raw,segments:[{type:'price',priceIndex:0},raw.segments[0]]},[evidence],[price]);
     const updated={...original,newsMediaVersion:1,newsMedia:media.freezeMedia({editionAt:at,segments})};
     assert.equal(isFrozenNews(updated),true);
-    assert.equal(newsNearGold(Date.parse('2026-11-29T12:25:00Z')),true);
+    assert.equal(newsNearGold(Date.parse('2026-11-29T08:55:00Z')),true);
     assert.deepEqual(publicNewsCredits(updated),[{title:feed.source,sourceUrl:feed.sourceUrl,kind:'price'}]);
     const caption=captionFor(updated,write,'threads');
     assert.ok(caption.length<=500);

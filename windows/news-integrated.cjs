@@ -15,7 +15,7 @@ function topic(text) {
  if (/fed|fomc|lai suat|chinh sach tien te|ngan hang trung uong/.test(s)) return 'rates';
  if (/usd|do la|dollar|ty gia|dxy/.test(s)) return 'usd';
  if (/loi suat|trai phieu|treasury|chung khoan|pho wall|wall street|co phieu|thi truong tai chinh/.test(s)) return 'markets';
- if (/gia vang|vang the gioi|vang giao ngay|vang miếng|vang nhan|xau|kim loai quy/.test(s)) return 'gold';
+ if (/gia vang|vang the gioi|vang giao ngay|vang mieng|vang thoi|vang nhan|xau|bullion|kim loai quy|trang suc vang|\bvang\b/.test(s)) return 'gold';
  return 'economy';
 }
 
@@ -58,7 +58,12 @@ async function prepare({ story, write, workDir, request }) {
   const s = segments[i];
   if (s.type === 'context' && s.topic) {
    const seed = digest([story.id || story.storyId || '', story.editionAt, i, s.topic, s.text]);
-   const p = await findPhoto(s.topic, { root, request, excludeHashes, seed });
+   let p = await findPhoto(s.topic, { root, request, excludeHashes, seed });
+   if (!p) {
+    const altTopic = s.topic !== 'gold' ? 'gold' : 'markets';
+    p = await findPhoto(altTopic, { root, request, excludeHashes, seed: seed + ':alt' });
+    if (p) s.topic = p.topic;
+   }
    segmentPhotos[i] = p || null;
    if (p?.hash) { excludeHashes.add(p.hash); recent.push(p.hash); }
   } else {
