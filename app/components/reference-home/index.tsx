@@ -93,7 +93,7 @@ export default function ReferenceHome(p:Props){
     </div>
    </section>
 
-   <section className="home-wrap home-contact" id="contact"><div><p className="home-eyebrow">GHÉ THĂM KIM BẢO LÂM</p><h2>Xem tận mắt.<br/>Chọn thật ưng ý.</h2><p>Xem mẫu, đo ni và xác nhận giá trực tiếp tại cửa hàng.</p><div className="home-contact-actions"><a className="home-button" href={'tel:'+phone.replace(/[^+0-9]/g,'')}>Gọi {phone}</a><a className="home-button home-button-soft" href={zalo} target="_blank" rel="noreferrer">Nhắn Zalo ↗</a></div></div><address><p><span>Địa chỉ</span><strong>{address}</strong></p><p><span>Giờ mở cửa</span><strong>{hours}</strong></p><p><span>Điện thoại / Zalo hỗ trợ</span><a href={zalo} target="_blank" rel="noreferrer">{phone} · 0985 325 806</a></p><p><span>Email</span><a href="mailto:tiemvangkimbaolam@gmail.com">tiemvangkimbaolam@gmail.com</a></p><a className="home-text-link" href={SHOP_SOCIAL_LINKS.maps} target="_blank" rel="noreferrer">Mở Google Maps chỉ đường ↗</a></address></section>
+   <section className="home-wrap home-contact" id="contact"><div><p className="home-eyebrow">GHÉ THĂM KIM BẢO LÂM</p><h2>Xem tận mắt.<br/>Chọn thật ưng ý.</h2><p>Xem mẫu, đo ni và xác nhận giá trực tiếp tại cửa hàng.</p><div className="home-contact-actions"><a className="home-button" href={'tel:'+phone.replace(/[^+0-9]/g,'')}>Gọi {phone}</a><a className="home-button home-button-soft" href={zalo} target="_blank" rel="noreferrer">Nhắn Zalo ↗</a></div></div><address><p><span>Địa chỉ</span><strong>{address}</strong></p><p><span>Giờ mở cửa</span><strong>{hours}</strong></p><p><span>Điện thoại / Zalo hỗ trợ</span><a href={zalo} target="_blank" rel="noreferrer">{phone} · 0985 325 806</a></p><p><span>Email</span><a href="mailto:tiemvangkimbaolam@gmail.com">tiemvangkimbaolam@gmail.com</a></p><div style={{display:'flex',flexWrap:'wrap',gap:'4px 18px'}}><a className="home-text-link" href={SHOP_SOCIAL_LINKS.maps} target="_blank" rel="noreferrer">Mở Google Maps chỉ đường ↗</a><a className="home-text-link" href={SHOP_SOCIAL_LINKS.review} target="_blank" rel="noreferrer">Đánh giá tiệm trên Google ★</a></div></address></section>
   </main>
 
   <footer className="home-footer"><div className="home-wrap home-footer-grid">
@@ -110,6 +110,7 @@ export default function ReferenceHome(p:Props){
    </div>
    <div className="home-footer-social-links">
     <a href={SHOP_SOCIAL_LINKS.maps} target="_blank" rel="noreferrer">Google Maps ↗</a>
+    <a href={SHOP_SOCIAL_LINKS.review} target="_blank" rel="noreferrer">Đánh giá 5★ ↗</a>
     <a href={SHOP_SOCIAL_LINKS.facebook} target="_blank" rel="noreferrer">Facebook ↗</a>
     <a href={SHOP_SOCIAL_LINKS.tiktok} target="_blank" rel="noreferrer">TikTok ↗</a>
     <a href={SHOP_SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer">Zalo ↗</a>

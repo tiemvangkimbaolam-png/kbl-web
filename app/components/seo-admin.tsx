@@ -441,14 +441,14 @@ export default function SEOAdmin() {
             <div className="kbl-entity-row">
               <div>
                 <strong>Google Maps: 59/1 Nguyễn Thị Tươi</strong>
-                <span>Đồng bộ địa chỉ + khu vực Dĩ An – Tân Đông Hiệp</span>
+                <span>Đã xác minh tích xanh · Danh mục chính Cửa hàng trang sức</span>
               </div>
-              <span className="kbl-status-pill warn">Chờ duyệt</span>
+              <span className="kbl-status-pill ok">Đã duyệt</span>
             </div>
             <div className="kbl-entity-row">
               <div>
                 <strong>Đánh giá 5★ thật tại quầy</strong>
-                <span>Mục tiêu 30–50 đánh giá có ảnh thật từ QR quầy</span>
+                <span>Mục tiêu 20–50 đánh giá có ảnh thật · <a href="https://g.page/r/CUd6U2C4KUdIEBM/review" target="_blank" rel="noreferrer" style={{ color: '#831d27', textDecoration: 'underline', fontWeight: 600 }}>Mở link đánh giá ↗</a></span>
               </div>
               <span className="kbl-status-pill warn">Đang tăng</span>
             </div>

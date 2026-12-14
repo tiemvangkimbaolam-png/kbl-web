@@ -114,6 +114,7 @@ export function SubpageFooter() {
             </div>
             <div className="home-footer-social-links">
               <a href={SHOP_SOCIAL_LINKS.maps} target="_blank" rel="noreferrer">Google Maps ↗</a>
+              <a href={SHOP_SOCIAL_LINKS.review} target="_blank" rel="noreferrer">Đánh giá 5★ ↗</a>
               <a href={SHOP_SOCIAL_LINKS.facebook} target="_blank" rel="noreferrer">Facebook ↗</a>
               <a href={SHOP_SOCIAL_LINKS.tiktok} target="_blank" rel="noreferrer">TikTok ↗</a>
               <a href={SHOP_SOCIAL_LINKS.zalo} target="_blank" rel="noreferrer">Zalo ↗</a>

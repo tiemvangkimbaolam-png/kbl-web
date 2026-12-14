@@ -12,6 +12,7 @@ export const SHOP_HOURS_DISPLAY='07:00 – 21:00 (Tất cả các ngày trong tu
 export const SHOP_GEO={latitude:10.9254,longitude:106.7745};
 export const SHOP_SOCIAL_LINKS={
   maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Tiệm Vàng Kim Bảo Lâm '+SHOP_CANONICAL_ADDRESS),
+  review:'https://g.page/r/CUd6U2C4KUdIEBM/review',
   facebook:'https://www.facebook.com/lam1881997/',
   tiktok:'https://www.tiktok.com/@tiemvangkimbaolam',
   zalo:'https://zalo.me/0985325806'
