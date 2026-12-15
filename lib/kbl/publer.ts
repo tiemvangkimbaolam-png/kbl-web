@@ -28,6 +28,7 @@ export async function configurePubler(v:any){
  const c=await credentials();if(!c)fail('Lưu khóa Publer trước.');
  if(v.action==='accounts')return{accounts:(await accounts(c)).map((r:any)=>({id:r.id,name:r.name}))};
  if(v.action!=='enable'||v.confirm!==true||v.privacy!=='PUBLIC_TO_EVERYONE'||v.promotional!==true||v.aiGenerated!==true)fail('Xác nhận đăng công khai, quảng bá chính tiệm và nhãn AI trước khi bật.');
+ if((await S.get('zernio-config','tiktok'))?.enabled)fail('Tạm tắt Zernio trước khi bật Publer để tránh đăng trùng TikTok.');
  const direct=await S.sql().prepare("SELECT id FROM records WHERE (kind='tiktok-delivery' AND json_extract(data,'$.status')<>'complete') OR (kind='publishing-outbox' AND json_extract(data,'$.platform')='tiktok' AND json_extract(data,'$.state.phase')<>'published') LIMIT 1").first();
  if(direct)fail('Luồng TikTok cũ còn lượt chưa rõ kết quả. Giữ nguyên và đối soát trước khi bật Publer.');
  const row=(await accounts(c)).find((r:any)=>r.id===v.accountId);if(!row)fail('Chọn đúng tài khoản TikTok đã liên kết trong Publer.');

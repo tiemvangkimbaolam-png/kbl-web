@@ -7,15 +7,17 @@ import { advancePublication, providerRequest, publicationContent,recoverableFace
 type Variant='images'|'video';
 type PublicationInput={origin:string,videoId:string,headline:string,caption:string,legacyCaption?:string,imageIds?:string[],variant?:Variant,mediaType?:string};
 
-export async function servePublishingMedia(token:string) {
+export async function servePublishingMedia(token:string,headOnly=false) {
  if(!/^[a-f0-9]{64}$/.test(token))return new Response('Not found',{status:404});
  const grant=await S.get('publishing-media',await S.sha(token));
  if(!grant||grant.expiresAt<Date.now())return new Response('Not found',{status:404});
  const asset=await S.sql().prepare('SELECT * FROM assets WHERE id=? AND deleted_at IS NULL').bind(grant.assetId).first<any>();
  if(!asset||!['video-temp','social-card','news-image','product'].includes(asset.purpose))return new Response('Not found',{status:404});
  if(!env.BUCKET)return new Response('Unavailable',{status:503});
+ const headers={'Content-Type':asset.mime,'Content-Length':String(asset.bytes),'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
+ if(headOnly){const info=await env.BUCKET.head(asset!.id);if(!info)return new Response('Not found',{status:404});return new Response(null,{headers});}
  const object=await env.BUCKET.get(asset!.id);if(!object)return new Response('Not found',{status:404});
- return new Response(object.body,{headers:{'Content-Type':asset.mime,'Content-Length':String(asset.bytes),'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
+ return new Response(object.body,{headers});
 }
 export async function publishSocialStory(storyId:string,platform:string,connectionId:string,input:PublicationInput) {
  const at=Date.now(),variant:Variant=input.variant==='images'?'images':'video',base=new URL(input.origin);

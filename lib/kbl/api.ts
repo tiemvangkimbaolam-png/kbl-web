@@ -21,6 +21,7 @@ import { handleSocialAdmin } from './social';
 import {publicationStandbyStatus,enablePublicationStandby} from './publication-standby';
 import {previewTikTok,approveTikTok} from './tiktok-delivery';
 import {publerStatus,configurePubler} from './publer';
+import {zernioStatus,configureZernio} from './zernio';
 import { env } from 'cloudflare:workers';
 import { z } from 'zod';
 import * as S from './store';
@@ -94,7 +95,7 @@ export async function handle(req: Request): Promise<Response> {
         // one-use checks still run in the canonical social callback handler.
         if(method==='GET'&&path.join('/')==='admin/publisher/oauth/callback/tiktok')path.splice(1,4,'social','oauth','tiktok','callback');
         if(path[0] === 'social-inbox' && path[1] && path[2]) return handleInboxWebhook(req,path[1],path[2]);
-        if(path[0] === 'publishing-media' && path[1] && method === 'GET') return servePublishingMedia(path[1]);
+        if(path[0] === 'publishing-media' && path[1] && (method === 'GET' || method === 'HEAD')) return servePublishingMedia(path[1], method === 'HEAD');
         if (path[0] === 'health') {
             const health = await bindingHealth(env);
             return response({ ...health, version: '2.1.1', paidAIFallback: false }, health.ok ? 200 : 503);
@@ -220,6 +221,10 @@ export async function handle(req: Request): Promise<Response> {
             if(path[1]==='publication-publer'){
                 if(method==='GET')return response(await publerStatus());
                 if(method==='POST'){await rate(req,'publer-config',15);return response(await configurePubler(await body(req,6000)));}
+            }
+            if(path[1]==='publication-zernio'){
+                if(method==='GET')return response(await zernioStatus());
+                if(method==='POST'){await rate(req,'zernio-config',15);return response(await configureZernio(await body(req,6000)));}
             }
             if(path[1]==='product-publication'&&method==='GET')return response(await productPublicationStatus());
             if(path[1]==='product-photo-hold'&&method==='POST')return response(await holdProductPhoto(await body(req),actor.email));

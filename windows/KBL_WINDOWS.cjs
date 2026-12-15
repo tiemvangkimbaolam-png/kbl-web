@@ -169,6 +169,7 @@ async function renderTick() { if (rendering || localCleanup.busy || !capabilitie
         ledger.set('render-active', r);
     }
     const { job, lease } = renderActive;
+    if(!renderActive.result&&job.context?.story?.newsPolicy==='api-local-news-v1'&&Number(job.context.story.newsExpiresAt)>0&&Date.now()>=Number(job.context.story.newsExpiresAt))throw Error('NEWS_EXPIRED: Tin đã quá hạn; giữ tệp/lease, không dựng hoặc đăng tin cũ.');
     await bridge.request('/api/worker/jobs/' + job.id + '/dispatch', 'POST', { lease });
     if (!renderActive.result) {
         renderActive.result = await (job.stage==='image'?require('./image-task.cjs').imageTask(job):require('./render.cjs').render)({ job, lease, bridge, config, workDir: path.join(dataDir, 'render') });
@@ -187,9 +188,11 @@ catch (e) {
     ledger.set('render-next-at', Date.now() + 60000);
     if (renderActive)
         await bridge.request('/api/worker/jobs/' + renderActive.job.id + '/failure', 'POST', { lease: renderActive.lease, message: e.message, notSent: false }).catch(() => { });
-    if(renderActive?.job.context?.story?.newsPolicy==='api-local-news-v1'&&!renderActive.result&&!/NEWS_VOICE_WAIT|429|fetch failed|quá hạn/i.test(String(e?.message||''))){
+    if(renderActive?.job.context?.story?.newsPolicy==='api-local-news-v1'&&!renderActive.result){
         renderActive.newsFailures=(renderActive.newsFailures||0)+1;ledger.set('render-active',renderActive);
-        if(renderActive.newsFailures>=3){
+        const exhausted=renderActive.newsFailures>=3,expired=/NEWS_EXPIRED/i.test(String(e?.message||''));
+        // All failures have a bound. Permanent code errors cannot hide behind VOICE_WAIT.
+        if(exhausted||expired){
             const held=await bridge.request('/api/worker/jobs/'+renderActive.job.id+'/park-news','POST',{lease:renderActive.lease}).catch(()=>null);
             if(held?.retained){ledger.set('news-held:'+renderActive.job.id,renderActive);renderActive=null;ledger.set('render-active',null);}
         }

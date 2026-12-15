@@ -24,6 +24,7 @@ export function retentionDecision(workerId:string,story:any,jobs:any[],receipts:
   if(h.kind==='publishing-outbox'&&v.state?.phase!=='published')return no('delivery-unsettled');
   if(h.kind==='tiktok-delivery'&&v.status!=='complete')return no('delivery-unsettled');
   if(h.kind==='publer-delivery'&&!['complete','expired'].includes(v.state?.phase))return no('delivery-unsettled');
+  if(h.kind==='zernio-delivery'&&!['complete','expired'].includes(v.state?.phase))return no('delivery-unsettled');
  }
  return {storyId:id,eligible:true,checkedAt:at,render:{jobId:render.id,videoId:result.videoId},receiptCount:receipts.filter(valid).length,platforms};
 }
@@ -35,7 +36,7 @@ export async function localRetentionStatus(workerId:string,ids:string[]) {
   db.prepare("SELECT id,data FROM records WHERE kind='story' AND id IN (SELECT value FROM json_each(?))").bind(values),
   db.prepare('SELECT id,story_id,stage,status,owner,result FROM jobs WHERE story_id IN (SELECT value FROM json_each(?))').bind(values),
   db.prepare('SELECT story_id,platform,variant,external_id,url FROM receipts WHERE story_id IN (SELECT value FROM json_each(?))').bind(values),
-  db.prepare("SELECT kind,data,json_extract(data,'$.storyId') story_id FROM records WHERE kind IN ('publication-prepared','publishing-outbox','publer-delivery','tiktok-delivery') AND json_extract(data,'$.storyId') IN (SELECT value FROM json_each(?))").bind(values)
+  db.prepare("SELECT kind,data,json_extract(data,'$.storyId') story_id FROM records WHERE kind IN ('publication-prepared','publishing-outbox','publer-delivery','zernio-delivery','tiktok-delivery') AND json_extract(data,'$.storyId') IN (SELECT value FROM json_each(?))").bind(values)
  ]);
  const at=Date.now();return {protocol:'kbl-local-cleanup-v1',at,stories:ids.map(id=>{const raw=stories.results.find((s:any)=>s.id===id),story=raw?{...parse(raw.data),id}:null;
   if(!story)return {storyId:id,eligible:false,reason:'story-unconfirmed'};

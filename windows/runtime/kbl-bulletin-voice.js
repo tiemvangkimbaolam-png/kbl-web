@@ -55,8 +55,9 @@ async function prepare(plan, dir, config = {}, synthImpl = synth) {
       if (audio.engine !== 'edge-node' || !Number.isFinite(audio.duration) || audio.duration <= 0 || audio.duration > 149) throw Error('Giọng chưa đạt QA.');
     } catch (error) {
       if (config.renderSignal?.aborted) throw error;
-      const wait = Error(kind.toUpperCase() + '_VOICE_WAIT: ' + error.message);
-      wait.retryable = true; throw wait;
+      const permanent=/CAPTION_BOUNDARY_INVALID|is not a function|Cannot find module|MODULE_NOT_FOUND|TypeError|ReferenceError/i.test(String(error.message));
+      const wait = Error((permanent?'VOICE_CODE_ERROR':kind.toUpperCase() + '_VOICE_WAIT') + ': ' + error.message);
+      wait.retryable = !permanent; throw wait;
     }
     try {
       const bytes = fs.readFileSync(audio.file);
@@ -82,13 +83,14 @@ async function prepare(plan, dir, config = {}, synthImpl = synth) {
 async function child(specPath, file) {
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   validate({version: 1, text: spec.text, rate: spec.rate});
+  if(spec.newsWordBoundaries&&typeof captions.fromBoundaries!=='function')throw Error('VOICE_CODE_ERROR: Thiếu hàm đồng bộ phụ đề; không gọi dịch vụ giọng đọc.');
   const {EdgeTTS} = require(require.resolve('node-edge-tts', {paths: [spec.runtimeDir]}));
   let lastError;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    if (attempt > 0) await new Promise(r => setTimeout(r, attempt * 3500 + Math.floor(Math.random() * 1200)));
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (attempt > 0) await new Promise(r => setTimeout(r, attempt * 2500 + Math.floor(Math.random() * 1200)));
     try {
       const tts = new EdgeTTS({voice: VOICE, lang: 'vi-VN', rate: Math.round((spec.rate - 1) * 100) + '%',
-        saveSubtitles: true, outputFormat: 'audio-24khz-96kbitrate-mono-mp3', timeout: 60000,
+        saveSubtitles: true, outputFormat: 'audio-24khz-96kbitrate-mono-mp3', timeout: 45000,
         proxy: process.env.KBL_TTS_PROXY || process.env.HTTPS_PROXY || process.env.https_proxy});
       if(spec.newsWordBoundaries){
         const audio=[],boundaries=[];let bytes=0;
@@ -105,6 +107,7 @@ async function child(specPath, file) {
       if (fs.existsSync(file) && fs.statSync(file).size > 256) return;
     } catch (err) {
       lastError = err;
+      if(/CAPTION_BOUNDARY_INVALID|is not a function|Cannot find module|MODULE_NOT_FOUND|TypeError|ReferenceError/i.test(String(err.message)))break;
     }
   }
   throw lastError || Error('Không tạo được audio Edge TTS.');
