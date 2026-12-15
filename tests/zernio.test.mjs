@@ -115,9 +115,15 @@ test('zernioCandidate enforces activation watermark and freshness per kind',()=>
  assert.equal(zernioCandidate({variant:'images',kind:'gold',assetIds:['a'],editionAt:at-1000},at-120000,at),false);
 });
 
-test('zernioRequest locks allowed paths and sanitizes errors',async()=>{
+test('zernioRequest uses Workers-compatible redirect:manual, refuses 3xx and sanitizes errors',async()=>{
  await assert.rejects(zernioRequest('/evil',{},async()=>Response.json({})),/Đường dẫn Zernio/);
- await assert.rejects(zernioRequest('/accounts',{},async()=>new Response(JSON.stringify({message:'Invalid Bearer sk_secret_123'}),{status:401})),err=>{
+ await assert.rejects(zernioRequest('/accounts',{},async(_u,o)=>{assert.equal(o.redirect,'manual');return new Response(null,{status:302,headers:{location:'https://evil.test'}});}),err=>{
+  assert.equal(err.status,502);
+  assert.equal(err.httpStatus,302);
+  return true;
+ });
+ await assert.rejects(zernioRequest('/accounts',{},async(_u,o)=>{assert.equal(o.redirect,'manual');return new Response(JSON.stringify({message:'Invalid Bearer sk_secret_123'}),{status:401});}),err=>{
+  assert.equal(err.status,409);
   assert.equal(err.httpStatus,401);
   assert.equal(err.message.includes('sk_secret_123'),false);
   return true;
