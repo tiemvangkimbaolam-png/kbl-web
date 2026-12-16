@@ -49,13 +49,16 @@ export default function ZernioConnection(){
      <option value="">Chọn tài khoản TikTok</option>
      {accounts.map(a=><option key={a.id} value={a.id} disabled={a.status!=='connected'||a.needsReconnection}>{a.name}{a.username?' (@'+a.username+')':''}{a.needsReconnection?' · cần nối lại':''}</option>)}
     </select></label>
-    <p className="small">Tự đăng công khai (Mọi người), khai báo quảng bá chính tiệm (brand_organic), tắt Duet và Stitch.</p>
+    <p className="small">Tự đăng công khai (Mọi người), tắt Duet và Stitch. Chỉ gắn nhãn quảng bá tự nhiên (brand_organic) cho bài Sản phẩm; bảng giá, tin thị trường &amp; cẩm nang đăng dạng tự nhiên (none) để giữ phân phối.</p>
     <label className="small"><input type="checkbox" name="comment" defaultChecked/> Cho phép bình luận</label>
-    <label className="small"><input type="checkbox" name="aiGenerated" defaultChecked/> Gắn nhãn nội dung có sử dụng AI</label>
+    <label className="small"><input type="checkbox" name="aiGenerated"/> Gắn nhãn nội dung tạo bằng AI (chỉ bật nếu dùng ảnh/video hoàn toàn do AI vẽ; tắt cho bảng giá/POS/cảnh quay thật)</label>
     <label className="small"><input type="checkbox" name="confirm" required/> Tôi xác nhận cho phép tự đăng công khai video mới của tiệm lên TikTok qua Zernio.</label>
     <button className="button" disabled={busy||!selected}>Bật TikTok tự động qua Zernio</button>
    </form>}
-   {state.enabled&&<button className="button secondary" disabled={busy} onClick={()=>run({action:'pause'})}>Tạm tắt nhận video mới</button>}
+   {state.enabled&&<div style={{display:'flex',gap:'10px',flexWrap:'wrap',alignItems:'center'}}>
+    <button className="button secondary" disabled={busy} onClick={()=>run({action:'pause'})}>Tạm tắt nhận video mới</button>
+    <span className="small">Nhãn AI: <strong>{state.aiGenerated?'Bật':'Tắt (khuyên dùng cho cảnh thật/POS)'}</strong> · Quảng bá: <strong>chỉ bài Sản phẩm</strong></span>
+   </div>}
    {state.deliveries.map((d:any)=><p className="small" key={d.id}>{d.kind} · {d.status}{d.reason?' · '+d.reason:''}{d.url&&<a href={d.url} target="_blank" rel="noreferrer"> · Mở bài TikTok</a>}</p>)}
   </>}
  </div>;

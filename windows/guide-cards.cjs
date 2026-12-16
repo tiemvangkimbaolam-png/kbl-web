@@ -4,7 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const qr = require('./qr.bundle.cjs');
 
-const GUIDE_THEME_VERSION = 2;
+const GUIDE_THEME_VERSION = 3;
 
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fileUrl = p => 'file:///' + p.replace(/\\/g, '/');
@@ -39,7 +39,7 @@ async function fetchGuideProductPhotos({ story, jobId, lease, bridge, dir }) {
   return out;
 }
 
-function buildSceneHtml({ spec, sceneIndex, products, qrPath, logoPath }) {
+function buildSceneHtml({ spec, sceneIndex, products, qrPath, logoPath, transparent = false }) {
   const scene = spec.scenes[sceneIndex];
   const fontReg = fileUrl(path.join(__dirname, 'card-assets/BeVietnamPro-Regular.ttf'));
   const fontBold = fileUrl(path.join(__dirname, 'card-assets/BeVietnamPro-Bold.ttf'));
@@ -181,9 +181,10 @@ function buildSceneHtml({ spec, sceneIndex, products, qrPath, logoPath }) {
   html, body {
     width: 1080px; height: 1920px; overflow: hidden;
     font-family: 'BVP', Arial, sans-serif;
-    background: radial-gradient(circle at 50% 14%, #fbf3e4 0%, #f1dfc1 52%, #e4ca9f 100%);
+    background: ${transparent ? 'transparent' : 'radial-gradient(circle at 50% 14%, #fbf3e4 0%, #f1dfc1 52%, #e4ca9f 100%)'};
     color: #3a1d12;
   }
+  ${transparent ? `.header, .footer { background: rgba(255, 253, 248, 0.89) !important; } .stage { background: rgba(255, 254, 250, 0.89) !important; } .subtitle-stage { background: rgba(68, 16, 26, 0.90) !important; } .gold-border { border-color: rgba(246, 216, 142, 0.55) !important; }` : ''}
   .canvas { position: relative; width: 1080px; height: 1920px; padding: 44px 52px; }
   .gold-border { position: absolute; inset: 20px; border: 2px solid rgba(168, 110, 48, 0.36); border-radius: 36px; pointer-events: none; }
   .header { display: flex; align-items: center; gap: 22px; height: 196px; padding: 18px 26px; background: linear-gradient(135deg, #fffdf9 0%, #fcf4e5 100%); border-radius: 26px; border: 2px solid #cfa04c; box-shadow: 0 14px 32px rgba(92, 42, 18, 0.12); }
@@ -316,7 +317,7 @@ function buildSceneHtml({ spec, sceneIndex, products, qrPath, logoPath }) {
 </html>`;
 }
 
-async function renderSceneCards({ story, jobId, lease, bridge, tools, run, dir }) {
+async function renderSceneCards({ story, jobId, lease, bridge, tools, run, dir, transparentOverlays = false }) {
   const spec = story?.guideSpec;
   if (!spec || !Array.isArray(spec.scenes) || spec.scenes.length !== 4) {
     throw new Error('Hồ sơ cẩm nang cần đủ 4 phân cảnh.');
@@ -330,12 +331,12 @@ async function renderSceneCards({ story, jobId, lease, bridge, tools, run, dir }
   const logoPath = findLogo();
   const products = await fetchGuideProductPhotos({ story, jobId, lease, bridge, dir });
 
-  const pngs = [], jpgs = [];
+  const pngs = [], overlayPngs = [], jpgs = [];
   for (let i = 0; i < 4; i++) {
     const htmlFile = path.join(dir, `guide-scene-${i}.html`);
     const pngFile = path.join(dir, `guide-scene-${i}.png`);
     const jpgFile = path.join(dir, `guide-card-${i}.jpg`);
-    fs.writeFileSync(htmlFile, buildSceneHtml({ spec, sceneIndex: i, products, qrPath, logoPath }), 'utf8');
+    fs.writeFileSync(htmlFile, buildSceneHtml({ spec, sceneIndex: i, products, qrPath, logoPath, transparent: false }), 'utf8');
     await run(tools.chrome, [
       '--headless=new', '--disable-gpu', '--hide-scrollbars',
       '--force-device-scale-factor=1', '--window-size=1080,1920',
@@ -344,8 +345,20 @@ async function renderSceneCards({ story, jobId, lease, bridge, tools, run, dir }
     await run(tools.ffmpeg, ['-y', '-nostdin', '-i', pngFile, '-frames:v', '1', '-q:v', '4', jpgFile], dir, 5);
     pngs.push(pngFile);
     jpgs.push(jpgFile);
+    if (transparentOverlays) {
+      const ovHtml = path.join(dir, `guide-ov-${i}.html`);
+      const ovPng = path.join(dir, `guide-ov-${i}.png`);
+      fs.writeFileSync(ovHtml, buildSceneHtml({ spec, sceneIndex: i, products, qrPath, logoPath, transparent: true }), 'utf8');
+      await run(tools.chrome, [
+        '--headless=new', '--disable-gpu', '--hide-scrollbars',
+        '--force-device-scale-factor=1', '--window-size=1080,1920',
+        '--default-background-color=00000000',
+        '--screenshot=' + ovPng, fileUrl(ovHtml)
+      ], dir, 5);
+      overlayPngs.push(ovPng);
+    }
   }
-  return { pngs, jpgs };
+  return { pngs, overlayPngs, jpgs };
 }
 
 function buildGuideAss(timings, totalDuration) {
@@ -410,8 +423,9 @@ async function createGuideImages({ job, lease, bridge, config, workDir }) {
   return { rows };
 }
 
-async function renderGuideVideo({ story, jobId, lease, bridge, tools, run, dir, timings, duration }) {
-  const { pngs, jpgs } = await renderSceneCards({ story, jobId, lease, bridge, tools, run, dir });
+async function renderGuideVideo({ story, jobId, lease, bridge, tools, run, dir, timings, duration, audioFile = 'voice.mp3', brollFile = null }) {
+  const hasBroll = !!(brollFile && fs.existsSync(path.join(dir, brollFile)));
+  const { pngs, overlayPngs, jpgs } = await renderSceneCards({ story, jobId, lease, bridge, tools, run, dir, transparentOverlays: hasBroll });
   const scenes = story.guideSpec.scenes;
   let cursor = 0;
   const sceneStarts = [];
@@ -429,7 +443,7 @@ async function renderGuideVideo({ story, jobId, lease, bridge, tools, run, dir, 
   }
   fs.writeFileSync(path.join(dir, 'captions.ass'), buildGuideAss(timings, duration), 'utf8');
 
-  const fps = 24, fadeDur = 0.45;
+  const fps = 24, fadeDur = 0.42;
   const offsets = scenes.map((_, i) => i === 0 ? 0 : Math.max(0.2, sceneStarts[i] - fadeDur * 0.5));
   const segDurations = scenes.map((_, i) => {
     if (i === 0) return offsets[1] + fadeDur;
@@ -438,11 +452,41 @@ async function renderGuideVideo({ story, jobId, lease, bridge, tools, run, dir, 
   });
 
   const ffInputs = [], filterParts = [];
-  for (let i = 0; i < scenes.length; i++) {
-    ffInputs.push('-loop', '1', '-framerate', String(fps), '-t', segDurations[i].toFixed(3), '-i', path.basename(pngs[i]));
-    filterParts.push(`[${i}:v]format=yuv420p,setsar=1[v${i}]`);
+  const totalSec = duration.toFixed(3);
+  if (hasBroll && overlayPngs.length === scenes.length) {
+    ffInputs.push('-i', brollFile);
+    for (let i = 0; i < scenes.length; i++) {
+      const segDur = i < scenes.length - 1 ? Math.max(0.2, sceneStarts[i + 1] - sceneStarts[i]) : Math.max(0.4, duration - sceneStarts[i]);
+      ffInputs.push('-loop', '1', '-framerate', String(fps), '-t', segDur.toFixed(3), '-i', path.basename(overlayPngs[i]));
+      filterParts.push(`[${i + 1}:v]format=rgba,setsar=1[ov${i}]`);
+    }
+    ffInputs.push('-i', audioFile);
+    filterParts.push(scenes.map((_, i) => `[ov${i}]`).join('') + `concat=n=${scenes.length}:v=1:a=0[ovall]`);
+    filterParts.push(`[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=${fps},setsar=1,format=yuv420p[bg]`);
+    filterParts.push(`[bg][ovall]overlay=0:0:shortest=1[vcomp]`);
+    filterParts.push(`[vcomp]drawbox=x=64:y=251:w=952:h=5:color=0xcfa04c@0.35:t=fill[vtrack]`);
+    filterParts.push(`color=c=0x7a1f28:s=56x5:r=${fps}:d=${totalSec}[prog]`);
+    filterParts.push(`[vtrack][prog]overlay=x='64+896*clip(t/${totalSec},0,1)':y=251:shortest=1[vprog]`);
+    filterParts.push(`[vprog]crop=1080:1920:0:0,subtitles=filename=captions.ass:fontsdir=guide-fonts[vout]`);
+    await run(tools.ffmpeg, [
+      '-y', '-nostdin', ...ffInputs,
+      '-filter_complex', filterParts.join(';'),
+      '-map', '[vout]', '-map', `${scenes.length + 1}:a`,
+      '-t', totalSec, '-r', String(fps),
+      '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast', '-crf', '20',
+      '-maxrate', '2000k', '-bufsize', '4000k', '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac', '-b:a', '128k', '-af', 'apad', '-movflags', '+faststart',
+      'video.building.mp4'
+    ], dir, 30);
+    return { posterFiles: [jpgs[0], jpgs[1], jpgs[3]] };
   }
-  ffInputs.push('-i', 'voice.mp3');
+
+  for (let i = 0; i < scenes.length; i++) {
+    const phase = (i * 1.5).toFixed(2);
+    ffInputs.push('-loop', '1', '-framerate', String(fps), '-t', (segDurations[i] + 0.15).toFixed(3), '-i', path.basename(pngs[i]));
+    filterParts.push(`[${i}:v]scale=1108:1970:force_original_aspect_ratio=increase,crop=1080:1920:x='14+12*sin(t*0.55+${phase})':y='25+16*cos(t*0.42+${phase})',format=yuv420p,setsar=1[v${i}]`);
+  }
+  ffInputs.push('-i', audioFile);
 
   let prev = 'v0';
   for (let i = 1; i < scenes.length; i++) {
@@ -452,7 +496,6 @@ async function renderGuideVideo({ story, jobId, lease, bridge, tools, run, dir, 
     prev = next;
   }
 
-  const totalSec = duration.toFixed(3);
   filterParts.push(`[${prev}]drawbox=x=64:y=251:w=952:h=5:color=0xcfa04c@0.28:t=fill[vtrack]`);
   filterParts.push(`color=c=0x7a1f28:s=56x5:r=${fps}:d=${totalSec}[prog]`);
   filterParts.push(`[vtrack][prog]overlay=x='64+896*clip(t/${totalSec},0,1)':y=251:shortest=1[vprog]`);

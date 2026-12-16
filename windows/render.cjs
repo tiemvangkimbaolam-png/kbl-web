@@ -154,7 +154,11 @@ async function render({ job, lease, bridge, config, workDir }) {
     // Gold/product videos contain the complete approved card. News keeps its
     // existing renderer; no live-price lookup can replace a card mid-render.
     const renderer = !snapshotCards && tools.remotion && tools.chrome && config.renderer !== 'ffmpeg' ? 'remotion' : 'ffmpeg';
-    const inputHash = crypto.createHash('sha256').update(JSON.stringify({ version: 5, ...(job.context.story?.kind==='gold' ? { goldFocus: require('./gold-focus.cjs').VERSION } : {}), ...(isGuide ? { guideTheme: require('./guide-cards.cjs').GUIDE_THEME_VERSION, guideSpec: job.context.story?.guideSpec } : {}), ...(apiNews ? { newsVisual: newsPrepared?{signature:require('./news-motion-data.cjs').signature(),mediaHash:newsPrepared.media.hash}:require('./news-motion.cjs').signature() } : {}), ...(snapshotCards ? { cardTheme: require('./cards.cjs').THEME_VERSION, captionTheme: 5 } : {}), renderer, kind:job.context.story?.kind, company:job.context.company,products:job.context.story?.productSnapshots||null,images: images.map(x => x.assetId), script: write.script, voice: voice.VOICE, rate: captions.pace(write.script), width: 1080, height: 1920, fps: renderer === 'remotion' ? 30 : 24, font: process.platform === 'win32' ? 'Arial' : 'DejaVu Sans' })).digest('hex');
+    const storyKind = job.context.story?.kind || 'news';
+    const bgmMixer = require('./bgm-mixer.cjs'), brollEngine = require('./broll-engine.cjs');
+    const bgmSig = bgmMixer.bgmSignature(storyKind), brollSig = brollEngine.brollSignature(storyKind);
+    const voiceSig = typeof voice.voiceSignature === 'function' ? voice.voiceSignature() : voice.VOICE;
+    const inputHash = crypto.createHash('sha256').update(JSON.stringify({ version: 6, bgmSig, brollSig, voiceSig, ...(storyKind==='gold' ? { goldFocus: require('./gold-focus.cjs').VERSION } : {}), ...(isGuide ? { guideTheme: require('./guide-cards.cjs').GUIDE_THEME_VERSION, guideSpec: job.context.story?.guideSpec } : {}), ...(apiNews ? { newsVisual: newsPrepared?{signature:require('./news-motion-data.cjs').signature(),mediaHash:newsPrepared.media.hash}:require('./news-motion.cjs').signature() } : {}), ...(snapshotCards ? { cardTheme: require('./cards.cjs').THEME_VERSION, luxuryLayout: require('./luxury-layout.cjs').VERSION, captionTheme: 6 } : {}), renderer, kind:storyKind, company:job.context.company,products:job.context.story?.productSnapshots||null,images: images.map(x => x.assetId), script: write.script, voice: voice.VOICE, rate: captions.pace(write.script), width: 1080, height: 1920, fps: renderer === 'remotion' ? 30 : 24, font: process.platform === 'win32' ? 'Arial' : 'DejaVu Sans' })).digest('hex');
     const dir = path.join(workDir, storyId, inputHash);
     fs.mkdirSync(dir, { recursive: true });
     for (let i = 0; i < images.length; i++) {
@@ -166,13 +170,19 @@ async function render({ job, lease, bridge, config, workDir }) {
     const productSnapshots=job.context.story?.productSnapshots;const sceneFiles=images.map((_,i)=>'scene-'+i+'.png'),posterFiles=[];
     if(productSnapshots){const count=require('./runtime/product-batch.cjs').productImageCount(job.context.story);if(productSnapshots.length!==count||images.length!==count||images.some((image,i)=>productSnapshots[i].imageIds?.[0]!==image.assetId))throw Error('Bộ sản phẩm cần đúng SKU/ảnh đã chốt.');const originals=[...sceneFiles];sceneFiles.length=0;for(let i=0;i<count;i++)for(let page=0;page<2;page++){const file=await require('./cards.cjs').card({dir,ffmpeg:tools.ffmpeg,company:job.context.company,product:productSnapshots[i],at:job.context.story.editionAt,source:originals[i],index:i,page});sceneFiles.push(path.basename(file));if(page===0)posterFiles.push(file);}}
     if(!productSnapshots&&!['gold','guide'].includes(job.context.story?.kind)&&!apiNews){for(let i=0;i<images.length;i++)posterFiles.push(await require('./cards.cjs').newsPoster({dir,ffmpeg:tools.ffmpeg,source:sceneFiles[i],index:i,illustration:job.context.story?.kind!=='product'}));}
-    const speech = await voice.prepare({ version: 1, text: write.script, rate: isGuide ? 1.0 : captions.pace(write.script), animatedText: true }, path.join(dir, 'speech'), { ttsRuntimeDir: tools.runtimeDir, voiceCacheDir: path.join(workDir, 'voice-cache'), ffprobePath: tools.ffprobe, requireBoundaryTimings: true, newsWordBoundaries: apiNews || isGuide });
+    const speech = await voice.prepare({ version: 1, text: write.script, rate: isGuide ? 1.0 : captions.pace(write.script), animatedText: true, storyboard: { kind: storyKind } }, path.join(dir, 'speech'), { ttsRuntimeDir: tools.runtimeDir, voiceCacheDir: path.join(workDir, 'voice-cache'), ffmpegPath: tools.ffmpeg, ffprobePath: tools.ffprobe, requireBoundaryTimings: true, newsWordBoundaries: apiNews || isGuide });
     if (speech.timingMode !== 'word-boundaries')
         throw Error('Chưa có mốc chữ khớp giọng; giữ việc để kiểm tra.');
     const duration = speech.duration;
     if (!(duration >= 10 && duration <= 150))
         throw Error('Giọng đọc phải dài 10–150 giây.');
     fs.copyFileSync(speech.file, path.join(dir, 'voice.mp3'));
+    const mixedAudio = await bgmMixer.mixAudio({ dir, ffmpeg: tools.ffmpeg, run, voiceFile: 'voice.mp3', kind: storyKind, duration, seed: storyId });
+    const renderAudioFile = mixedAudio.file || 'voice.mp3';
+    const brollBackdrop = ['gold', 'product', 'guide'].includes(storyKind)
+        ? await brollEngine.buildBackdrop({ dir, ffmpeg: tools.ffmpeg, ffprobe: tools.ffprobe, run, kind: storyKind, duration, seed: storyId, fps: 24, scrim: storyKind === 'product' ? 0.14 : 0.28 })
+        : null;
+    const brollFile = brollBackdrop?.file || null;
     fs.writeFileSync(path.join(dir, 'captions.srt'), srt(speech.timings), 'utf8');
     if(snapshotCards){const fontDir=path.join(dir,'card-fonts');fs.mkdirSync(fontDir,{recursive:true});for(const f of ['BeVietnamPro-Regular.ttf','BeVietnamPro-Bold.ttf'])fs.copyFileSync(path.join(__dirname,'card-assets',f),path.join(fontDir,f));fs.writeFileSync(path.join(dir,'captions.ass'),require('./luxury-layout.cjs').captionAss(speech.timings,duration),'utf8');}
     else {let ass=captions.ass(speech.timings,duration,false);if(process.platform==='win32')ass=ass.replace(/DejaVu Sans/g,'Arial');fs.writeFileSync(path.join(dir,'captions.ass'),ass,'utf8');}
@@ -198,18 +208,18 @@ async function render({ job, lease, bridge, config, workDir }) {
             const maxRate = Math.max(650000, Math.min(2400000, Math.round(159000000 / duration - 128000))), bitrate = Math.round(maxRate / 1000) + 'k';
             await run(process.execPath, [tools.remotion.cli, 'render', path.join(sourceDir, 'index.ts'), 'KBLVideo', building, '--props=' + propsFile, '--public-dir=' + dir, '--codec=h264', '--video-bitrate=' + bitrate, '--audio-bitrate=128k', '--concurrency=2', '--browser-executable=' + tools.chrome, '--log=error'], tools.remotion.dir, 45);
         } else if (job.context.story?.kind === 'gold') {
-            await require('./gold-focus.cjs').render({dir,ffmpeg:tools.ffmpeg,run,story:job.context.story,company:job.context.company,timings:speech.timings,duration,script:write.script});
+            await require('./gold-focus.cjs').render({dir,ffmpeg:tools.ffmpeg,run,story:job.context.story,company:job.context.company,timings:speech.timings,duration,script:write.script,audioFile:renderAudioFile,brollFile});
         } else if (isGuide) {
-            const gRes = await require('./guide-cards.cjs').renderGuideVideo({ story: job.context.story, jobId: job.id, lease, bridge, tools, run, dir, timings: speech.timings, duration });
+            const gRes = await require('./guide-cards.cjs').renderGuideVideo({ story: job.context.story, jobId: job.id, lease, bridge, tools, run, dir, timings: speech.timings, duration, audioFile: renderAudioFile, brollFile });
             posterFiles.push(...gRes.posterFiles);
         } else if (apiNews) {
-            if(newsPrepared)await require('./news-motion-data.cjs').render({dir,ffmpeg:tools.ffmpeg,run,write,timings:speech.timings,duration,at:job.context.story.editionAt,...newsPrepared});
+            if(newsPrepared)await require('./news-motion-data.cjs').render({dir,ffmpeg:tools.ffmpeg,run,write,timings:speech.timings,duration,at:job.context.story.editionAt,audioFile:renderAudioFile,...newsPrepared});
             else await require('./news-motion.cjs').render({ dir, ffmpeg: tools.ffmpeg, run, write, timings: speech.timings, duration, at: job.context.story.editionAt });
         } else if (snapshotCards) {
-            await require('./luxury-layout.cjs').renderCards({dir,ffmpeg:tools.ffmpeg,run,sceneFiles,duration});
+            await require('./luxury-layout.cjs').renderCards({dir,ffmpeg:tools.ffmpeg,run,sceneFiles,duration,audioFile:renderAudioFile,brollFile});
         } else {
             const filter = portraitFilter(images.length, snapshotCards) + ',subtitles=captions.ass[v]';
-            await run(tools.ffmpeg, ['-y', '-nostdin', ...sceneFiles.flatMap(file=>['-loop','1','-t',String(half),'-i',file]), '-i', 'voice.mp3', '-filter_complex', filter, '-map', '[v]', '-map', images.length+':a', '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast', '-crf', '25', '-maxrate', '1200k', '-bufsize', '2400k', '-c:a', 'aac', '-b:a', '128k', '-pix_fmt', 'yuv420p', '-af', 'apad', '-t', String(duration), '-movflags', '+faststart', 'video.building.mp4'], dir);
+            await run(tools.ffmpeg, ['-y', '-nostdin', ...sceneFiles.flatMap(file=>['-loop','1','-t',String(half),'-i',file]), '-i', renderAudioFile, '-filter_complex', filter, '-map', '[v]', '-map', images.length+':a', '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast', '-crf', '25', '-maxrate', '1200k', '-bufsize', '2400k', '-c:a', 'aac', '-b:a', '128k', '-pix_fmt', 'yuv420p', '-af', 'apad', '-t', String(duration), '-movflags', '+faststart', 'video.building.mp4'], dir);
         }
     }
     if (!fs.existsSync(output) && !fs.existsSync(building)) throw Error('Bộ dựng không tạo được file video.');

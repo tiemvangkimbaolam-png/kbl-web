@@ -299,7 +299,7 @@ async function card({dir,ffmpeg,run,write,at,row,index,mediaRoot,fixture,preview
     return out;
 }
 
-async function render({dir,ffmpeg,run,write,timings,duration,at,media,mediaRoot,allowFixture=false}) {
+async function render({dir,ffmpeg,run,write,timings,duration,at,media,mediaRoot,allowFixture=false,audioFile='voice.mp3'}) {
     const hash=checkMedia(media,write,at,mediaRoot,allowFixture), {total,shots}=plan({timings,duration,media});
     const fontDir=path.join(dir,'news-fonts');
     fs.mkdirSync(fontDir,{recursive:true});
@@ -328,10 +328,10 @@ async function render({dir,ffmpeg,run,write,timings,duration,at,media,mediaRoot,
     }
     filters.push(`[${prev}]subtitles=filename=captions.ass:fontsdir=card-fonts[v]`);
     const maxRate=Math.min(1150,Math.floor(145000/duration)-100);
-    await run(ffmpeg,['-y','-nostdin','-filter_complex_threads','1',...args,'-i','voice.mp3','-filter_complex',filters.join(';'),
+    await run(ffmpeg,['-y','-nostdin','-filter_complex_threads','1',...args,'-i',audioFile,'-filter_complex',filters.join(';'),
         '-map','[v]','-map',shots.length+':a','-frames:v',String(total),'-t',String(duration),'-c:v','libx264','-threads','2',
         '-preset','veryfast','-crf','22','-maxrate',maxRate+'k','-bufsize',maxRate*2+'k','-pix_fmt','yuv420p','-color_range','tv',
-        '-c:a','aac','-b:a','96k','-af','apad','-movflags','+faststart','video.building.mp4'],dir);
+        '-c:a','aac','-b:a','128k','-af','apad','-movflags','+faststart','video.building.mp4'],dir);
     return {building:path.join(dir,'video.building.mp4'),posters:media.segments.map((_,i)=>path.join(dir,'news-card-'+i+'.jpg')),mediaHash:hash};
 }
 function shotTransition(shots,i){return shots[i].price||shots[i-1].price||shots[i].i===shots[i-1].i?'fade':i%2?'smoothleft':'smoothright';}

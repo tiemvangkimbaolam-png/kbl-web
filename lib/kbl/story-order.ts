@@ -6,6 +6,9 @@ const laneSQL = "CASE WHEN json_extract(s.data,'$.kind') IN ('gold','product') T
 const prioritySQL = "CASE WHEN json_extract(s.data,'$.newsMode')='market-impact' THEN 0 WHEN json_extract(s.data,'$.newsMode')='daily-digest' THEN 1 ELSE 2 END";
 
 export function unfinishedStoryHeadQuery(lane?: Lane) {
+    // A published product/guide story whose social outbox is parked in attention/manual/expired
+    // keeps its outbox for reconciliation, but must not freeze all subsequent days/products.
+    const notParkedOutbox = " AND NOT EXISTS(SELECT 1 FROM records ob WHERE ob.kind='publishing-outbox' AND json_extract(ob.data,'$.storyId')=s.id AND json_extract(ob.data,'$.state.phase') IN ('attention','manual','expired'))";
     if (lane === 'guide') {
         const columns = `s.id,2 AS priority,s.created_at`;
         return `SELECT id FROM (
@@ -15,7 +18,7 @@ export function unfinishedStoryHeadQuery(lane?: Lane) {
             UNION ALL
             SELECT * FROM (SELECT ${columns} FROM jobs j INDEXED BY jobs_publish_unfinished
                 CROSS JOIN records s INDEXED BY records_kind_id
-                WHERE j.stage='publish' AND j.status<>'complete' AND j.status<>'cancelled' AND s.kind='story' AND s.id=j.story_id AND json_extract(s.data,'$.status')='published' AND json_extract(s.data,'$.kind')='guide'
+                WHERE j.stage='publish' AND j.status<>'complete' AND j.status<>'cancelled' AND s.kind='story' AND s.id=j.story_id AND json_extract(s.data,'$.status')='published' AND json_extract(s.data,'$.kind')='guide'${notParkedOutbox}
                 ORDER BY s.created_at,s.id LIMIT 1)
         ) ORDER BY priority,created_at,id LIMIT 1`;
     }
@@ -28,6 +31,7 @@ export function unfinishedStoryHeadQuery(lane?: Lane) {
     // Each arm returns only its first candidate. The second arm starts at the
     // unfinished publish jobs, not at all previously published stories.
     // The final sort retains the original priority/time/id order across both.
+    const publishedArmGuard = lane === 'product' ? notParkedOutbox : '';
     return `SELECT id FROM (
         SELECT * FROM (SELECT ${columns} FROM records s INDEXED BY ${activeIndex}
             WHERE s.kind='story' AND json_extract(s.data,'$.status') IN ('working','waiting-revision')${scope}
@@ -35,7 +39,7 @@ export function unfinishedStoryHeadQuery(lane?: Lane) {
         UNION ALL
         SELECT * FROM (SELECT ${columns} FROM jobs j INDEXED BY jobs_publish_unfinished
             CROSS JOIN records s INDEXED BY records_kind_id
-            WHERE j.stage='publish' AND j.status<>'complete' AND j.status<>'cancelled' AND s.kind='story' AND s.id=j.story_id AND json_extract(s.data,'$.status')='published'${scope}
+            WHERE j.stage='publish' AND j.status<>'complete' AND j.status<>'cancelled' AND s.kind='story' AND s.id=j.story_id AND json_extract(s.data,'$.status')='published'${scope}${publishedArmGuard}
             ORDER BY priority,s.created_at,s.id LIMIT 1)
     ) ORDER BY priority,created_at,id LIMIT 1`;
 }

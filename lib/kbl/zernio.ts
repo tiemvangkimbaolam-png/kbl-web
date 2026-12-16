@@ -40,8 +40,8 @@ export async function zernioStatus(){
   accountName:c?.accountName||'',
   username:c?.username||'',
   enabledAt:c?.enabledAt||null,
-  allowComment:c?.allowComment===true,
-  aiGenerated:c?.aiGenerated!==false,
+  allowComment:c?.allowComment!==false,
+  aiGenerated:c?.aiGenerated===true&&c?.aiGeneratedExplicit===true,
   deliveries:rows.map((d:any)=>({id:d.id,storyId:d.storyId,kind:d.kind,status:d.state?.phase,reason:d.state?.reason||null,url:d.state?.url||null})),
   plan:'Miễn phí 0đ/tháng cho tối đa 2 tài khoản, không cần thẻ tín dụng, không giới hạn số bài đăng qua API Zernio v2.'
  };
@@ -51,6 +51,12 @@ export async function configureZernio(v:any){
  if(v.action==='pause'){
   const old=await S.get('zernio-config','tiktok');
   if(old)await S.put('zernio-config','tiktok',{...old,enabled:false},old.version);
+  return zernioStatus();
+ }
+ if(v.action==='update-options'){
+  const old=await S.get('zernio-config','tiktok');
+  if(!old)fail('Lưu API key Zernio trước.');
+  await S.put('zernio-config','tiktok',{...old,allowComment:v.allowComment!==false,aiGenerated:v.aiGenerated===true,aiGeneratedExplicit:true},old.version);
   return zernioStatus();
  }
  if(v.action==='save'){
@@ -84,7 +90,8 @@ export async function configureZernio(v:any){
   enabled:true,
   enabledAt:old?.enabled&&old.accountId===row.id?old.enabledAt:Date.now(),
   allowComment:v.allowComment!==false,
-  aiGenerated:v.aiGenerated!==false
+  aiGenerated:v.aiGenerated===true,
+  aiGeneratedExplicit:true
  },old?.version);
  await S.event('zernio-enabled','Đã bật tự đăng TikTok miễn phí qua Zernio v2 cho video local mới; giữ nguyên các kênh và lượt cũ.');
  return zernioStatus();
@@ -125,7 +132,7 @@ async function validated(prepared:any,at:number,c:any,origin:string){
   idempotencyKey:'kbl-tiktok-'+story.id,
   mediaUrl,
   allowComment:c.allowComment!==false,
-  aiGenerated:c.aiGenerated!==false,
+  aiGenerated:c.aiGenerated===true&&c.aiGeneratedExplicit===true,
   state:{phase:'ready',createdAt:at}
  };
 }

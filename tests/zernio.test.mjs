@@ -13,7 +13,7 @@ const baseInput=(over={})=>({
  idempotencyKey:'kbl-tiktok-story123',
  mediaUrl:'https://tiemvangkimbaolam.id.vn/api/publishing-media/'+'a'.repeat(64),
  allowComment:true,
- aiGenerated:true,
+ aiGenerated:false,
  ...over
 });
 
@@ -34,8 +34,8 @@ test('Zernio posts once with Idempotency-Key + v2 TikTok platformOptions, polls 
     assert.equal(body.platforms[0].platform,'tiktok');
     assert.equal(body.platforms[0].accountId,'acc_tiktok_1');
     assert.equal(body.platforms[0].platformOptions.privacyLevel,'PUBLIC_TO_EVERYONE');
-    assert.equal(body.platforms[0].platformOptions.commercialContentType,'brand_organic');
-    assert.equal(body.platforms[0].platformOptions.videoMadeWithAi,true);
+    assert.equal(body.platforms[0].platformOptions.commercialContentType,'none');
+    assert.equal(body.platforms[0].platformOptions.videoMadeWithAi,false);
     assert.equal(body.platforms[0].platformOptions.contentPreviewConfirmed,true);
     assert.equal(body.platforms[0].platformOptions.expressConsentGiven,true);
     assert.equal(body.platforms[0].platformOptions.allowComment,true);
@@ -94,23 +94,33 @@ test('lost POST /posts response is held and reconciled read-only via externalId 
  assert.equal(calls.filter(c=>c.opts.method==='POST').length,1);
 });
 
-test('expired gold never sends to Zernio and invalid TikTok URLs are rejected',async()=>{
+test('expired gold (>2h) never sends to Zernio, product uses brand_organic, and invalid TikTok URLs are rejected',async()=>{
  const state={phase:'ready'};
  let called=false;
- await advanceZernio(state,baseInput({editionAt:1000}),{now:()=>1000+16*60000,checkpoint:async()=>{},request:async()=>{called=true;}});
+ await advanceZernio(state,baseInput({editionAt:1000}),{now:()=>1000+121*60000,checkpoint:async()=>{},request:async()=>{called=true;}});
  assert.equal(state.phase,'expired');
  assert.equal(called,false);
+ // Product video gets commercialContentType=brand_organic
+ let productBody=null;
+ await advanceZernio({phase:'ready'},baseInput({kind:'product',storyId:'prod1',aiGenerated:false}),{
+  now:()=>1005000,
+  checkpoint:async()=>{},
+  request:async(_p,o)=>{productBody=JSON.parse(o.body);return {id:'zp_prod',status:'published',platforms:[{platform:'tiktok',accountId:'acc_tiktok_1',status:'published',platformPostUrl:'https://www.tiktok.com/@tiemvangkimbaolam/video/555666777'}]};}
+ });
+ assert.equal(productBody.platforms[0].platformOptions.commercialContentType,'brand_organic');
+ assert.equal(productBody.platforms[0].platformOptions.videoMadeWithAi,false);
  assert.equal(zernioTikTokUrl('https://evil.test/@tiemvangkimbaolam/video/123','tiemvangkimbaolam'),null);
  assert.equal(zernioTikTokUrl('https://www.tiktok.com/@otheraccount/video/123','tiemvangkimbaolam'),null);
  assert.equal(zernioTikTokUrl('https://www.tiktok.com/@tiemvangkimbaolam/video/notdigits','tiemvangkimbaolam'),null);
  assert.deepEqual(zernioTikTokUrl('https://www.tiktok.com/@TiemVangKimBaoLam/video/123456','tiemvangkimbaolam'),{externalId:'123456',url:'https://www.tiktok.com/@TiemVangKimBaoLam/video/123456'});
 });
 
-test('zernioCandidate enforces activation watermark and freshness per kind',()=>{
+test('zernioCandidate enforces activation watermark and freshness per kind (2h gold window)',()=>{
  const at=2000000000;
  assert.equal(zernioCandidate({variant:'video',kind:'gold',assetIds:['a'],editionAt:at-60000},at-120000,at),true);
+ assert.equal(zernioCandidate({variant:'video',kind:'gold',assetIds:['a'],editionAt:at-45*60000},at-60*60000,at),true);
  assert.equal(zernioCandidate({variant:'video',kind:'gold',assetIds:['a'],editionAt:at-180000},at-120000,at),false);
- assert.equal(zernioCandidate({variant:'video',kind:'gold',assetIds:['a'],editionAt:at-16*60000},at-20*60000,at),false);
+ assert.equal(zernioCandidate({variant:'video',kind:'gold',assetIds:['a'],editionAt:at-125*60000},at-180*60000,at),false);
  assert.equal(zernioCandidate({variant:'video',kind:'guide',assetIds:['a'],editionAt:at-3600000},at-7200000,at),true);
  assert.equal(zernioCandidate({variant:'images',kind:'gold',assetIds:['a'],editionAt:at-1000},at-120000,at),false);
 });

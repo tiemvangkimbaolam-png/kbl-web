@@ -37,7 +37,7 @@ async function generateAiGuideSpec(dayIndex:number,recentTitles:string[]){
  try{targets=(await newsTargets()).slice(0,3);}catch{return null;}
  if(!targets.length)return null;
 
- const prompt=`Bạn là chuyên gia kim hoàn & kiến thức tài chính vàng tại Việt Nam. Hãy tự sáng tạo MỘT kịch bản video ngắn dọc 9:16 (khoảng 40-50 giây, gồm ĐÚNG 4 phân cảnh) chia sẻ kiến thức rộng mở, thú vị, dễ hiểu và hữu ích về thế giới ngành vàng cho người xem đại chúng.
+ const prompt=`Bạn là chủ tiệm vàng giàu kinh nghiệm & chuyên gia kim hoàn tại Việt Nam. Hãy tự sáng tạo MỘT kịch bản video ngắn dọc 9:16 (ngắn gọn, cuốn hút 28-38 giây, gồm ĐÚNG 4 phân cảnh) chia sẻ mẹo hay hoặc kiến thức ngành vàng thực tế cho người xem đại chúng.
 
 NHÓM KIẾN THỨC HÔM NAY: ${angle.pillar.label}
 GỢI Ý CHỦ ĐỀ (bạn có thể triển khai sâu chủ đề này HOẶC chọn một góc nhìn mới hấp dẫn khác trong cùng nhóm kiến thức ngành vàng, miễn không trùng các bài gần đây): ${angle.seed}
@@ -46,16 +46,16 @@ CÁC BÀI ĐÃ ĐĂNG GẦN ĐÂY (TUYỆT ĐỐI KHÔNG TRÙNG CHỦ ĐỀ): ${
 YÊU CẦU CHẤT LƯỢNG & PHÁP LÝ BẮT BUỘC:
 1. Kiến thức chính xác về khoa học, lịch sử, kinh tế, kim hoàn hoặc kinh nghiệm đời sống về vàng (không gò bó vào quy định riêng của tiệm; chỉ nhắc tên "Tiệm Vàng Kim Bảo Lâm" tự nhiên, thân thiện ở câu kết Phân cảnh 4).
 2. TUYỆT ĐỐI KHÔNG dẫn nguồn hoặc nhắc tên báo Việt Nam (VnExpress, Tuổi Trẻ, CafeF, VietnamNet, Thanh Niên...). Không bịa giá vàng hiện tại, không khuyến nghị mua bán hay cam kết lợi nhuận.
-3. Ngôn ngữ tiếng Việt tự nhiên, cuốn hút như người chia sẻ hiểu nghề (không sáo rỗng, không lặp từ).
+3. HOOK 2 GIÂY ĐẦU CỰC MẠNH: Phân cảnh 1 PHẢI mở bằng một câu hỏi trúng tâm lý hoặc sự thật bất ngờ người mua vàng hay nhầm (TUYỆT ĐỐI KHÔNG mở đầu kiểu "Xin chào quý khách", "Hôm nay tiệm vàng xin chia sẻ"). Nói ngắn gọn, đời thường như người làm nghề kể chuyện thật.
 4. Cấu trúc JSON cho ĐÚNG 4 phân cảnh khớp giao diện thẻ 1080x1920:
-   - title: tiêu đề hấp dẫn, ngắn gọn 20-58 ký tự.
+   - title: tiêu đề hấp dẫn, gây tò mò 20-58 ký tự.
    - eyebrow: dòng phụ in hoa ngắn gọn <= 42 ký tự (ví dụ: "${angle.pillar.eyebrow}").
-   - summary: tóm tắt 1-2 câu (80-200 ký tự).
+   - summary: tóm tắt 1-2 câu (80-180 ký tự).
    - preferredCategories: mảng 2-3 mã trong ["nhan","day-chuyen","lac-vong","bong-tai"].
-   - scenes[0] (Mở đầu gây tò mò): badge "PHẦN 1 · ...", heading in hoa ngắn <= 48 ký tự, sub 1 câu ngắn, chips gồm ĐÚNG 4 thẻ {num (<=12 ký tự), sub (<=18 ký tự)}, text lời đọc 90-180 ký tự. (rows=[], checklist=[], compare các chuỗi rỗng).
-   - scenes[1] (Giải thích bản chất / sự thật thú vị): badge "PHẦN 2 · ...", heading in hoa ngắn, rows gồm ĐÚNG 3 mục {badge (<=12 ký tự), title (<=46 ký tự), desc (<=88 ký tự)}, text lời đọc 110-210 ký tự.
-   - scenes[2] (So sánh 2 góc nhìn / phân tích thực tế): badge "PHẦN 3 · ...", heading in hoa ngắn, compare gồm leftTitle, leftCodes, leftPoints (2-3 ý ngắn <=70 ký tự), rightTitle, rightCodes, rightPoints (2-3 ý ngắn <=70 ký tự), text lời đọc 110-210 ký tự.
-   - scenes[3] (Đúc kết 3 điểm vàng cần nhớ): badge "PHẦN 4 · ...", heading in hoa ngắn, checklist gồm ĐÚNG 3 gạch đầu dòng ngắn gọn <=85 ký tự, text lời đọc kết tự nhiên 100-190 ký tự (có thể nhắc nhẹ theo dõi Tiệm Vàng Kim Bảo Lâm để cập nhật thêm kiến thức vàng mỗi tối).
+   - scenes[0] (Hook 2-3 giây gây tò mò ngay lập tức): badge "PHẦN 1 · ...", heading in hoa ngắn <= 48 ký tự, sub 1 câu ngắn, chips gồm ĐÚNG 4 thẻ {num (<=12 ký tự), sub (<=18 ký tự)}, text lời đọc ngắn sắc bén 75-135 ký tự. (rows=[], checklist=[], compare các chuỗi rỗng).
+   - scenes[1] (Giải mã nhanh sự thật thú vị): badge "PHẦN 2 · ...", heading in hoa ngắn, rows gồm ĐÚNG 3 mục {badge (<=12 ký tự), title (<=46 ký tự), desc (<=88 ký tự)}, text lời đọc 85-155 ký tự.
+   - scenes[2] (So sánh thực tế dễ nhớ): badge "PHẦN 3 · ...", heading in hoa ngắn, compare gồm leftTitle, leftCodes, leftPoints (2-3 ý ngắn <=70 ký tự), rightTitle, rightCodes, rightPoints (2-3 ý ngắn <=70 ký tự), text lời đọc 85-155 ký tự.
+   - scenes[3] (Chốt 3 mẹo vàng + CTA tự nhiên): badge "PHẦN 4 · ...", heading in hoa ngắn, checklist gồm ĐÚNG 3 gạch đầu dòng ngắn gọn <=85 ký tự, text lời đọc kết tự nhiên 80-145 ký tự (mời lưu lại hoặc theo dõi Tiệm Vàng Kim Bảo Lâm để biết thêm mẹo hay mỗi tối).
 
 Trả về DUY NHẤT JSON hợp lệ theo schema.`;
 

@@ -6,8 +6,39 @@ const crypto = require('node:crypto');
 const {execFile} = require('node:child_process');
 const captions = require('./kbl-bulletin-captions');
 const VOICE = 'vi-VN-HoaiMyNeural';
+const VIENEU_PYTHON = process.env.KBL_VIENEU_PYTHON || 'D:\\KBL\\VoiceClone\\.venv\\Scripts\\python.exe';
+const VIENEU_SCRIPT = path.join(__dirname, 'kbl-vieneu-synth.py');
+const VOICE_CLONE_DIR = process.env.KBL_VOICE_CLONE_DIR || 'D:\\KBL\\VoiceClone';
+const CUSTOM_VOICE_NAMES = ['giong-chu-tiem.wav', 'giong-chu-tiem.mp3', 'giong-chu-tiem.m4a', 'giong-chu-tiem.ogg', 'giong-chu-tiem.flac'];
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const runtimeDir = config => path.resolve(config.ttsRuntimeDir || process.env.KBL_TTS_RUNTIME_DIR || path.join(__dirname, '.kbl-render-runtime'));
+
+function findCustomVoice() {
+  const override = String(process.env.KBL_VOICE_CLONE_FILE || '').trim();
+  if (override && fs.existsSync(override)) return override;
+  for (const name of CUSTOM_VOICE_NAMES) {
+    const p = path.join(VOICE_CLONE_DIR, name);
+    try { if (fs.existsSync(p) && fs.statSync(p).size > 4096) return p; } catch {}
+  }
+  return null;
+}
+function vieneuReady() {
+  if (process.env.KBL_DISABLE_VIENEU === '1') return false;
+  return fs.existsSync(VIENEU_PYTHON) && fs.existsSync(VIENEU_SCRIPT);
+}
+function voiceSignature() {
+  if (!vieneuReady()) return 'edge:' + VOICE;
+  const custom = findCustomVoice();
+  if (custom) {
+    try { const st = fs.statSync(custom); return 'vieneu:clone:' + path.basename(custom) + ':' + st.size + ':' + Math.round(st.mtimeMs); } catch {}
+  }
+  return 'vieneu:v3-turbo-southern-v1';
+}
+function resolveFfmpeg(config = {}) {
+  if (config.ffmpegPath) return config.ffmpegPath;
+  try { return require(require.resolve('ffmpeg-static', {paths: [runtimeDir(config)]})); } catch {}
+  return 'ffmpeg';
+}
 
 function validate(plan) {
   if (plan?.version !== 1 || typeof plan.text !== 'string' || !plan.text.trim() || plan.text.length > 3000) throw Error('Lời đọc bản tin không hợp lệ.');
@@ -16,6 +47,7 @@ function validate(plan) {
   return rate;
 }
 function available(config = {}) {
+  if (vieneuReady()) return {ready: true, voice: VOICE, engine: 'vieneu-local', voiceSignature: voiceSignature()};
   try { require.resolve('node-edge-tts', {paths: [runtimeDir(config)]}); return {ready: true, voice: VOICE, engine: 'edge-node'}; }
   catch { return {ready: false, message: 'Chưa có thư viện giọng đọc. Chạy CAI_GIONG_BAN_TIN.cmd trong thư mục worker.'}; }
 }
@@ -34,25 +66,48 @@ async function synth(plan, dir, config = {}) {
   const rate = validate(plan), status = available(config);
   if (!status.ready) throw Error(status.message);
   fs.mkdirSync(dir, {recursive: true});
-  const spec = path.join(dir, 'speech-request.json'), file = path.join(dir, 'speech.mp3');
+  const file = path.join(dir, 'speech.mp3');
+  const kind = ['gold', 'news', 'product', 'guide'].includes(plan.storyboard?.kind) ? plan.storyboard.kind : 'news';
+  if (vieneuReady() && config.preferEdge !== true) {
+    const vSpec = path.join(dir, 'vieneu-request.json');
+    fs.writeFileSync(vSpec, JSON.stringify({text: plan.text, rate, kind, ffmpeg: resolveFfmpeg(config)}), {mode: 0o600});
+    try {
+      const stdout = await run(VIENEU_PYTHON, [VIENEU_SCRIPT, vSpec, file], 180000, config.renderSignal);
+      let meta = {};
+      try { const lines = String(stdout || '').trim().split(/\r?\n/); meta = JSON.parse(lines[lines.length - 1] || '{}'); } catch {}
+      const sec = await duration(file, config);
+      if (fs.existsSync(file + '.json') && sec > 0) {
+        return {file, duration: sec, engine: 'vieneu-local', voiceProfile: meta.voiceProfile || 'vieneu:Thùy Dung'};
+      }
+    } catch (err) {
+      if (config.renderSignal?.aborted) throw err;
+      try { fs.rmSync(file, {force: true}); fs.rmSync(file + '.json', {force: true}); } catch {}
+      // Seamless automatic fallback to Edge TTS if local VieNeu encounters an issue
+      try { require.resolve('node-edge-tts', {paths: [runtimeDir(config)]}); }
+      catch { throw err; }
+    }
+  }
+  const spec = path.join(dir, 'speech-request.json');
   fs.writeFileSync(spec, JSON.stringify({text: plan.text, rate, runtimeDir: runtimeDir(config), newsWordBoundaries: config.newsWordBoundaries === true}), {mode: 0o600});
   await run(process.execPath, [__filename, '--edge', spec, file], 90000, config.renderSignal);
-  return {file, duration: await duration(file, config), engine: 'edge-node'};
+  return {file, duration: await duration(file, config), engine: 'edge-node', voiceProfile: VOICE};
 }
 async function prepare(plan, dir, config = {}, synthImpl = synth) {
   const rate = validate(plan), kind = ['gold', 'news', 'product', 'guide'].includes(plan.storyboard?.kind) ? plan.storyboard.kind : 'news';
-  const key = hash(JSON.stringify([plan.text, VOICE, rate, config.newsWordBoundaries ? 'news-word-boundaries-v2' : 'continuous-v1']));
+  const activeSig = synthImpl === synth && config.preferEdge !== true ? voiceSignature() : ('edge:' + VOICE);
+  const key = hash(JSON.stringify([plan.text, VOICE, activeSig, rate, config.newsWordBoundaries ? 'news-word-boundaries-v2' : 'continuous-v1']));
   const cache = path.join(config.voiceCacheDir||runtimeDir(config), kind + '-voice-cache'), file = path.join(cache, key + '.mp3'), meta = file + '.meta.json';
+  const validEngine = e => e === 'edge-node' || e === 'vieneu-local';
   let audio;
   try {
     const receipt = JSON.parse(fs.readFileSync(meta, 'utf8')), bytes = fs.readFileSync(file);
-    if (receipt.key !== key || receipt.voice !== VOICE || receipt.engine !== 'edge-node' || bytes.length > 3 * 1024 * 1024 || hash(bytes) !== receipt.sha256 || Date.now() - receipt.at > 14 * 86400000) throw Error('Cache giọng đã cũ.');
-    audio = {file, duration: await duration(file, config), engine: 'edge-node'};
+    if (receipt.key !== key || receipt.voice !== VOICE || !validEngine(receipt.engine) || bytes.length > 4 * 1024 * 1024 || hash(bytes) !== receipt.sha256 || Date.now() - receipt.at > 14 * 86400000) throw Error('Cache giọng đã cũ.');
+    audio = {file, duration: await duration(file, config), engine: receipt.engine, voiceProfile: receipt.voiceProfile || VOICE};
   } catch {}
   if (!audio) {
     try {
       audio = await synthImpl(plan, dir, config);
-      if (audio.engine !== 'edge-node' || !Number.isFinite(audio.duration) || audio.duration <= 0 || audio.duration > 149) throw Error('Giọng chưa đạt QA.');
+      if (!validEngine(audio.engine) || !Number.isFinite(audio.duration) || audio.duration <= 0 || audio.duration > 149) throw Error('Giọng chưa đạt QA.');
     } catch (error) {
       if (config.renderSignal?.aborted) throw error;
       const permanent=/CAPTION_BOUNDARY_INVALID|is not a function|Cannot find module|MODULE_NOT_FOUND|TypeError|ReferenceError/i.test(String(error.message));
@@ -61,7 +116,7 @@ async function prepare(plan, dir, config = {}, synthImpl = synth) {
     }
     try {
       const bytes = fs.readFileSync(audio.file);
-      if (bytes.length > 3 * 1024 * 1024) throw Error('Audio quá lớn.');
+      if (bytes.length > 4 * 1024 * 1024) throw Error('Audio quá lớn.');
       fs.mkdirSync(cache, {recursive: true});
       const tmp = file + '.tmp-' + process.pid;
       fs.writeFileSync(tmp, bytes); fs.renameSync(tmp, file);
@@ -70,7 +125,7 @@ async function prepare(plan, dir, config = {}, synthImpl = synth) {
         if (markers.length > 300000) throw Error('Mốc chữ quá lớn.');
         fs.writeFileSync(file + '.json', markers);
       } catch { fs.rmSync(file + '.json', {force: true}); }
-      fs.writeFileSync(meta, JSON.stringify({key, voice: VOICE, engine: 'edge-node', sha256: hash(bytes), at: Date.now()}));
+      fs.writeFileSync(meta, JSON.stringify({key, voice: VOICE, engine: audio.engine, voiceProfile: audio.voiceProfile || VOICE, sha256: hash(bytes), at: Date.now()}));
       const entries = fs.readdirSync(cache).filter(name => /^[a-f0-9]{64}\.mp3\.meta\.json$/.test(name))
         .map(name => ({name, at: fs.statSync(path.join(cache, name)).mtimeMs})).sort((a, b) => b.at - a.at);
       for (const entry of entries.slice(64)) for (const suffix of ['', '.json', '.meta.json']) fs.rmSync(path.join(cache, entry.name.replace(/\.meta\.json$/, '') + suffix), {force: true});
@@ -78,7 +133,7 @@ async function prepare(plan, dir, config = {}, synthImpl = synth) {
   }
   let timings = captions.read(audio.file, plan.text, audio.duration), timingMode = 'word-boundaries';
   if (!timings.length) { if(config.requireBoundaryTimings)throw Error('VOICE_WAIT: Chưa có mốc phụ đề khớp giọng đọc từ dịch vụ.');timings = captions.estimate(plan.text, 0, audio.duration); timingMode = 'estimated-continuous'; }
-  return {...audio, timings, timingMode, voiceProfile: VOICE, narrationHash: hash(JSON.stringify(plan)), duration: Math.max(8, Math.ceil(audio.duration + .7))};
+  return {...audio, timings, timingMode, voiceProfile: audio.voiceProfile || VOICE, narrationHash: hash(JSON.stringify(plan)), duration: Math.max(8, Math.ceil(audio.duration + .7))};
 }
 async function child(specPath, file) {
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
@@ -118,4 +173,4 @@ if (require.main === module) {
     console.error('Edge TTS chưa tạo được giọng Hoài My: ' + String(error.message || error).replace(/https?:\/\/\S+/g, '[endpoint]').slice(0, 350)); process.exit(1);
   });
 }
-module.exports = {available, prepare, synth, duration, validate, runtimeDir, VOICE};
+module.exports = {available, prepare, synth, duration, validate, runtimeDir, voiceSignature, vieneuReady, findCustomVoice, VOICE};

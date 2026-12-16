@@ -47,6 +47,14 @@ test('queue heads match the original across statuses, lanes, priorities, ties an
         assert.notEqual(db.prepare(mod.unfinishedStoryHeadQuery('editorial')).get()?.id,'urgent');
         db.prepare("DELETE FROM records WHERE kind='story'").run();
         for(const lane of ['gold','product','editorial',undefined])assert.equal(db.prepare(mod.unfinishedStoryHeadQuery(lane)).get(),undefined);
+        // A published product story with a parked publishing-outbox (e.g. IG 401 attention)
+        // must not freeze subsequent product stories!
+        add.run('prod-stuck',JSON.stringify({status:'published',kind:'product'}),1,1);
+        job.run('p-stuck','prod-stuck','queued');
+        add.run('prod-next',JSON.stringify({status:'working',kind:'product'}),2,2);
+        assert.equal(db.prepare(mod.unfinishedStoryHeadQuery('product')).get()?.id,'prod-stuck');
+        db.prepare("INSERT INTO records(kind,id,data,created_at,updated_at) VALUES('publishing-outbox','ob-1',?,1,1)").run(JSON.stringify({storyId:'prod-stuck',platform:'instagram',state:{phase:'attention',reason:'401'}}));
+        assert.equal(db.prepare(mod.unfinishedStoryHeadQuery('product')).get()?.id,'prod-next');
     } finally {db.close();}
 });
 
