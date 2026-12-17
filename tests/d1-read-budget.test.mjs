@@ -14,7 +14,7 @@ before(async()=>{
  const DB={prepare(sql){let args=[];const stmt={bind(...v){args=v;return stmt;},async first(){const row=db.prepare(sql).get(...args)||null;calls.push({sql,args,rows:row?1:0});return row;},async all(){const results=db.prepare(sql).all(...args);calls.push({sql,args,rows:results.length});return{results};},async run(){return{meta:{changes:Number(db.prepare(sql).run(...args).changes)}};}};return stmt;}};
  globalThis.__BUDGET_ENV={DB};
  const {build}=createRequire(fs.realpathSync('node_modules/wrangler/package.json'))('esbuild');
- await build({stdin:{contents:"export {handle} from './lib/kbl/api';export {default as PricePage} from './app/bang-gia/page';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',external:['web-push'],outfile:'.sites-runtime/d1-budget-tests.mjs',plugins:[{name:'env',setup(b){b.onResolve({filter:/components\/public-data$/},()=>({path:'public-data',namespace:'stub'}));b.onLoad({filter:/.*/,namespace:'stub'},()=>({contents:'export default function PublicData(){return null;}'}));b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:'export const env=globalThis.__BUDGET_ENV;'}));}}]});
+ await build({stdin:{contents:"export {handle} from './lib/kbl/api';export {default as PricePage} from './app/bang-gia/page';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',loader:{'.css':'empty'},external:['web-push'],outfile:'.sites-runtime/d1-budget-tests.mjs',plugins:[{name:'env',setup(b){b.onResolve({filter:/components\/public-data$/},()=>({path:'public-data',namespace:'stub'}));b.onLoad({filter:/.*/,namespace:'stub'},()=>({contents:'export default function PublicData(){return null;}'}));b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:'export const env=globalThis.__BUDGET_ENV;'}));}}]});
  ({handle,PricePage}=await import(pathToFileURL(path.resolve('.sites-runtime/d1-budget-tests.mjs'))+'?'+Date.now()));
 });
 beforeEach(()=>{db.exec('DELETE FROM records');calls.length=0;});
@@ -50,6 +50,6 @@ test('server price-page render never loads the catalog, articles or customer goa
  for(let i=0;i<500;i++)seed('product',String(i),{published:true,available:true});
  seed('article','fixture',{headline:'not needed'});seed('customer-gold-goal','private-fixture',{title:'never public'});
  seed('price','pos-9999',{code:'9999',buy:12000000,sell:12300000,unit:'đồng/chỉ',capturedAt:Date.now()});
- const page=await PricePage();assert.equal(page.props.kind,'prices');assert.equal(page.props.initialData.prices[0].sell,12300000);
- assert.ok(!calls.some(c=>c.args.some(arg=>['product','article','customer-gold-goal'].includes(arg))));assert.ok(!JSON.stringify(page.props.initialData).includes('never public'));
+ const page=await PricePage(),view=page.props.children.find(child=>child?.props?.kind==='prices');assert.ok(view);assert.equal(view.props.initialData.prices[0].sell,12300000);
+ assert.ok(!calls.some(c=>c.args.some(arg=>['product','article','customer-gold-goal'].includes(arg))));assert.ok(!JSON.stringify(view.props.initialData).includes('never public'));
 });

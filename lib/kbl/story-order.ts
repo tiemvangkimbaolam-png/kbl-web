@@ -8,7 +8,7 @@ const prioritySQL = "CASE WHEN json_extract(s.data,'$.newsMode')='market-impact'
 export function unfinishedStoryHeadQuery(lane?: Lane) {
     // A published product/guide story whose social outbox is parked in attention/manual/expired
     // keeps its outbox for reconciliation, but must not freeze all subsequent days/products.
-    const notParkedOutbox = " AND NOT EXISTS(SELECT 1 FROM records ob WHERE ob.kind='publishing-outbox' AND json_extract(ob.data,'$.storyId')=s.id AND json_extract(ob.data,'$.state.phase') IN ('attention','manual','expired'))";
+    const notParkedOutbox = " AND NOT EXISTS(SELECT 1 FROM records ob WHERE ob.kind='publishing-outbox' AND CAST(json_extract(ob.data,'$.storyId') AS TEXT)=s.id AND json_extract(ob.data,'$.state.phase') IN ('attention','manual','expired'))";
     if (lane === 'guide') {
         const columns = `s.id,2 AS priority,s.created_at`;
         return `SELECT id FROM (

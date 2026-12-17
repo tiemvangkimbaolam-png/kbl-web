@@ -1,7 +1,23 @@
 import {CADENCE_POLICY,productDue} from './publication-schedule.mjs';
 import {sql,get,list,settings,sha} from './store';import {publicationPlan} from './publication-plan';import {productsOf} from './social-caption.mjs';
 import {PRODUCT_BATCH_POLICY,productBatchLabel} from './product-batch.mjs';
-const candidateQuery="SELECT id,data FROM records p WHERE kind='product' AND NOT EXISTS(SELECT 1 FROM records u WHERE u.kind='product-used' AND u.id=p.id) AND NOT EXISTS(SELECT 1 FROM records e WHERE e.kind='product-edition' AND (json_extract(e.data,'$.productId')=p.id OR EXISTS(SELECT 1 FROM json_each(json_extract(e.data,'$.productIds')) j WHERE j.value=p.id))) AND NOT EXISTS(SELECT 1 FROM records h WHERE h.kind='product-photo-hold' AND h.id=p.id||':'||json_extract(p.data,'$.imageIds[0]')) AND EXISTS(SELECT 1 FROM assets a WHERE a.id=json_extract(p.data,'$.imageIds[0]') AND a.purpose='product' AND a.deleted_at IS NULL AND a.mime LIKE 'image/%') ORDER BY created_at,id";
+// Build the historical SKU set once, rather than rescanning every edition for
+// every product. TEXT affinity matches the previous comparison to records.id;
+// omit NULLs so a legacy/mixed edition cannot exclude the entire catalog.
+// json_each.value compares without TEXT coercion: only its text values can
+// equal records.id. Retain that distinction for malformed legacy arrays.
+export const candidateQuery=`SELECT id,data FROM records p WHERE kind='product'
+ AND NOT EXISTS(SELECT 1 FROM records u WHERE u.kind='product-used' AND u.id=p.id)
+ AND p.id NOT IN (
+  SELECT CAST(json_extract(e.data,'$.productId') AS TEXT) FROM records e
+   WHERE e.kind='product-edition' AND json_extract(e.data,'$.productId') IS NOT NULL
+  UNION
+  SELECT j.value FROM records e,json_each(json_extract(e.data,'$.productIds')) j
+   WHERE e.kind='product-edition' AND typeof(j.value)='text'
+ )
+ AND NOT EXISTS(SELECT 1 FROM records h WHERE h.kind='product-photo-hold' AND h.id=p.id||':'||json_extract(p.data,'$.imageIds[0]'))
+ AND EXISTS(SELECT 1 FROM assets a WHERE a.id=json_extract(p.data,'$.imageIds[0]') AND a.purpose='product' AND a.deleted_at IS NULL AND a.mime LIKE 'image/%')
+ ORDER BY created_at,id`;
 async function candidates(){const rows=(await sql().prepare(candidateQuery).all<any>()).results.map(x=>({...JSON.parse(x.data),id:x.id}));return rows.filter((p:any)=>p.source==='pos'&&p.published&&p.available&&!p.posMissing&&p.price>0&&p.weight>0&&p.sku&&p.name&&p.purity&&p.imageIds?.length>=1).filter((p:any,i:number,all:any[])=>all.findIndex(r=>r.imageIds[0]===p.imageIds[0])===i);}
 export async function productPublicationStatus(at=Date.now()){
  const limit=(await settings()).publicationCadence===CADENCE_POLICY?1:3;
