@@ -10,8 +10,9 @@ export const metadata=pageSEO(
 export default async function Home(){
   const data=await publicCatalog();
   const faqs=buildGeoFaqs(data.prices||[]);
+  const homeInitial={...data,articles:[]};
   return <>
-    <Storefront reference initialData={data} geoFaqs={faqs}/>
+    <Storefront reference initialData={homeInitial} geoFaqs={faqs}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLD(storeLD(data.company))}}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLD(faqLD(faqs))}}/>
   </>;

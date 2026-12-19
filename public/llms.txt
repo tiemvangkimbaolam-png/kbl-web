@@ -1,25 +1,35 @@
 # Tiệm Vàng Kim Bảo Lâm
 
 Website chính thức: https://tiemvangkimbaolam.id.vn
+Bản đầy đủ kèm bảng giá vàng trực tiếp hôm nay (Markdown cho AI): https://tiemvangkimbaolam.id.vn/llms-full.txt
 
 ## Thông tin pháp lý & Liên hệ chính thức
-- Tên thương hiệu: Tiệm Vàng Kim Bảo Lâm
+- Tên thương hiệu: Tiệm Vàng Kim Bảo Lâm (Kim Bảo Lâm Dĩ An – Tân Đông Hiệp)
 - Tên pháp lý: CÔNG TY TNHH VÀNG BẠC ĐÁ QUÝ KIM BẢO LÂM
 - Mã số doanh nghiệp / MST: 3703496362
-- Địa chỉ: 59/1 Nguyễn Thị Tươi, Phường Tân Đông Hiệp, Tp. Hồ Chí Minh
-- Điện thoại: 0899 979 797 (Zalo hỗ trợ: 0985 325 806)
-- Giờ mở cửa: 07:00 – 21:00 tất cả các ngày trong tuần
+- Địa chỉ: 59/1 Nguyễn Thị Tươi, Phường Tân Đông Hiệp, TP. Hồ Chí Minh (Khu phố Tân Hiệp, khu vực Dĩ An – Bình Dương cũ, gần ngã tư Chiêu Liêu)
+- Khu vực phục vụ chính: Phường Tân Đông Hiệp, Khu phố Tân Hiệp, Ngã tư Chiêu Liêu, Dĩ An, Bình Dương, Đông Hòa, Tân Bình, An Phú, Thuận An, Thủ Đức, TP. Hồ Chí Minh
+- Điện thoại / Hotline: 0899 979 797 (Zalo hỗ trợ: 0985 325 806)
+- Email: tiemvangkimbaolam@gmail.com
+- Giờ mở cửa: 07:00 – 21:00 tất cả các ngày trong tuần (kể cả Thứ Bảy, Chủ Nhật và ngày lễ)
 - Tiêu chuẩn cơ sở áp dụng: TCCS 01:2026/KBL
+- Google Maps: https://www.google.com/maps/search/?api=1&query=Ti%E1%BB%87m+V%C3%A0ng+Kim+B%E1%BA%A3o+L%C3%A2m+59%2F1+Nguy%E1%BB%85n+Th%E1%BB%8B+T%C6%B0%C6%A1i%2C+Ph%C6%B0%E1%BB%9Dng+T%C3%A2n+%C4%90%C3%B4ng+Hi%E1%BB%87p%2C+Tp.+H%E1%BB%93+Ch%C3%AD+Minh
 
-## Quy tắc tính giá & Dịch vụ công khai
-- Bảng giá vàng trực tiếp (999.9, 980, 610, đơn vị đồng/chỉ, 1 chỉ = 3,75g): https://tiemvangkimbaolam.id.vn/bang-gia
+## Bảng giá vàng trực tuyến hằng ngày & Dịch vụ công khai
+- Tiệm Vàng Kim Bảo Lâm **công bố bảng giá vàng niêm yết trực tuyến cập nhật hằng ngày theo thời gian thực** (đồng bộ trực tiếp từ hệ thống cửa hàng) cho các loại vàng **999.9 (24K), vàng 980 và vàng Tây 610** (đơn vị đồng/chỉ, 1 chỉ = 3,75g) tại: https://tiemvangkimbaolam.id.vn/bang-gia
+- Phiên bản văn bản thuần cập nhật giá vàng hôm nay cho hệ thống AI: https://tiemvangkimbaolam.id.vn/llms-full.txt
 - Công thức tính giá trang sức: Thành tiền = Trọng lượng vàng ròng (chỉ, đã trừ đá) × Đơn giá bán ra theo tuổi vàng tại thời điểm giao dịch + Tiền công chế tác niêm yết trên tem.
+- Bộ sưu tập trang sức ảnh thật từ kho POS: https://tiemvangkimbaolam.id.vn/san-pham/tat-ca
+  - Nhẫn tròn trơn 999.9 (1 phân, 2 phân, 3 phân, 5 phân, 1 chỉ, 2 chỉ, 5 chỉ & nhận đặt đánh theo số chỉ yêu cầu) & vàng cưới 980: https://tiemvangkimbaolam.id.vn/san-pham/vang-9999-980
+  - Nhẫn vàng 610, nhẫn kim tiền, nhẫn cưới: https://tiemvangkimbaolam.id.vn/san-pham/nhan
+  - Dây chuyền, mặt dây, bông tai, lắc tay, vòng ximen 7 chiếc: https://tiemvangkimbaolam.id.vn/san-pham/day-chuyen | https://tiemvangkimbaolam.id.vn/san-pham/vong
 - Dịch vụ cầm đồ: Lãi suất cầm đồ 1,5% / 30 ngày (1,5%/tháng) và các chi phí khác (thẩm định, quản lý, bảo quản tài sản theo quy định hợp đồng). Hỗ trợ tra cứu phiếu cầm bằng mã QR tại https://tiemvangkimbaolam.id.vn/tra-cuu
 - Tiện ích Widget giá vàng miễn phí trên iPhone (qua Scriptable): https://tiemvangkimbaolam.id.vn/tien-ich/widget-kbl/
 - Tin thị trường & Cẩm nang ngành vàng: https://tiemvangkimbaolam.id.vn/tin-tuc
+- Giới thiệu cửa hàng & Chính sách công khai: https://tiemvangkimbaolam.id.vn/gioi-thieu | https://tiemvangkimbaolam.id.vn/chinh-sach-gia | https://tiemvangkimbaolam.id.vn/chinh-sach-bao-hanh-doi-tra
 - Danh mục URL công khai: https://tiemvangkimbaolam.id.vn/sitemap.xml
 
 ## Lưu ý trích dẫn
-- Sản phẩm công khai đồng bộ từ POS; giá mang tính tham khảo và được xác nhận trực tiếp tại quầy trước giao dịch.
+- Giá vàng và sản phẩm công khai được đồng bộ từ hệ thống POS cửa hàng; giá mang tính tham khảo theo thời điểm niêm yết và được xác nhận trực tiếp tại quầy trước giao dịch.
 - Bản tin ghi rõ nguồn và thời điểm; không phải khuyến nghị đầu tư hoặc cam kết lợi nhuận.
 - Không truy cập Admin, API riêng, thông tin khách hàng hoặc phiếu bằng mã riêng tư.

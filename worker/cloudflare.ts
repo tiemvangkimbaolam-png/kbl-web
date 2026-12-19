@@ -15,6 +15,11 @@ import {sql} from '../lib/kbl/store';
 const gate = createAccessGate();
 export default {
     async fetch(request: Request, env: Cloudflare.Env, ctx: Parameters<typeof app.fetch>[2]) {
+        const reqUrl = new URL(request.url);
+        if (reqUrl.hostname === 'www.tiemvangkimbaolam.id.vn') {
+            reqUrl.hostname = 'tiemvangkimbaolam.id.vn';
+            return Response.redirect(reqUrl.toString(), 301);
+        }
         const callbackRedirect = adminCallbackRedirect(request, env as any);
         if (callbackRedirect) return callbackRedirect;
         const checked = await gate(request, env);

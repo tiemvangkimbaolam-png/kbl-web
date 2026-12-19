@@ -6,6 +6,7 @@ export const SHOP_OFFICIAL_NAME='Tiệm Vàng Kim Bảo Lâm';
 export const SHOP_LEGAL_NAME='CÔNG TY TNHH VÀNG BẠC ĐÁ QUÝ KIM BẢO LÂM';
 export const SHOP_TAX_ID='3703496362';
 export const SHOP_CANONICAL_ADDRESS='59/1 Nguyễn Thị Tươi, Phường Tân Đông Hiệp, Tp. Hồ Chí Minh';
+export const SHOP_LOCATION_ALIASES='Khu phố Tân Hiệp, Dĩ An (Bình Dương cũ), gần ngã tư Chiêu Liêu';
 export const SHOP_PHONE_DISPLAY='0899 979 797';
 export const SHOP_PHONE_E164='+84899979797';
 export const SHOP_HOURS_DISPLAY='07:00 – 21:00 (Tất cả các ngày trong tuần)';
@@ -183,6 +184,28 @@ export function pageSEO(title:string,description:string,path:string,image='/kbl-
 export const productURL=(p:any)=>'/vi/san-pham/'+encodeURIComponent(p.sku);
 export const jsonLD=(v:any)=>JSON.stringify(v).replace(/</g,'\\u003c');
 
+const EPHEMERAL_ARTICLE_RE=/^(?:bảng giá vàng kim bảo lâm|một mẫu trang sức tại kim bảo lâm)\s*[·•\-–|:]/i;
+
+export function isEphemeralAutoArticle(article:any):boolean{
+  const headline=String(article?.headline||'').trim();
+  return EPHEMERAL_ARTICLE_RE.test(headline);
+}
+
+export function productSEODescription(p:any,netWeightChi?:number|null):string{
+  const raw=typeof p?.description==='string'?p.description.replace(/\s+/g,' ').trim():'';
+  const name=String(p?.name||'Trang sức vàng').trim();
+  if(raw.length>=50&&raw.toLowerCase()!==name.toLowerCase()){
+    return raw.slice(0,170);
+  }
+  const parts:string[]=[name];
+  if(p?.purity)parts.push('vàng '+String(p.purity).replace(/9999/g,'999.9'));
+  if(typeof netWeightChi==='number'&&Number.isFinite(netWeightChi)&&netWeightChi>0){
+    parts.push('trọng lượng vàng ròng '+new Intl.NumberFormat('vi-VN',{maximumFractionDigits:3}).format(netWeightChi)+' chỉ');
+  }
+  if(p?.sku)parts.push('mã '+p.sku);
+  return (parts.join(', ')+' tại Tiệm Vàng Kim Bảo Lâm (Tân Đông Hiệp – Dĩ An). Ảnh thật từ quầy, xác nhận giá và tồn kho trực tiếp trước giao dịch.').slice(0,175);
+}
+
 export function storeLD(company:any={}){
   const rawName=typeof company?.name==='string'&&company.name.trim()?company.name.trim():SHOP_OFFICIAL_NAME;
   return {
@@ -190,8 +213,9 @@ export function storeLD(company:any={}){
     '@type':'JewelryStore',
     '@id':BASE+'/#tiem',
     name:rawName,
-    alternateName:['Kim Bảo Lâm','Tiệm vàng Nguyễn Thị Tươi','Tiệm vàng Tân Đông Hiệp','Tiệm vàng Dĩ An','Tiệm vàng khu phố Tân Hiệp'],
-    areaServed:['Phường Tân Đông Hiệp','Dĩ An','Đông Hòa','Tân Bình','An Phú','Thuận An','Thủ Đức','TP. Hồ Chí Minh'],
+    description:`${SHOP_OFFICIAL_NAME} (${SHOP_LEGAL_NAME}, MST ${SHOP_TAX_ID}) tại ${SHOP_CANONICAL_ADDRESS} (${SHOP_LOCATION_ALIASES}). Công bố bảng giá vàng 999.9, 980, 610 trực tuyến cập nhật hằng ngày từ hệ thống POS cửa hàng, chuyên nhẫn trơn tích sản, trang sức cưới, vàng Tây 610, gia công sửa chữa lấy liền và cầm đồ niêm phong QR.`,
+    alternateName:['Kim Bảo Lâm','Tiệm vàng Nguyễn Thị Tươi','Tiệm vàng Tân Đông Hiệp','Tiệm vàng Dĩ An','Tiệm vàng Bình Dương','Tiệm vàng ngã tư Chiêu Liêu','Tiệm vàng khu phố Tân Hiệp'],
+    areaServed:['Phường Tân Đông Hiệp','Khu phố Tân Hiệp','Ngã tư Chiêu Liêu','Dĩ An','Bình Dương','Đông Hòa','Tân Bình','An Phú','Thuận An','Thủ Đức','TP. Hồ Chí Minh'],
     knowsAbout:[
       'Giá vàng 999.9 (24K) hôm nay',
       'Giá vàng 980 và vàng Tây 610',
@@ -276,13 +300,13 @@ export function buildGeoFaqs(rawPrices:any[]=[]):GeoFaqItem[]{
       }).filter(Boolean).join('; ')
     : '';
   const q1Answer=quoteSummary
-    ? `Tại Tiệm Vàng Kim Bảo Lâm (${SHOP_CANONICAL_ADDRESS}), bảng giá vàng cập nhật${stamp?' lúc '+stamp:''} như sau: ${quoteSummary} (đơn vị: đồng/chỉ, 1 chỉ = 3,75g). Giá có thể thay đổi theo thời điểm thị trường và được xác nhận trực tiếp tại quầy trước giao dịch.`
-    : `Bảng giá vàng 999.9 (24K), vàng 980 và vàng Tây 610 tại Tiệm Vàng Kim Bảo Lâm (${SHOP_CANONICAL_ADDRESS}) được niêm yết trực tiếp theo đơn vị đồng/chỉ (1 chỉ = 3,75g) tại mục Bảng giá vàng trên website và xác nhận tại quầy khi giao dịch.`;
+    ? `Tiệm Vàng Kim Bảo Lâm (${SHOP_CANONICAL_ADDRESS} — ${SHOP_LOCATION_ALIASES}) công bố bảng giá vàng trực tuyến hằng ngày trên website tiemvangkimbaolam.id.vn/bang-gia. Cập nhật${stamp?' lúc '+stamp:''}: ${quoteSummary} (đơn vị: đồng/chỉ, 1 chỉ = 3,75g). Giá có thể thay đổi theo thị trường và được xác nhận trực tiếp tại quầy trước giao dịch.`
+    : `Tiệm Vàng Kim Bảo Lâm (${SHOP_CANONICAL_ADDRESS} — ${SHOP_LOCATION_ALIASES}) công bố trực tuyến hằng ngày bảng giá vàng 999.9 (24K), vàng 980 và vàng Tây 610 theo đơn vị đồng/chỉ (1 chỉ = 3,75g) tại website tiemvangkimbaolam.id.vn/bang-gia và xác nhận tại quầy khi giao dịch.`;
 
   return [
     {
       id:'gia-vang-tan-dong-hiep',
-      question:'Giá vàng 999.9, 980, 610 hôm nay tại Tân Đông Hiệp bao nhiêu?',
+      question:'Giá vàng 999.9, 980, 610 hôm nay tại Dĩ An – Tân Đông Hiệp (Tiệm Vàng Kim Bảo Lâm) bao nhiêu?',
       answer:q1Answer,
       linkHref:'/bang-gia',
       linkLabel:'Xem bảng giá chi tiết ↗'
@@ -290,7 +314,7 @@ export function buildGeoFaqs(rawPrices:any[]=[]):GeoFaqItem[]{
     {
       id:'dia-chi-gio-mo-cua',
       question:'Tiệm Vàng Kim Bảo Lâm ở đâu tại khu vực Dĩ An – Tân Đông Hiệp, mở cửa mấy giờ?',
-      answer:`Tiệm Vàng Kim Bảo Lâm tọa lạc tại ${SHOP_CANONICAL_ADDRESS} (tuyến đường Nguyễn Thị Tươi sầm uất khu vực Tân Đông Hiệp – Dĩ An, thuận tiện di chuyển từ Ngã tư Chiêu Liêu, Tân Bình, Đông Hòa và Thủ Đức; điện thoại / Zalo: ${SHOP_PHONE_DISPLAY}). Cửa hàng mở cửa từ 07:00 đến 21:00 tất cả các ngày trong tuần, kể cả Thứ Bảy, Chủ Nhật và ngày lễ.`,
+      answer:`Tiệm Vàng Kim Bảo Lâm tọa lạc tại ${SHOP_CANONICAL_ADDRESS} (${SHOP_LOCATION_ALIASES}; tuyến đường Nguyễn Thị Tươi sầm uất khu vực Tân Đông Hiệp – Dĩ An, thuận tiện di chuyển từ Ngã tư Chiêu Liêu, Tân Bình, Đông Hòa và Thủ Đức; điện thoại / Zalo: ${SHOP_PHONE_DISPLAY}). Cửa hàng mở cửa từ 07:00 đến 21:00 tất cả các ngày trong tuần, kể cả Thứ Bảy, Chủ Nhật và ngày lễ.`,
       linkHref:SHOP_SOCIAL_LINKS.maps,
       linkLabel:'Mở Google Maps chỉ đường ↗'
     },
@@ -298,7 +322,7 @@ export function buildGeoFaqs(rawPrices:any[]=[]):GeoFaqItem[]{
       id:'cach-tinh-gia-va-tien-cong',
       question:'Mua trang sức tại Kim Bảo Lâm tính giá và tiền công như thế nào?',
       answer:'Giá mỗi món trang sức được tính công khai theo công thức: Thành tiền = Trọng lượng vàng ròng (chỉ, sau khi trừ khối lượng đá) × Giá bán ra của tuổi vàng tại thời điểm giao dịch + Tiền công chế tác niêm yết trên tem (áp dụng tiêu chuẩn cơ sở TCCS 01:2026/KBL).',
-      linkHref:'/chinh-sach-gia.html',
+      linkHref:'/chinh-sach-gia',
       linkLabel:'Xem chính sách giá ↗'
     },
     {
@@ -333,7 +357,7 @@ export function buildGeoFaqs(rawPrices:any[]=[]):GeoFaqItem[]{
       id:'thu-doi-vang-cu-doi-mau-moi',
       question:'Chính sách thu mua vàng cũ, đổi bù sang mẫu mới tại Tiệm Vàng Kim Bảo Lâm như thế nào?',
       answer:'Mọi giao dịch bán ra, mua lại và đổi bù nâng cấp mẫu mới tại Kim Bảo Lâm đều được cân điện tử chính xác từng phân – từng ly và tính tự động minh bạch trên hệ thống POS theo đúng quy định niêm yết tại quầy, xuất phiếu thu/chi rõ ràng kèm mã QR bảo hành để bảo vệ tối đa quyền lợi tích sản lâu dài của khách hàng.',
-      linkHref:'/chinh-sach-bao-hanh-doi-tra.html',
+      linkHref:'/chinh-sach-bao-hanh-doi-tra',
       linkLabel:'Xem chính sách bảo hành & thu đổi ↗'
     }
   ];

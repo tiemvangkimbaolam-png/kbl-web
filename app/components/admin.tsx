@@ -56,6 +56,9 @@ export default function AdminApp({ view, userName, signOut }: {
     catch (e: any) {
         if(sequence===loadSequence.current)setError(e.message);
     } }
+    useEffect(() => {
+        try { if (localStorage.getItem('kbl_ignore_traffic') === null) localStorage.setItem('kbl_ignore_traffic', '1'); } catch {}
+    }, []);
     useEffect(() => { load(); const t = setInterval(() => { if (!document.hidden) void load(); }, view==='luu-tru'?300000:60000); return () => { ++loadSequence.current; clearInterval(t); }; }, [view]);
     async function action(path: string, body: any, ok = 'Đã lưu.', method = 'POST') { setBusy(true); setMessage(''); try {
         const r = await api('admin/' + path, method, body);

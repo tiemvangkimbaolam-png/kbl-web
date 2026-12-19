@@ -1,11 +1,13 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { Eye, Share2, Search, PhoneCall, RefreshCw, ExternalLink, ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react';
+import { Eye, Share2, Search, PhoneCall, RefreshCw, ExternalLink, ChevronDown, ChevronUp, ShieldCheck, ShieldOff } from 'lucide-react';
 import { api } from './ui';
+import { IGNORE_TRAFFIC_KEY } from './traffic';
 
 type SeoRow = { id: string; day: string; event: string; source: string; count: number };
 
-const EVENT_META: Record<string, { label: string; kind: 'view' | 'action' }> = {
+const EVENT_META: Record<string, { label: string; kind: 'visit' | 'view' | 'action' }> = {
+  visit: { label: 'Khách thực duy nhất', kind: 'visit' },
   view: { label: 'Xem trang & bảng giá', kind: 'view' },
   product: { label: 'Xem chi tiết mẫu POS', kind: 'action' },
   zalo: { label: 'Bấm hỏi mẫu Zalo', kind: 'action' },
@@ -14,6 +16,7 @@ const EVENT_META: Record<string, { label: string; kind: 'view' | 'action' }> = {
   call: { label: 'Bấm gọi điện thoại', kind: 'action' },
   phone: { label: 'Bấm gọi điện thoại', kind: 'action' },
   consult: { label: 'Gửi câu hỏi tư vấn', kind: 'action' },
+  reserve: { label: 'Gửi yêu cầu giữ mẫu', kind: 'action' },
   order: { label: 'Gửi yêu cầu giữ mẫu', kind: 'action' }
 };
 
@@ -22,17 +25,24 @@ const SOURCE_LABELS: Record<string, string> = {
   internal: 'Điều hướng trong web',
   facebook: 'Facebook Page',
   google: 'Google Tìm kiếm',
+  bing: 'Bing Search',
+  yahoo: 'Yahoo Search',
+  duckduckgo: 'DuckDuckGo',
+  chatgpt: 'ChatGPT AI',
+  perplexity: 'Perplexity AI',
   youtube: 'YouTube Video',
   threads: 'Threads',
   instagram: 'Instagram',
   tiktok: 'TikTok',
   zalo: 'Zalo',
   telegram: 'Telegram',
-  referral: 'Website giới thiệu'
+  referral: 'Website giới thiệu',
+  campaign: 'Chiến dịch UTM'
 };
 
 const SOCIAL_SET = new Set(['facebook', 'youtube', 'threads', 'instagram', 'tiktok', 'telegram', 'zalo']);
 const SEARCH_SET = new Set(['google', 'bing', 'yahoo', 'duckduckgo', 'chatgpt', 'perplexity']);
+const OTHER_SET = new Set(['referral', 'campaign', 'internal']);
 
 function fmtDayVi(iso: string) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
@@ -49,8 +59,29 @@ export default function SEOAdmin() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [range, setRange] = useState<'7d' | 'today' | '30d'>('7d');
-  const [tableFilter, setTableFilter] = useState<'all' | 'action' | 'external'>('all');
+  const [tableFilter, setTableFilter] = useState<'all' | 'visit' | 'action' | 'external'>('all');
   const [showGuide, setShowGuide] = useState(false);
+  const [ignoreSelf, setIgnoreSelf] = useState(true);
+
+  useEffect(() => {
+    try {
+      const cur = localStorage.getItem(IGNORE_TRAFFIC_KEY);
+      if (cur === null) {
+        localStorage.setItem(IGNORE_TRAFFIC_KEY, '1');
+        setIgnoreSelf(true);
+      } else {
+        setIgnoreSelf(cur === '1');
+      }
+    } catch {}
+  }, []);
+
+  function toggleIgnoreSelf() {
+    const next = !ignoreSelf;
+    setIgnoreSelf(next);
+    try {
+      localStorage.setItem(IGNORE_TRAFFIC_KEY, next ? '1' : '0');
+    } catch {}
+  }
 
   async function load() {
     setLoading(true);
@@ -79,58 +110,80 @@ export default function SEOAdmin() {
   }, [rawRows, range]);
 
   const stats = useMemo(() => {
-    let views = 0, social = 0, search = 0, actions = 0, direct = 0;
-    const byDay = new Map<string, { total: number; ext: number }>();
+    let uniqueVisitors = 0;
+    let views = 0, social = 0, search = 0, actions = 0, direct = 0, other = 0;
+    const byDay = new Map<string, { total: number; ext: number; unique: number }>();
 
     for (const r of filteredByRange) {
       const n = Number(r.count) || 0;
       const ev = String(r.event || '').toLowerCase();
       const src = String(r.source || '').toLowerCase();
+      const cur = byDay.get(r.day) || { total: 0, ext: 0, unique: 0 };
+
+      // Keep unique visitor rows completely separate so they never double-count with pageviews
+      if (ev === 'visit') {
+        uniqueVisitors += n;
+        cur.unique += n;
+        byDay.set(r.day, cur);
+        continue;
+      }
+
       const isAction = (EVENT_META[ev]?.kind === 'action') || (ev !== 'view');
       if (isAction) actions += n; else views += n;
       if (SOCIAL_SET.has(src)) social += n;
       else if (SEARCH_SET.has(src)) search += n;
+      else if (OTHER_SET.has(src)) other += n;
       else direct += n;
 
-      const cur = byDay.get(r.day) || { total: 0, ext: 0 };
       cur.total += n;
       if (SOCIAL_SET.has(src) || SEARCH_SET.has(src)) cur.ext += n;
       byDay.set(r.day, cur);
     }
 
     const totalAll = views + actions;
-    const daySeries = [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-7);
+    const maxChartPoints = range === '30d' ? 30 : 7;
+    const daySeries = [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-maxChartPoints);
     const pct = (v: number) => totalAll > 0 ? Math.round((v / totalAll) * 100) : 0;
+    const socialShare = pct(social);
+    const searchShare = pct(search);
+    const otherShare = pct(other);
+    const directShare = totalAll > 0 ? Math.max(0, 100 - socialShare - searchShare - otherShare) : 0;
 
     return {
+      uniqueVisitors,
       views,
       social,
       search,
       actions,
       direct,
+      other,
       totalAll,
-      socialShare: pct(social),
-      searchShare: pct(search),
-      directShare: Math.max(0, 100 - pct(social) - pct(search)),
+      socialShare,
+      searchShare,
+      otherShare,
+      directShare,
       daySeries
     };
-  }, [filteredByRange]);
+  }, [filteredByRange, range]);
 
   const tableRows = useMemo(() => {
-    return filteredByRange.filter(r => {
-      const ev = String(r.event || '').toLowerCase();
-      const src = String(r.source || '').toLowerCase();
-      if (tableFilter === 'action') return (EVENT_META[ev]?.kind === 'action') || ev !== 'view';
-      if (tableFilter === 'external') return SOCIAL_SET.has(src) || SEARCH_SET.has(src);
-      return true;
-    });
+    return filteredByRange
+      .filter(r => {
+        const ev = String(r.event || '').toLowerCase();
+        const src = String(r.source || '').toLowerCase();
+        if (tableFilter === 'visit') return ev === 'visit';
+        if (tableFilter === 'action') return (EVENT_META[ev]?.kind === 'action') || (ev !== 'view' && ev !== 'visit');
+        if (tableFilter === 'external') return SOCIAL_SET.has(src) || SEARCH_SET.has(src);
+        return true;
+      })
+      .sort((a, b) => b.day.localeCompare(a.day) || (Number(b.count) || 0) - (Number(a.count) || 0));
   }, [filteredByRange, tableFilter]);
 
   const chartGeometry = useMemo(() => {
     const pts = stats.daySeries;
     if (!pts.length) return null;
     const items = pts.length === 1 ? [[pts[0][0], pts[0][1]], [pts[0][0], pts[0][1]]] as const : pts;
-    const maxVal = Math.max(10, ...items.map(([, v]) => v.total));
+    const maxVal = Math.max(10, ...items.map(([, v]) => Math.max(v.total, v.unique)));
     const x0 = 46, x1 = 684, yTop = 24, yBot = 156;
     const toCoord = (idx: number, val: number) => {
       const x = items.length === 1 ? (x0 + x1) / 2 : x0 + (idx / (items.length - 1)) * (x1 - x0);
@@ -149,22 +202,33 @@ export default function SEOAdmin() {
     };
     const totalCoords = items.map(([, v], i) => toCoord(i, v.total));
     const extCoords = items.map(([, v], i) => toCoord(i, v.ext));
+    const uniqueCoords = items.map(([, v], i) => toCoord(i, v.unique));
     const totalLine = smoothPath(totalCoords);
     const extLine = smoothPath(extCoords);
+    const uniqueLine = smoothPath(uniqueCoords);
+    // Thin X-axis labels cleanly when plotting 15–30 days so dates never collide
+    const step = items.length > 16 ? Math.ceil(items.length / 7) : items.length > 10 ? 2 : 1;
+    const labels = items
+      .map(([d], i) => ({ i, x: totalCoords[i][0], text: fmtShortDay(d) }))
+      .filter(({ i }) => i === 0 || i === items.length - 1 || i % step === 0);
+
     return {
       maxVal,
-      labels: items.map(([d], i) => ({ x: totalCoords[i][0], text: fmtShortDay(d) })),
+      labels,
       totalLine,
       totalArea: `${totalLine} L${totalCoords.at(-1)![0]},${yBot} L${totalCoords[0][0]},${yBot} Z`,
       extLine,
       extArea: `${extLine} L${extCoords.at(-1)![0]},${yBot} L${extCoords[0][0]},${yBot} Z`,
+      uniqueLine,
+      hasUnique: stats.uniqueVisitors > 0,
       lastDot: totalCoords.at(-1)!
     };
-  }, [stats.daySeries]);
+  }, [stats.daySeries, stats.uniqueVisitors]);
 
   const dDirect = stats.directShare;
   const dSocial = stats.socialShare;
   const dSearch = stats.searchShare;
+  const dOther = stats.otherShare;
 
   return (
     <div className="kbl-seo-suite">
@@ -186,6 +250,15 @@ export default function SEOAdmin() {
           ))}
         </div>
         <div className="kbl-toolbar-actions">
+          <button
+            type="button"
+            className="button secondary"
+            onClick={toggleIgnoreSelf}
+            title="Loại trừ trình duyệt của chủ tiệm/nhân viên để không làm lệch số khách thực"
+          >
+            {ignoreSelf ? <ShieldCheck size={15} /> : <ShieldOff size={15} />}
+            {ignoreSelf ? ' Đang không đếm máy này' : ' Đang tính máy này'}
+          </button>
           <button type="button" className="button secondary" onClick={load} disabled={loading}>
             <RefreshCw size={15} /> {loading ? 'Đang tải…' : 'Làm mới số liệu'}
           </button>
@@ -206,14 +279,22 @@ export default function SEOAdmin() {
       <div className="kbl-kpi-grid">
         <article className="kbl-kpi-card featured">
           <div className="kbl-kpi-head">
-            <span>TỔNG LƯỢT XEM TRANG</span>
+            <span>TỔNG LƯỢT XEM &amp; KHÁCH THỰC</span>
             <span className="kbl-kpi-icon"><Eye size={17} /></span>
           </div>
           <div className="kbl-kpi-num">
             <strong>{stats.views.toLocaleString('vi-VN')}</strong>
-            <span className="kbl-delta">{stats.totalAll.toLocaleString('vi-VN')} tổng sự kiện</span>
+            <span className="kbl-delta">
+              {stats.uniqueVisitors > 0
+                ? `${stats.uniqueVisitors.toLocaleString('vi-VN')} khách duy nhất`
+                : `${stats.totalAll.toLocaleString('vi-VN')} tổng sự kiện`}
+            </span>
           </div>
-          <p className="kbl-kpi-sub">Khách mở xem bảng giá, trang chủ &amp; danh mục trang sức</p>
+          <p className="kbl-kpi-sub">
+            {stats.uniqueVisitors > 0
+              ? 'Đã lọc bot, chống F5 trùng & tách riêng khách thực duy nhất theo ngày (giờ VN)'
+              : 'Khách mở xem bảng giá, trang chủ, danh mục & tra cứu (đã bật lọc bot từ hôm nay)'}
+          </p>
         </article>
 
         <article className="kbl-kpi-card">
@@ -225,7 +306,7 @@ export default function SEOAdmin() {
             <strong>{stats.social.toLocaleString('vi-VN')}</strong>
             <span className="kbl-delta">{stats.socialShare}% tỷ trọng</span>
           </div>
-          <p className="kbl-kpi-sub">Facebook · YouTube · Threads · Instagram · Zalo</p>
+          <p className="kbl-kpi-sub">Facebook · TikTok · YouTube · Threads · Instagram · Zalo</p>
         </article>
 
         <article className="kbl-kpi-card">
@@ -235,9 +316,9 @@ export default function SEOAdmin() {
           </div>
           <div className="kbl-kpi-num">
             <strong>{stats.search.toLocaleString('vi-VN')}</strong>
-            <span className="kbl-delta">Sitemap đã gửi</span>
+            <span className="kbl-delta">{stats.searchShare}% tỷ trọng</span>
           </div>
-          <p className="kbl-kpi-sub">Chuẩn Schema JewelryStore, FAQPage &amp; bảng giá HTML tĩnh</p>
+          <p className="kbl-kpi-sub">Google · Bing · ChatGPT · Perplexity · Schema &amp; SSR</p>
         </article>
 
         <article className="kbl-kpi-card">
@@ -249,7 +330,7 @@ export default function SEOAdmin() {
             <strong>{stats.actions.toLocaleString('vi-VN')}</strong>
             <span className="kbl-delta">Khách thực tế</span>
           </div>
-          <p className="kbl-kpi-sub">Bấm nhắn Zalo hỏi mẫu · Chỉ đường Maps · Xem chi tiết SP</p>
+          <p className="kbl-kpi-sub">Bấm nhắn Zalo hỏi mẫu · Gọi điện · Chỉ đường Maps · Giữ mẫu</p>
         </article>
       </div>
 
@@ -258,12 +339,13 @@ export default function SEOAdmin() {
         <section className="kbl-bento-card">
           <div className="kbl-bento-head">
             <div>
-              <h2>Xu hướng truy cập &amp; tìm kiếm theo ngày</h2>
-              <p>Đường cong ghi nhận thực tế trên máy chủ — không dùng cookie theo dõi cá nhân</p>
+              <h2>Xu hướng truy cập &amp; tìm kiếm ({range === '30d' ? '30 ngày' : range === 'today' ? 'Ngày mới nhất' : '7 ngày qua'})</h2>
+              <p>Ghi nhận thực tế theo giờ Việt Nam (UTC+7) — đã lọc bot &amp; không dùng cookie theo dõi</p>
             </div>
             <div className="kbl-chart-legend">
               <span><i style={{ background: '#831d27' }} />Tổng tương tác</span>
-              <span><i style={{ background: '#c99235' }} />Mạng xã hội &amp; Google</span>
+              {stats.uniqueVisitors > 0 && <span><i style={{ background: '#137547' }} />Khách duy nhất</span>}
+              <span><i style={{ background: '#c99235' }} />Mạng xã hội &amp; Google/AI</span>
             </div>
           </div>
 
@@ -298,6 +380,9 @@ export default function SEOAdmin() {
                 <path d={chartGeometry.totalLine} fill="none" stroke="#831d27" strokeWidth="3" strokeLinecap="round" />
                 <path d={chartGeometry.extArea} fill="url(#kblGoldArea)" />
                 <path d={chartGeometry.extLine} fill="none" stroke="#c99235" strokeWidth="2.5" strokeLinecap="round" />
+                {chartGeometry.hasUnique && (
+                  <path d={chartGeometry.uniqueLine} fill="none" stroke="#137547" strokeWidth="2.4" strokeDasharray="5 3" strokeLinecap="round" />
+                )}
                 <circle cx={chartGeometry.lastDot[0]} cy={chartGeometry.lastDot[1]} r="5.5" fill="#831d27" stroke="#fde6b0" strokeWidth="2.5" />
               </svg>
             </div>
@@ -310,7 +395,7 @@ export default function SEOAdmin() {
           <div className="kbl-bento-head">
             <div>
               <h2>Cơ cấu nguồn khách</h2>
-              <p>Phân bổ theo kênh giới thiệu</p>
+              <p>Phân bổ theo kênh giới thiệu (giữ nguồn theo phiên)</p>
             </div>
           </div>
           <div className="kbl-donut-layout">
@@ -321,6 +406,9 @@ export default function SEOAdmin() {
                   <circle cx="21" cy="21" r="15.915" fill="none" stroke="#831d27" strokeWidth="5.5" strokeDasharray={`${dDirect} ${100 - dDirect}`} strokeDashoffset="25" />
                   <circle cx="21" cy="21" r="15.915" fill="none" stroke="#c99235" strokeWidth="5.5" strokeDasharray={`${dSocial} ${100 - dSocial}`} strokeDashoffset={String(25 - dDirect)} />
                   <circle cx="21" cy="21" r="15.915" fill="none" stroke="#137547" strokeWidth="5.5" strokeDasharray={`${dSearch} ${100 - dSearch}`} strokeDashoffset={String(25 - dDirect - dSocial)} />
+                  {dOther > 0 && (
+                    <circle cx="21" cy="21" r="15.915" fill="none" stroke="#6c757d" strokeWidth="5.5" strokeDasharray={`${dOther} ${100 - dOther}`} strokeDashoffset={String(25 - dDirect - dSocial - dSearch)} />
+                  )}
                 </>
               )}
               <text x="21" y="20.5" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#24150e">{stats.totalAll}</text>
@@ -336,9 +424,15 @@ export default function SEOAdmin() {
                 <b>{dSocial}%</b>
               </div>
               <div className="kbl-donut-row">
-                <span><i style={{ background: '#137547' }} />Google Search</span>
+                <span><i style={{ background: '#137547' }} />Google &amp; AI</span>
                 <b>{dSearch}%</b>
               </div>
+              {stats.other > 0 && (
+                <div className="kbl-donut-row">
+                  <span><i style={{ background: '#6c757d' }} />Giới thiệu / Khác</span>
+                  <b>{dOther}%</b>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -350,11 +444,12 @@ export default function SEOAdmin() {
           <div className="kbl-bento-head">
             <div>
               <h2>Bảng chi tiết tương tác thực tế</h2>
-              <p>{data?.note || 'Ngày thống kê theo chuẩn UTC — không lưu IP, cookie hay số điện thoại khách.'}</p>
+              <p>{data?.note || 'Ngày thống kê theo giờ Việt Nam (UTC+7) — đã lọc bot và không lưu IP, cookie hay số điện thoại khách.'}</p>
             </div>
             <div className="kbl-seg-group">
               {([
                 ['all', 'Tất cả'],
+                ['visit', 'Khách duy nhất'],
                 ['action', 'Bấm liên hệ'],
                 ['external', 'Google & MXH']
               ] as const).map(([k, lb]) => (
@@ -375,17 +470,17 @@ export default function SEOAdmin() {
               <table className="kbl-lux-table">
                 <thead>
                   <tr>
-                    <th>Ngày UTC</th>
+                    <th>Ngày (VN)</th>
                     <th>Thao tác khách</th>
                     <th>Kênh dẫn nguồn</th>
                     <th className="num">Lượt ghi nhận</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {tableRows.slice(0, 40).map((r: SeoRow) => {
+                  {tableRows.slice(0, 60).map((r: SeoRow) => {
                     const evKey = String(r.event || '').toLowerCase();
                     const srcKey = String(r.source || '').toLowerCase();
-                    const meta = EVENT_META[evKey] || { label: r.event, kind: evKey === 'view' ? 'view' : 'action' };
+                    const meta = EVENT_META[evKey] || { label: r.event, kind: evKey === 'view' ? 'view' : evKey === 'visit' ? 'visit' : 'action' };
                     const srcLabel = SOURCE_LABELS[srcKey] || r.source;
                     return (
                       <tr key={r.id}>
@@ -398,7 +493,7 @@ export default function SEOAdmin() {
                         <td>
                           <span className="kbl-tag kbl-tag-src">{srcLabel}</span>
                         </td>
-                        <td className="num"><strong>{Number(r.count || 0).toLocaleString('vi-VN')} lượt</strong></td>
+                        <td className="num"><strong>{Number(r.count || 0).toLocaleString('vi-VN')} {meta.kind === 'visit' ? 'khách' : 'lượt'}</strong></td>
                       </tr>
                     );
                   })}
@@ -411,7 +506,7 @@ export default function SEOAdmin() {
 
           <div className="kbl-privacy-foot">
             <ShieldCheck size={15} />
-            <span>Tôn trọng Do Not Track · Đánh giá chất lượng truy cập thực tế qua lượt hỏi mẫu Zalo, gọi điện và khách ghé tiệm.</span>
+            <span>Đã bật lọc Bot/Crawler, tách Khách duy nhất/ngày &amp; tự động bỏ qua thiết bị đã đăng nhập Admin.</span>
           </div>
         </section>
 

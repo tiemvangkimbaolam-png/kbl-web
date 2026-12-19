@@ -108,7 +108,7 @@ export async function handle(req: Request): Promise<Response> {
         }
         if (path[0] === 'public') {
             if(path[1]==='fx'&&method==='GET')return response(await readVcbRate());
-            if(path[1]==='traffic'&&method==='POST'){await rate(req,'traffic',120);return response(await recordTraffic(await body(req,1500)));}
+            if(path[1]==='traffic'&&method==='POST'){await rate(req,'traffic',120);return response(await recordTraffic(await body(req,1500),req));}
             if(path[1]==='tv-design'&&method==='GET')return response(await publicRead('tv-design',readTVDesign));
             if(path[1]==='prices'&&method==='GET')return response(await publicPrices(u.searchParams.get('view')==='tv'));
             if(path[1]==='customer-plans')return await handleCustomerPlans(req,path.slice(2));
@@ -149,6 +149,7 @@ export async function handle(req: Request): Promise<Response> {
                 const oid = S.id();
                 await S.put('order', oid, { customer, items, total, status: 'new', currency: 'VND', priceCapturedAt: Date.now() });
                 await S.event('order-created', 'Có yêu cầu giữ mẫu mới.');
+                await recordTraffic({ event: 'reserve', path: '/gio-hang', source: 'direct' }, req).catch(() => {});
                 return response({ id: oid, total, status: 'new', message: 'Đã lưu yêu cầu giữ mẫu. Cửa hàng sẽ xác nhận giá, tồn kho và thanh toán.' }, 201);
             }
             if (method === 'POST' && path[1] === 'consult') {
