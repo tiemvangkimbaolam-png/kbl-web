@@ -1,0 +1,27 @@
+{
+  "id": "/tien-ich/widget-kbl/android.html",
+  "name": "Giá Vàng Kim Bảo Lâm",
+  "short_name": "Giá Vàng KBL",
+  "description": "Bảng giá vàng trực tiếp 999.9, 980, 610 của Tiệm Vàng Kim Bảo Lâm ngay trên màn hình chính Android.",
+  "lang": "vi",
+  "start_url": "/tien-ich/widget-kbl/android.html?source=pwa",
+  "scope": "/tien-ich/widget-kbl/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffefd",
+  "theme_color": "#9b4d2d",
+  "icons": [
+    {
+      "src": "/kbl-app-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/kbl-app-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ]
+}

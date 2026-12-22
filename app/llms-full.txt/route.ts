@@ -104,7 +104,7 @@ export async function GET() {
     `- Giới thiệu cửa hàng: ${BASE}/gioi-thieu`,
     `- Chính sách giá: ${BASE}/chinh-sach-gia`,
     `- Chính sách bảo hành & thu đổi: ${BASE}/chinh-sach-bao-hanh-doi-tra`,
-    `- Tiện ích Widget giá vàng iPhone miễn phí: ${BASE}/tien-ich/widget-kbl/`,
+    `- Tiện ích Widget giá vàng iPhone & Android miễn phí: ${BASE}/tien-ich/widget-kbl/ (bản trực tiếp Android: ${BASE}/tien-ich/widget-kbl/android.html)`,
     `- Sitemap công khai: ${BASE}/sitemap.xml`,
     '',
     '## 5. Câu hỏi thường gặp (FAQ)',

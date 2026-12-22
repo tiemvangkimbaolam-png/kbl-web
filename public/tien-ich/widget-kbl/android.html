@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#9b4d2d">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Widget giá vàng Android · Kim Bảo Lâm</title>
+  <meta name="description" content="Bảng giá vàng trực tiếp 999.9, 980, 610 của Tiệm Vàng Kim Bảo Lâm dành cho Widget màn hình chính Android.">
+  <link rel="icon" href="/kbl-logo.png">
+  <link rel="manifest" href="./android.webmanifest">
+  <link rel="stylesheet" href="./android-widget.css">
+  <script type="module" src="./android-widget.js"></script>
+</head>
+<body>
+  <article id="android-widget-card" class="android-card size-medium" aria-label="Bảng giá vàng Kim Bảo Lâm">
+    <header class="aw-head">
+      <a class="aw-brand-link" href="/#prices" target="_top" aria-label="Mở bảng giá vàng Kim Bảo Lâm">
+        <img class="aw-logo" src="./assets/kbl-logo.png" width="36" height="33" alt="">
+        <div class="aw-title">
+          <strong>KIM BẢO LÂM</strong>
+          <small>BẢNG GIÁ VÀNG</small>
+        </div>
+      </a>
+      <div class="aw-head-right">
+        <span class="aw-unit">đ/chỉ</span>
+        <button id="aw-refresh" class="aw-refresh" type="button" aria-label="Làm mới bảng giá" title="Làm mới bảng giá">↻</button>
+      </div>
+    </header>
+    <a id="aw-body" class="aw-body-link" href="/#prices" target="_top">
+      <p class="aw-empty">Đang đọc bảng giá cửa hàng…</p>
+    </a>
+    <footer class="aw-foot">
+      <span id="aw-freshness">Đang kết nối…</span>
+      <span id="aw-time">—</span>
+    </footer>
+    <div class="aw-foot-addr">59/1 Nguyễn Thị Tươi, Phường Tân Đông Hiệp, Tp. Hồ Chí Minh</div>
+  </article>
+
+  <div class="aw-pwa-actions">
+    <button id="aw-pwa-install" class="aw-cta" type="button" hidden>📲 Cài biểu tượng Giá Vàng ra màn hình Android</button>
+    <a class="aw-cta secondary" href="/#prices">Xem đầy đủ bảng giá &amp; trang sức ↗</a>
+    <a class="aw-cta secondary" href="./index.html?os=android">Xem hướng dẫn gắn Widget trực tiếp màn hình chính</a>
+    <p class="aw-pwa-hint">Mẹo Chrome Android: bấm dấu ⋮ góc trên phải → <strong>Thêm vào màn hình chính</strong> để mở giá vàng 1 chạm.</p>
+  </div>
+</body>
+</html>

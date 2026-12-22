@@ -8,6 +8,38 @@ let sequence = 0, pendingController = null;
 const scriptName = () => 'KBL Gia Vang Dong';
 const fileBase = () => 'KBL_Gia_Vang_Dong';
 const labels = { small: 'nhỏ', medium: 'vừa', large: 'lớn' };
+const androidSizeLabels = { small: 'nhỏ (2×2)', medium: 'vừa (4×2)', large: 'lớn (4×4)' };
+let platform = detectInitialPlatform();
+let deferredPwaPrompt = null;
+
+function detectInitialPlatform() {
+  try {
+    const search = String(location?.search || '');
+    const hash = String(location?.hash || '').toLowerCase();
+    const osParam = new URLSearchParams(search).get('os')?.toLowerCase();
+    if (osParam === 'android' || hash === '#android') return 'android';
+    if (osParam === 'iphone' || osParam === 'ios' || hash === '#iphone') return 'iphone';
+    if (/android/i.test(String(navigator?.userAgent || ''))) return 'android';
+  } catch {}
+  return 'iphone';
+}
+
+function androidWidgetUrl() {
+  const origin = (location?.origin && /^https?:/i.test(location.origin)) ? location.origin : 'https://tiemvangkimbaolam.id.vn';
+  return origin + '/tien-ich/widget-kbl/android.html?size=' + size;
+}
+
+function syncPlatformUI() {
+  const isAndroid = platform === 'android';
+  const ipCard = $('iphone-card'), anCard = $('android-card');
+  const ipGuide = $('iphone-guide'), anGuide = $('android-guide');
+  if (ipCard) ipCard.hidden = isAndroid;
+  if (anCard) anCard.hidden = !isAndroid;
+  if (ipGuide) ipGuide.hidden = isAndroid;
+  if (anGuide) anGuide.hidden = !isAndroid;
+  document.querySelectorAll('[data-platform]').forEach(el => el.setAttribute?.('aria-pressed', String(el.dataset?.platform === platform)));
+}
+
 function node(tag, text, className = '') { const el = document.createElement(tag); el.textContent = text; el.className = className; return el; }
 function render() {
   root.dataset.theme = theme; root.className = 'gold-widget ' + size;
@@ -23,15 +55,22 @@ function render() {
     for (const [label, value] of [['Mua vào', row.buy], ['Bán ra', row.sell]]) { const line = node('div', '', 'small-price-line'); line.append(node('small', label), node('strong', widgetMoney(value))); body.append(line); }
   } else {
     const head = node('div', '', 'widget-table-head'); ['Loại vàng', 'Mua vào', 'Bán ra'].forEach(label => head.append(node('span', label))); body.append(head);
-    const rows = KBL_WIDGET_FEATURED.flatMap(code => state.rows.filter(row => row.code === code));
+    const rows = size === 'large' ? state.rows : KBL_WIDGET_FEATURED.flatMap(code => state.rows.filter(row => row.code === code));
     for (const row of rows) { const line = node('div', '', 'widget-row'); ['Vàng ' + (row.code === '9999' ? '999.9' : row.code), widgetMoney(row.buy), widgetMoney(row.sell)].forEach(value => line.append(node('span', value))); body.append(line); }
   }
   $('widget-freshness').textContent = state.rows.length ? 'Giá tại tiệm KBL' : 'Chạm widget để mở website';
   $('widget-time').textContent = state.sourceAt ? widgetClock(state.sourceAt) : '—';
   $('selection-summary').textContent = 'Hồng đào vàng đồng' + ' · Cỡ ' + labels[size] + ' đang xem trước';
+  const anSummary = $('android-summary');
+  if (anSummary) anSummary.textContent = 'Hồng đào vàng đồng · Cỡ ' + androidSizeLabels[size] + ' cho màn hình chính Android';
+  const anUrlInput = $('android-widget-url');
+  if (anUrlInput) anUrlInput.value = androidWidgetUrl();
+  const anPreview = $('open-android-preview');
+  if (anPreview) anPreview.href = './android.html?size=' + size + '&view=app';
   $('download-widget').href = './' + fileBase() + '.js'; $('download-widget').download = fileBase() + '.js';
   $('view-code').href = './' + fileBase() + '.js'; $('script-name').textContent = scriptName();
   $('open-widget').href = 'scriptable:///run/' + encodeURIComponent(scriptName());
+  syncPlatformUI();
 }
 async function prepareInstall() {
   const button = $('copy-widget'); button.disabled = true;
@@ -62,6 +101,41 @@ document.querySelectorAll('[data-size]').forEach(button => button.addEventListen
   size = button.dataset.size;
   document.querySelectorAll('[data-size]').forEach(el => el.setAttribute('aria-pressed', String(el === button))); render();
 }));
+document.querySelectorAll('[data-platform]').forEach(button => button.addEventListener('click', () => {
+  platform = button.dataset.platform === 'android' ? 'android' : 'iphone';
+  syncPlatformUI();
+}));
+$('copy-android-url')?.addEventListener('click', () => {
+  const url = androidWidgetUrl();
+  const field = $('android-widget-url');
+  const status = $('android-status');
+  const fallbackSelect = () => {
+    if (field) { field.focus?.(); field.select?.(); field.setSelectionRange?.(0, url.length); }
+    if (status) status.textContent = 'Đã chọn sẵn đường dẫn ở ô trên. Nhấn giữ → Sao chép rồi dán vào ứng dụng AnyWidget.';
+  };
+  let req;
+  try {
+    if (!navigator.clipboard?.writeText) throw Error('Clipboard unavailable');
+    req = navigator.clipboard.writeText(url);
+  } catch (_) { fallbackSelect(); return; }
+  Promise.resolve(req).then(() => {
+    if (status) status.textContent = 'Đã sao chép link Widget Android (' + androidSizeLabels[size] + '). Mở AnyWidget → Thêm tiện ích → Dán link là xong!';
+  }).catch(fallbackSelect);
+});
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault?.();
+  deferredPwaPrompt = event;
+  const pwaBtn = $('install-android-pwa');
+  if (pwaBtn) pwaBtn.hidden = false;
+});
+$('install-android-pwa')?.addEventListener('click', async () => {
+  if (!deferredPwaPrompt) return;
+  deferredPwaPrompt.prompt();
+  try { await deferredPwaPrompt.userChoice; } catch {}
+  deferredPwaPrompt = null;
+  const pwaBtn = $('install-android-pwa');
+  if (pwaBtn) pwaBtn.hidden = true;
+});
 $('download-widget').addEventListener('click', () => {
   $('download-status').textContent = 'Tệp .js dành cho iCloud Drive → Scriptable. Nếu chia sẻ tệp báo lỗi UTI, dùng Sao chép mã widget và dán trong ứng dụng.';
 });

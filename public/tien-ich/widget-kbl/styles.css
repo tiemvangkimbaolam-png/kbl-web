@@ -21,3 +21,14 @@ body{background:#fffefd}h1,h2,.brand,.download-card h3{font-family:var(--font-si
 .gold-widget .widget-row{font-size:17px}.gold-widget .widget-table-head{font-size:12px}.gold-widget.small .small-price-line strong{font-size:17px}.shop-address{font-size:12px;line-height:1.7;max-width:460px;color:#9b4d2d}
 @media(max-width:360px){.gold-widget .widget-row{font-size:15px}}
 .site-footer>.shop-address{display:block!important;flex-basis:100%}
+.platform-switch{display:inline-flex;gap:4px;background:#f4e3d7;padding:5px;border-radius:99px;margin:24px 0 0;border:1px solid #e6cbb8}
+.platform-switch button{border:0;border-radius:99px;padding:10px 22px;background:transparent;font-size:14px;font-weight:650;color:#65717d;min-height:42px;transition:background .15s,color .15s}
+.platform-switch [aria-pressed="true"]{background:#fff;color:#93462a;box-shadow:0 3px 10px rgba(155,77,45,.12)}
+.android-url-box{margin-top:14px}
+.android-url-box label{display:block;font-size:12px;font-weight:600;color:#65717d;margin-bottom:6px}
+.android-url-box input{width:100%;padding:11px 12px;border:1px solid #dfbea8;border-radius:10px;background:#fffaf7;color:#102c43;font:600 13px/1.4 var(--font-site);user-select:all;-webkit-user-select:all}
+.android-alt-box{margin-top:16px;padding:14px 16px;border-radius:12px;background:#fff7f0;border:1px solid #efd5c3}
+.android-alt-box strong{display:block;font-size:13px;color:#8b4025;margin-bottom:5px}
+.android-alt-box p{margin:0 0 10px;font-size:12px;line-height:1.65;color:#5a6e7b}
+.android-alt-box .button{width:100%;margin-top:8px}
+@media(max-width:650px){.platform-switch{display:grid;grid-template-columns:1fr 1fr;width:100%}.platform-switch button{padding:10px 12px;font-size:14px}}

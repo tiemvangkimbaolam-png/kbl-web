@@ -334,10 +334,10 @@ export function buildGeoFaqs(rawPrices:any[]=[]):GeoFaqItem[]{
     },
     {
       id:'do-ni-nhan-va-cai-widget-iphone',
-      question:'Làm sao đo ni nhẫn chuẩn và cài Widget giá vàng Kim Bảo Lâm trên iPhone?',
-      answer:'Để đo ni nhẫn tại nhà, bạn đo đường kính lọt lòng chiếc nhẫn đang đeo vừa bằng milimét (ví dụ 15,6 mm tương ứng Ni 9) hoặc quấn mảnh giấy quanh gốc ngón tay chia cho 3,14. Để đưa bảng giá vàng Kim Bảo Lâm ra màn hình chính iPhone miễn phí, bạn mở trang Tiện ích Widget KBL, sao chép mã cài đặt vào ứng dụng Scriptable trong 3 bước.',
+      question:'Làm sao đo ni nhẫn chuẩn và cài Widget giá vàng Kim Bảo Lâm trên iPhone & Android?',
+      answer:'Để đo ni nhẫn tại nhà, bạn đo đường kính lọt lòng chiếc nhẫn đang đeo vừa bằng milimét (ví dụ 15,6 mm tương ứng Ni 9) hoặc quấn mảnh giấy quanh gốc ngón tay chia cho 3,14. Để đưa bảng giá vàng Kim Bảo Lâm ra màn hình chính miễn phí, mở trang Tiện ích Widget KBL: trên iPhone sao chép mã dán vào Scriptable; trên Android sao chép đường link bảng giá dán vào ứng dụng AnyWidget (miễn phí trên CH Play) hoặc thêm nhanh 1 chạm từ Chrome.',
       linkHref:'/tien-ich/widget-kbl/',
-      linkLabel:'Cài Widget giá vàng iPhone miễn phí ↗'
+      linkLabel:'Cài Widget giá vàng iPhone & Android miễn phí ↗'
     },
     {
       id:'nhan-tron-1-phan-2-phan-theo-yeu-cau',

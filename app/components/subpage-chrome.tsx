@@ -73,7 +73,7 @@ export function SubpageFooter() {
             <a href="/?thu-trang-suc=1">Thử trang sức online</a>
             <a href="/#guide">Đo size nhẫn</a>
             <a href="/tra-cuu">Tra cứu phiếu cầm</a>
-            <a href="/tien-ich/widget-kbl/">Widget giá vàng iPhone</a>
+            <a href="/tien-ich/widget-kbl/">Widget giá vàng iPhone &amp; Android</a>
             <a href="/thong-tin-doanh-nghiep.html">Thông tin doanh nghiệp</a>
           </nav>
 
