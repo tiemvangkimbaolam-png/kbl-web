@@ -13,70 +13,113 @@ html, body {
   margin: 0;
   padding: 0;
   width: 100%;
-  min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
 }
 body {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
+  display: block;
   background: #fffefd url('./assets/widget-peach.jpg') center/cover no-repeat;
+}
+body.bg-clear,
+body.bg-clear-dark {
+  background: transparent !important;
+  background-image: none !important;
 }
 body.standalone-view {
   min-height: 100dvh;
   padding: 14px;
-  justify-content: flex-start;
   background: #fff7f1;
 }
 .android-card {
   width: 100%;
-  min-height: 100dvh;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(10px, 3.6vw, 18px) clamp(12px, 4vw, 20px) clamp(9px, 3vw, 14px);
+  justify-content: flex-start;
+  padding: 10px 14px 10px 12px;
   background: #fffefd url('./assets/widget-peach.jpg') center/cover no-repeat;
   color: var(--ink);
 }
+body.bg-clear .android-card,
+body.bg-clear-dark .android-card {
+  background: transparent !important;
+  background-image: none !important;
+}
 body.standalone-view .android-card {
-  max-width: 440px;
+  max-width: 420px;
   margin: 12px auto 0;
-  min-height: auto;
-  border-radius: 24px;
+  border-radius: 22px;
   border: 1px solid #cc946e;
   box-shadow: 0 18px 36px rgba(128, 67, 28, 0.14);
-  padding: 18px 18px 14px;
+  padding: 16px 16px 14px;
 }
+
+/* Transparent light-text mode (like Samsung Weather/Clock over wallpaper) */
+body.bg-clear {
+  color: #ffffff;
+  --ink: #ffffff;
+  --muted: rgba(255, 255, 255, 0.88);
+  --copper: #ffe082;
+  --line: rgba(255, 255, 255, 0.24);
+}
+body.bg-clear .android-card {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9);
+}
+body.bg-clear .aw-title strong { color: #ffe082; }
+body.bg-clear .aw-title small { color: rgba(255, 255, 255, 0.9); }
+body.bg-clear .aw-small-grid { background: rgba(0, 0, 0, 0.18); border: 1px solid rgba(255, 255, 255, 0.22); }
+body.bg-clear .aw-row:first-of-type { background: rgba(0, 0, 0, 0.16); }
+
+/* Transparent dark-text mode (for bright wallpapers) */
+body.bg-clear-dark {
+  color: #0f293d;
+  --ink: #0f293d;
+  --muted: #334155;
+  --copper: #8c3718;
+  --line: rgba(15, 41, 61, 0.18);
+}
+body.bg-clear-dark .android-card {
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.92);
+}
+body.bg-clear-dark .aw-small-grid { background: rgba(255, 255, 255, 0.36); border: 1px solid rgba(155, 77, 45, 0.2); }
+body.bg-clear-dark .aw-row:first-of-type { background: rgba(255, 255, 255, 0.32); }
+
+/* Header reserves right corner for AnyWidget overlay refresh icon */
 .aw-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: clamp(6px, 2.5vw, 12px);
+  gap: 7px;
+  margin-bottom: 8px;
+  padding-right: 34px;
+}
+body.standalone-view .aw-head {
+  padding-right: 0;
 }
 .aw-brand-link {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   text-decoration: none;
   color: inherit;
   min-width: 0;
   flex: 1;
 }
 .aw-logo {
-  width: clamp(26px, 8vw, 38px);
-  height: clamp(24px, 7.4vw, 35px);
+  width: 24px;
+  height: 22px;
   object-fit: contain;
   flex-shrink: 0;
 }
-.aw-title {
-  min-width: 0;
-}
+.aw-title { min-width: 0; }
 .aw-title strong {
   display: block;
-  font-size: clamp(12px, 3.8vw, 16px);
+  font-size: clamp(11.5px, 3.5vw, 14px);
   font-weight: 700;
   letter-spacing: .02em;
   color: var(--copper);
@@ -86,31 +129,33 @@ body.standalone-view .android-card {
 }
 .aw-title small {
   display: block;
-  font-size: clamp(7.5px, 2vw, 9px);
-  letter-spacing: .1em;
+  font-size: clamp(7.5px, 2.1vw, 9px);
+  letter-spacing: .08em;
   color: #17364e;
   margin-top: 1px;
+  white-space: nowrap;
 }
 .aw-head-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 .aw-unit {
-  font-size: clamp(9px, 2.4vw, 11px);
+  font-size: 9px;
   color: var(--muted);
   white-space: nowrap;
 }
+/* Hide our own refresh icon inside AnyWidget so it never collides with AnyWidget's grey ↻ button */
 .aw-refresh {
-  display: inline-flex;
+  display: none;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
   border-radius: 999px;
   border: 1px solid #e4c7b3;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--copper);
   font-size: 14px;
   font-weight: 700;
@@ -118,123 +163,139 @@ body.standalone-view .android-card {
   cursor: pointer;
   padding: 0;
 }
+body.standalone-view .aw-refresh { display: inline-flex; }
 .aw-refresh:active { transform: scale(0.94); }
 .aw-refresh.spinning { opacity: .65; cursor: wait; }
+
 .aw-body-link {
   display: block;
   text-decoration: none;
   color: inherit;
-  flex: 1;
+  width: 100%;
 }
-.aw-table-head,
-.aw-row {
-  display: grid;
-  grid-template-columns: minmax(62px, .92fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 6px;
-  align-items: center;
-}
-.aw-table-head {
-  font-size: clamp(9.5px, 2.6vw, 12px);
-  color: var(--muted);
-  margin-bottom: 4px;
-  font-weight: 600;
-}
-.aw-table-head span:not(:first-child),
-.aw-row span:not(:first-child) {
-  text-align: right;
-}
-.aw-table-head span:last-child {
-  color: var(--copper);
-}
-.aw-row {
-  font-size: clamp(13px, 4.2vw, 18px);
-  font-weight: 700;
-  line-height: 1.55;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.03em;
-  padding: clamp(3px, 1.3vw, 7px) 4px;
-  border-bottom: 1px solid var(--line);
-}
-.aw-row:first-of-type {
-  background: rgba(255, 244, 238, 0.9);
-  border-radius: 8px;
-}
-.aw-row span:first-child {
-  font-size: clamp(11.5px, 3.4vw, 15px);
-  font-weight: 650;
-  letter-spacing: -.02em;
-}
-.aw-row span:last-child {
-  color: var(--copper);
-  border-left: 1px solid var(--line);
-  padding-left: 5px;
-}
-.aw-row:last-child {
-  border-bottom: 0;
-}
-.android-card.size-large .aw-row {
-  padding: clamp(6px, 2vw, 11px) 4px;
-  font-size: clamp(14px, 4.3vw, 18px);
-}
-.android-card.size-small .aw-title small,
-.android-card.size-small .aw-unit {
-  display: none;
-}
+
+/* Compact 999.9-only small layout — fits cleanly inside narrow Android tiles with zero right clipping */
+.android-card.size-small .aw-unit { display: none; }
 .aw-small-label {
-  margin: 0 0 8px;
-  font-size: clamp(14px, 6vw, 19px);
+  margin: 0 0 6px;
+  font-size: clamp(12px, 3.8vw, 15px);
   font-weight: 700;
-  color: #8e4227;
+  color: var(--copper);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.aw-small-label span {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--muted);
 }
 .aw-small-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: rgba(255, 244, 238, 0.92);
+  border: 1px solid var(--line);
 }
 .aw-small-col {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 .aw-small-col:last-child {
   border-left: 1px solid var(--line);
   padding-left: 8px;
 }
 .aw-small-col small {
-  font-size: clamp(10px, 3.5vw, 12px);
+  font-size: clamp(9.5px, 2.8vw, 11px);
   color: var(--muted);
+  white-space: nowrap;
 }
 .aw-small-col strong {
-  font-size: clamp(13px, 5vw, 18px);
+  font-size: clamp(13px, 4.3vw, 18px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.03em;
+  letter-spacing: -.04em;
+  white-space: nowrap;
 }
-.aw-small-col:last-child strong {
-  color: var(--copper);
+.aw-small-col:last-child strong { color: var(--copper); }
+
+/* Multi-row medium/large tables — tightly aligned with zero right overflow */
+.aw-table-head,
+.aw-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5px;
+  align-items: center;
+  width: 100%;
 }
-.aw-empty {
-  margin: 10px 0;
-  font-size: 13px;
+.aw-table-head {
+  font-size: clamp(9px, 2.6vw, 11px);
   color: var(--muted);
+  margin-bottom: 3px;
+  font-weight: 600;
+  padding: 0 3px;
+}
+.aw-table-head span:not(:first-child),
+.aw-row span:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+.aw-table-head span:last-child { color: var(--copper); }
+.aw-row {
+  font-size: clamp(11.5px, 3.6vw, 15px);
+  font-weight: 700;
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+  padding: 4px 3px;
+  border-bottom: 1px solid var(--line);
+}
+.aw-row:first-of-type {
+  background: rgba(255, 244, 238, 0.9);
+  border-radius: 7px;
+}
+.aw-row span:first-child {
+  font-size: clamp(10.5px, 3.1vw, 13px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+.aw-row span:last-child {
+  color: var(--copper);
+  border-left: 1px solid var(--line);
+  padding-left: 4px;
+}
+.aw-row:last-child { border-bottom: 0; }
+.android-card.size-large .aw-row { padding: 5px 3px; }
+
+.aw-empty {
+  margin: 6px 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
 }
 .aw-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: clamp(6px, 2vw, 12px);
-  padding-top: 6px;
-  border-top: 1px solid rgba(235, 213, 196, 0.75);
-  font-size: clamp(9px, 2.4vw, 11px);
+  gap: 6px;
+  margin-top: 7px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+  font-size: clamp(8.5px, 2.4vw, 10px);
   color: var(--muted);
+  white-space: nowrap;
 }
 .aw-foot-addr {
-  margin-top: 4px;
-  font-size: 10px;
+  margin-top: 3px;
+  font-size: 9px;
   color: var(--copper);
-  line-height: 1.45;
+  line-height: 1.4;
   display: none;
 }
 .android-card.size-large .aw-foot-addr,
@@ -243,15 +304,13 @@ body.standalone-view .aw-foot-addr {
 }
 .aw-pwa-actions {
   display: none;
-  max-width: 440px;
+  max-width: 420px;
   width: 100%;
   margin: 14px auto 0;
   gap: 10px;
   flex-direction: column;
 }
-body.standalone-view .aw-pwa-actions {
-  display: flex;
-}
+body.standalone-view .aw-pwa-actions { display: flex; }
 .aw-cta {
   display: flex;
   align-items: center;

@@ -100,9 +100,9 @@ test('Android widget page renders live prices across small, medium and large siz
 
     assert.equal(getById('android-widget-card').className, 'android-card size-' + sz);
     assert.ok(texts.includes('12.002.000'), 'expected 999.9 sell price in size=' + sz);
-    if (sz === 'small') assert.ok(!texts.includes('Vàng 610'));
-    if (sz === 'medium') { assert.ok(texts.includes('Vàng 980')); assert.ok(texts.includes('Vàng 610')); assert.ok(!texts.includes('Vàng 750')); }
-    if (sz === 'large') assert.ok(texts.includes('Vàng 750'));
+    if (sz === 'small') assert.ok(!texts.includes('610') && !texts.includes('980'));
+    if (sz === 'medium') { assert.ok(texts.includes('980')); assert.ok(texts.includes('610')); assert.ok(!texts.includes('750')); }
+    if (sz === 'large') assert.ok(texts.includes('750'));
     assert.ok(store.has('kbl_android_widget_prices_v1'), 'expected cached snapshot in localStorage');
   }
 });
@@ -163,10 +163,12 @@ test('Main widget setup page exposes Android platform switcher, copy URL and Pla
   assert.equal(makeEl('android-card').hidden, false);
   assert.equal(makeEl('install-cards').dataset.activePlatform, 'android');
   assert.equal(makeEl('guide-stack').dataset.activePlatform, 'android');
-  assert.equal(makeEl('android-widget-url').value, 'https://tiemvangkimbaolam.id.vn/tien-ich/widget-kbl/android.html?size=medium');
-  assert.match(makeEl('android-html-code').value, /https:\/\/tiemvangkimbaolam\.id\.vn\/tien-ich\/widget-kbl\/android\.html\?size=medium/);
+  assert.equal(makeEl('android-widget-url').value, 'https://tiemvangkimbaolam.id.vn/tien-ich/widget-kbl/android.html?size=small');
+  assert.match(makeEl('android-html-code').value, /https:\/\/tiemvangkimbaolam\.id\.vn\/tien-ich\/widget-kbl\/android\.html\?size=small/);
   assert.ok(fs.existsSync(new URL('KBL_Widget_Android.html', root)));
+  assert.match(html, /id="copy-kwgt-formula"/);
+  assert.match(html, /play\.google\.com\/store\/apps\/details\?id=org\.kustom\.widget/);
   makeEl('copy-android-url').click();
   await new Promise(r => setImmediate(r));
-  assert.deepEqual(copied, ['https://tiemvangkimbaolam.id.vn/tien-ich/widget-kbl/android.html?size=medium']);
+  assert.deepEqual(copied, ['https://tiemvangkimbaolam.id.vn/tien-ich/widget-kbl/android.html?size=small']);
 });

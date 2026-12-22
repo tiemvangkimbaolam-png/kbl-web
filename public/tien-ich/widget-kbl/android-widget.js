@@ -3,14 +3,19 @@ import { widgetSnapshot, widgetState, widgetMoney, widgetClock, KBL_WIDGET_FEATU
 const STORAGE_KEY = 'kbl_android_widget_prices_v1';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const rawSize = (params.get('size') || 'medium').toLowerCase();
-const size = ['small', 'medium', 'large'].includes(rawSize) ? rawSize : 'medium';
+// Default Android widget to compact 999.9-only so narrow tiles fit cleanly without right-edge clipping
+const rawSize = (params.get('size') || 'small').toLowerCase();
+const size = ['small', 'medium', 'large'].includes(rawSize) ? rawSize : 'small';
+const rawBg = (params.get('bg') || 'peach').toLowerCase();
+const bgMode = ['peach', 'clear', 'clear-dark'].includes(rawBg) ? rawBg : 'peach';
 const isStandaloneView =
   params.get('source') === 'pwa' ||
   params.get('view') === 'app' ||
   (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 
 if (isStandaloneView) document.body.classList.add('standalone-view');
+if (bgMode === 'clear') document.body.classList.add('bg-clear');
+else if (bgMode === 'clear-dark') document.body.classList.add('bg-clear-dark');
 
 const card = $('android-widget-card');
 if (card) card.className = 'android-card size-' + size;
@@ -60,7 +65,9 @@ function render() {
     body.append(node('p', lastError || 'Chưa có bảng giá mới. Chạm để mở website Kim Bảo Lâm.', 'aw-empty'));
   } else if (size === 'small') {
     const row = state.rows[0];
-    body.append(node('p', 'Vàng 999.9', 'aw-small-label'));
+    const lbl = node('p', '', 'aw-small-label');
+    lbl.append(node('strong', 'Vàng 999.9'), node('span', 'đ/chỉ'));
+    body.append(lbl);
     const grid = node('div', '', 'aw-small-grid');
     for (const [label, value] of [['Mua vào', row.buy], ['Bán ra', row.sell]]) {
       const col = node('div', '', 'aw-small-col');
@@ -70,14 +77,14 @@ function render() {
     body.append(grid);
   } else {
     const head = node('div', '', 'aw-table-head');
-    ['Loại vàng', 'Mua vào', 'Bán ra'].forEach(label => head.append(node('span', label)));
+    ['Loại', 'Mua vào', 'Bán ra'].forEach(label => head.append(node('span', label)));
     body.append(head);
     const rows = size === 'large'
       ? state.rows
       : KBL_WIDGET_FEATURED.flatMap(code => state.rows.filter(r => r.code === code));
     for (const row of rows) {
       const line = node('div', '', 'aw-row');
-      ['Vàng ' + (row.code === '9999' ? '999.9' : row.code), widgetMoney(row.buy), widgetMoney(row.sell)]
+      [(row.code === '9999' ? '999.9' : row.code), widgetMoney(row.buy), widgetMoney(row.sell)]
         .forEach(val => line.append(node('span', val)));
       body.append(line);
     }
@@ -87,8 +94,8 @@ function render() {
   const timeEl = $('aw-time');
   if (freshEl) {
     freshEl.textContent = !state.rows.length
-      ? 'Chạm để mở website KBL'
-      : (state.stale ? 'Bản lưu · Chạm ↻ để làm mới' : 'Giá tại tiệm Kim Bảo Lâm');
+      ? 'Chạm mở website KBL'
+      : (state.stale ? 'Bản lưu tạm' : 'Giá tại tiệm KBL');
   }
   if (timeEl) {
     timeEl.textContent = state.sourceAt ? widgetClock(state.sourceAt) : '—';

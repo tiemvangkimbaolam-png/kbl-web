@@ -8,8 +8,11 @@ let sequence = 0, pendingController = null;
 const scriptName = () => 'KBL Gia Vang Dong';
 const fileBase = () => 'KBL_Gia_Vang_Dong';
 const labels = { small: 'nhỏ', medium: 'vừa', large: 'lớn' };
-const androidSizeLabels = { small: 'nhỏ (2×2)', medium: 'vừa (4×2)', large: 'lớn (4×4)' };
+const androidSizeLabels = { small: 'Chỉ Vàng 999.9 (vừa khít khung)', medium: '3 loại (999.9 · 980 · 610)', large: 'Đủ bảng giá' };
+const androidBgLabels = { peach: 'Nền Hồng đào', clear: 'Trong suốt chữ trắng', 'clear-dark': 'Trong suốt chữ tối' };
 let platform = detectInitialPlatform();
+let androidSize = 'small';
+let androidBg = 'peach';
 let deferredPwaPrompt = null;
 
 function detectInitialPlatform() {
@@ -26,12 +29,25 @@ function detectInitialPlatform() {
 
 function androidWidgetUrl() {
   const origin = (location?.origin && /^https?:/i.test(location.origin)) ? location.origin : 'https://tiemvangkimbaolam.id.vn';
-  return origin + '/tien-ich/widget-kbl/android.html?size=' + size;
+  return origin + '/tien-ich/widget-kbl/android.html?size=' + androidSize + (androidBg !== 'peach' ? '&bg=' + androidBg : '');
 }
 
 function androidHtmlSnippet() {
   const url = androidWidgetUrl();
-  return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;background:#fffefd}</style></head><body><iframe src="' + url + '" title="Giá vàng Kim Bảo Lâm"></iframe></body></html>';
+  return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;background:transparent}</style></head><body><iframe src="' + url + '" title="Giá vàng Kim Bảo Lâm"></iframe></body></html>';
+}
+
+function syncAndroidControls() {
+  const anSummary = $('android-summary');
+  if (anSummary) anSummary.textContent = androidBgLabels[androidBg] + ' · ' + androidSizeLabels[androidSize];
+  const anUrlInput = $('android-widget-url');
+  if (anUrlInput) anUrlInput.value = androidWidgetUrl();
+  const anHtmlArea = $('android-html-code');
+  if (anHtmlArea) anHtmlArea.value = androidHtmlSnippet();
+  const anPreview = $('open-android-preview');
+  if (anPreview) anPreview.href = './android.html?size=' + androidSize + (androidBg !== 'peach' ? '&bg=' + androidBg : '') + '&view=app';
+  document.querySelectorAll('[data-android-size]').forEach(el => el.setAttribute?.('aria-pressed', String(el.dataset?.androidSize === androidSize)));
+  document.querySelectorAll('[data-android-bg]').forEach(el => el.setAttribute?.('aria-pressed', String(el.dataset?.androidBg === androidBg)));
 }
 
 function syncPlatformUI() {
@@ -66,14 +82,7 @@ function render() {
   $('widget-freshness').textContent = state.rows.length ? 'Giá tại tiệm KBL' : 'Chạm widget để mở website';
   $('widget-time').textContent = state.sourceAt ? widgetClock(state.sourceAt) : '—';
   $('selection-summary').textContent = 'Hồng đào vàng đồng' + ' · Cỡ ' + labels[size] + ' đang xem trước';
-  const anSummary = $('android-summary');
-  if (anSummary) anSummary.textContent = 'Hồng đào vàng đồng · Cỡ ' + androidSizeLabels[size] + ' cho màn hình chính Android';
-  const anUrlInput = $('android-widget-url');
-  if (anUrlInput) anUrlInput.value = androidWidgetUrl();
-  const anHtmlArea = $('android-html-code');
-  if (anHtmlArea) anHtmlArea.value = androidHtmlSnippet();
-  const anPreview = $('open-android-preview');
-  if (anPreview) anPreview.href = './android.html?size=' + size + '&view=app';
+  syncAndroidControls();
   $('download-widget').href = './' + fileBase() + '.js'; $('download-widget').download = fileBase() + '.js';
   $('view-code').href = './' + fileBase() + '.js'; $('script-name').textContent = scriptName();
   $('open-widget').href = 'scriptable:///run/' + encodeURIComponent(scriptName());
@@ -113,6 +122,34 @@ document.querySelectorAll('[data-platform]').forEach(button => button.addEventLi
   syncPlatformUI();
   $(platform === 'android' ? 'android-card' : 'iphone-card')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
 }));
+document.querySelectorAll('[data-android-size]').forEach(button => button.addEventListener('click', () => {
+  androidSize = button.dataset.androidSize || 'small';
+  size = androidSize;
+  document.querySelectorAll('[data-size]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.size === size)));
+  render();
+}));
+document.querySelectorAll('[data-android-bg]').forEach(button => button.addEventListener('click', () => {
+  androidBg = button.dataset.androidBg || 'peach';
+  syncAndroidControls();
+}));
+$('copy-kwgt-formula')?.addEventListener('click', () => {
+  const field = $('kwgt-formula');
+  const text = field?.value || '';
+  const status = $('kwgt-status');
+  if (!text) return;
+  const fallbackSelect = () => {
+    if (field) { field.focus?.(); field.select?.(); field.setSelectionRange?.(0, text.length); }
+    if (status) status.textContent = 'Đã chọn sẵn công thức KWGT ở ô trên. Nhấn giữ → Sao chép rồi dán vào Text trong KWGT.';
+  };
+  let req;
+  try {
+    if (!navigator.clipboard?.writeText) throw Error('Clipboard unavailable');
+    req = navigator.clipboard.writeText(text);
+  } catch (_) { fallbackSelect(); return; }
+  Promise.resolve(req).then(() => {
+    if (status) status.textContent = 'Đã sao chép công thức KWGT (Chỉ Vàng 999.9 · Trong suốt 100%). Mở KWGT → Create → dấu + → Text → Dán → Lưu!';
+  }).catch(fallbackSelect);
+});
 $('copy-android-url')?.addEventListener('click', () => {
   const url = androidWidgetUrl();
   const field = $('android-widget-url');
@@ -127,7 +164,7 @@ $('copy-android-url')?.addEventListener('click', () => {
     req = navigator.clipboard.writeText(url);
   } catch (_) { fallbackSelect(); return; }
   Promise.resolve(req).then(() => {
-    if (status) status.textContent = 'Đã sao chép link Widget Android (' + androidSizeLabels[size] + '). Mở AnyWidget → Thêm tiện ích → Dán link là xong!';
+    if (status) status.textContent = 'Đã sao chép link Widget Android (' + androidSizeLabels[androidSize] + '). Dán vào ô URL trong AnyWidget là xong!';
   }).catch(fallbackSelect);
 });
 window.addEventListener('beforeinstallprompt', event => {
