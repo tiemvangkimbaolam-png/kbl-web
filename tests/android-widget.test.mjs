@@ -159,9 +159,13 @@ test('Main widget setup page exposes Android platform switcher, copy URL and Pla
   vm.runInContext(source, ctx);
   await new Promise(r => setTimeout(r, 25));
 
-  assert.equal(makeEl('iphone-card').hidden, true);
+  assert.equal(makeEl('iphone-card').hidden, false);
   assert.equal(makeEl('android-card').hidden, false);
+  assert.equal(makeEl('install-cards').dataset.activePlatform, 'android');
+  assert.equal(makeEl('guide-stack').dataset.activePlatform, 'android');
   assert.equal(makeEl('android-widget-url').value, 'https://tiemvangkimbaolam.id.vn/tien-ich/widget-kbl/android.html?size=medium');
+  assert.match(makeEl('android-html-code').value, /https:\/\/tiemvangkimbaolam\.id\.vn\/tien-ich\/widget-kbl\/android\.html\?size=medium/);
+  assert.ok(fs.existsSync(new URL('KBL_Widget_Android.html', root)));
   makeEl('copy-android-url').click();
   await new Promise(r => setImmediate(r));
   assert.deepEqual(copied, ['https://tiemvangkimbaolam.id.vn/tien-ich/widget-kbl/android.html?size=medium']);

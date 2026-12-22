@@ -29,15 +29,20 @@ function androidWidgetUrl() {
   return origin + '/tien-ich/widget-kbl/android.html?size=' + size;
 }
 
+function androidHtmlSnippet() {
+  const url = androidWidgetUrl();
+  return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;background:#fffefd}</style></head><body><iframe src="' + url + '" title="Giá vàng Kim Bảo Lâm"></iframe></body></html>';
+}
+
 function syncPlatformUI() {
-  const isAndroid = platform === 'android';
+  const cardsWrap = $('install-cards'), guideWrap = $('guide-stack');
+  if (cardsWrap && cardsWrap.dataset) cardsWrap.dataset.activePlatform = platform;
+  if (guideWrap && guideWrap.dataset) guideWrap.dataset.activePlatform = platform;
   const ipCard = $('iphone-card'), anCard = $('android-card');
-  const ipGuide = $('iphone-guide'), anGuide = $('android-guide');
-  if (ipCard) ipCard.hidden = isAndroid;
-  if (anCard) anCard.hidden = !isAndroid;
-  if (ipGuide) ipGuide.hidden = isAndroid;
-  if (anGuide) anGuide.hidden = !isAndroid;
+  if (ipCard) ipCard.hidden = false;
+  if (anCard) anCard.hidden = false;
   document.querySelectorAll('[data-platform]').forEach(el => el.setAttribute?.('aria-pressed', String(el.dataset?.platform === platform)));
+  document.querySelectorAll('[data-guide-jump]').forEach(el => el.classList?.toggle('is-active', el.dataset?.guideJump === platform));
 }
 
 function node(tag, text, className = '') { const el = document.createElement(tag); el.textContent = text; el.className = className; return el; }
@@ -65,6 +70,8 @@ function render() {
   if (anSummary) anSummary.textContent = 'Hồng đào vàng đồng · Cỡ ' + androidSizeLabels[size] + ' cho màn hình chính Android';
   const anUrlInput = $('android-widget-url');
   if (anUrlInput) anUrlInput.value = androidWidgetUrl();
+  const anHtmlArea = $('android-html-code');
+  if (anHtmlArea) anHtmlArea.value = androidHtmlSnippet();
   const anPreview = $('open-android-preview');
   if (anPreview) anPreview.href = './android.html?size=' + size + '&view=app';
   $('download-widget').href = './' + fileBase() + '.js'; $('download-widget').download = fileBase() + '.js';
@@ -104,6 +111,7 @@ document.querySelectorAll('[data-size]').forEach(button => button.addEventListen
 document.querySelectorAll('[data-platform]').forEach(button => button.addEventListener('click', () => {
   platform = button.dataset.platform === 'android' ? 'android' : 'iphone';
   syncPlatformUI();
+  $(platform === 'android' ? 'android-card' : 'iphone-card')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
 }));
 $('copy-android-url')?.addEventListener('click', () => {
   const url = androidWidgetUrl();
