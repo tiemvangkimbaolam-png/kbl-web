@@ -140,7 +140,22 @@ async function validated(prepared:any,at:number,c:any,origin:string){
 export async function processZernio(origin:string){
  const cfg=await S.get('zernio-config','tiktok');
  if(!cfg?.enabled||!(await S.settings()).publicationEnabled)return;
- const at=Date.now(),lock='zernio:tiktok',stamp=String(at+90000);
+ const at=Date.now();
+ // Pre-check work read-only before touching publishing-lock to avoid 11,500+ idle D1 row writes/day.
+ const preRecent=await S.list('zernio-delivery',100);
+ const prePending=preRecent.filter((d:any)=>!terminal.includes(d.state?.phase));
+ if(!prePending.length){
+  const prepared=(await S.list('publication-prepared',6)).filter((p:any)=>p.variant==='video'&&zernioCandidate(p,cfg.enabledAt,at));
+  let hasCandidate=false;
+  for(const p of prepared){
+   const id=await S.sha(p.storyId+':tiktok:zernio');
+   if(!await S.get('zernio-delivery',id)){hasCandidate=true;break;}
+  }
+  if(!hasCandidate)return;
+ }else if(prePending[0].state?.phase==='attention'&&prePending[0].state?.operation!=='publish'){
+  return;
+ }
+ const lock='zernio:tiktok',stamp=String(at+90000);
  const got=await S.sql().prepare("INSERT INTO records(kind,id,data,created_at,updated_at) VALUES('publishing-lock',?,?,?,?) ON CONFLICT(kind,id) DO UPDATE SET data=excluded.data,updated_at=excluded.updated_at WHERE CAST(records.data AS INTEGER)<? RETURNING id").bind(lock,stamp,at,at,at).first();
  if(!got)return;
  try{

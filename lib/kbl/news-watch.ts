@@ -65,7 +65,7 @@ export async function scheduleNews(at=Date.now()){
  if(!locked)return {daily,duplicate:true};
  const results=await Promise.all(NEWS_FEEDS.map(async url=>{try{const xml=await readFeed(url);return {url,items:newsFeedItems(xml,at),hash:await S.sha(xml),error:null};}catch{return {url,items:[],hash:null,error:'Chưa đọc được RSS; giữ hàng đợi hiện có, không tạo tin từ lỗi nguồn.'};}}));
  const verifiedPool:Array<{title:string,url:string,publishedAt:number,description:string}>=sourcePool(results.flatMap(r=>r.items),at);
- if(api){const old=await S.get('news-source-pool','main');const combined=[...verifiedPool,...(old?.items||[])].filter(i=>allowedLeadUrl(i.url)&&at-i.publishedAt<=7*86400000&&i.publishedAt<=at).filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i).sort((a,b)=>b.publishedAt-a.publishedAt).slice(0,80);await S.put('news-source-pool','main',{items:combined,at});}
+ if(api){const old=await S.get('news-source-pool','main');const combined=[...verifiedPool,...(old?.items||[])].filter(i=>allowedLeadUrl(i.url)&&at-i.publishedAt<=7*86400000&&i.publishedAt<=at).filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i).sort((a,b)=>b.publishedAt-a.publishedAt).slice(0,80);if(JSON.stringify(combined)!==JSON.stringify(old?.items||[]))await S.put('news-source-pool','main',{items:combined,at});}
  let calendar:any=api?await S.get('news-event-calendar','main'):null;
  if(api&&(!calendar||calendar.policy!==NEWS_EDITORIAL_POLICY||at-calendar.checkedAt>6*3600000)){
   const urls=['https://www.bls.gov/schedule/news_release/bls.ics','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm','https://www.bea.gov/news/schedule'],parsers=[parseBls,parseFed,parseBea];

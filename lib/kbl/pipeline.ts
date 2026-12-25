@@ -484,11 +484,15 @@ export async function tick({housekeeping=true}={}) {
         try {
             const outcome = await publishWebsite(row.story_id);
             if (outcome?.completed) await sql().prepare("UPDATE jobs SET status='complete',result=?,error=NULL,updated_at=? WHERE id=? AND status='queued'").bind(JSON.stringify({ platform: 'website', externalId: row.story_id, url: '/tin-tuc/' + row.story_id, completedAt: at }), at, row.id).run();
-            else await sql().prepare("UPDATE jobs SET error=?,updated_at=? WHERE id=? AND status='queued'").bind(outcome?.reason || 'Chờ đủ nội dung, ảnh, video và quyền xuất bản.', at, row.id).run();
+            else {
+                const waitMsg = outcome?.reason || 'Chờ đủ nội dung, ảnh, video và quyền xuất bản.';
+                await sql().prepare("UPDATE jobs SET error=?,updated_at=? WHERE id=? AND status='queued' AND COALESCE(error,'')<>?").bind(waitMsg, at, row.id, waitMsg).run();
+            }
         }
         catch {
-            await sql().prepare("UPDATE jobs SET error='Chưa nhận được biên nhận xuất bản; giữ để thử lại.',updated_at=? WHERE id=? AND status='queued'").bind(at, row.id).run();
-            await event('publication-waiting', 'Chưa nhận đủ biên nhận xuất bản; giữ bản tin để thử lại.', row.story_id);
+            const failMsg = 'Chưa nhận được biên nhận xuất bản; giữ để thử lại.';
+            const upd = await sql().prepare("UPDATE jobs SET error=?,updated_at=? WHERE id=? AND status='queued' AND COALESCE(error,'')<>?").bind(failMsg, at, row.id, failMsg).run();
+            if (upd.meta?.changes) await event('publication-waiting', 'Chưa nhận đủ biên nhận xuất bản; giữ bản tin để thử lại.', row.story_id);
         }
     }
     const cfg = await settings();

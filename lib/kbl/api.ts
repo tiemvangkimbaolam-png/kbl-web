@@ -292,6 +292,14 @@ export async function handle(req: Request): Promise<Response> {
                 await S.put('account', old.id, { ...old, ...accountInput({ ...old, ...v }), workerId, ...(moved ? { status: 'offline', paired: null, lastSeen: 0, message: 'Đã gán lại máy Windows; chờ máy báo trạng thái.' } : {}) }, old.version);
                 return response({ ok: true });
             }
+            if (method === 'DELETE' && path[1] === 'accounts' && path[2]) {
+                const old = await S.get('account', path[2]);
+                if (!old)
+                    fail('Không tìm thấy tài khoản.', 404);
+                await S.sql().prepare("DELETE FROM records WHERE kind='account' AND id=?").bind(old.id).run();
+                await S.event('account-removed', 'Đã xóa tài khoản AI ' + old.label + '.');
+                return response({ ok: true });
+            }
             if (method === 'POST' && path[1] === 'commands') {
                 const v = await body(req);
                 if (!['pair', 'open-login', 'check-session', 'hide-window', 'resume'].includes(v.operation))
@@ -427,8 +435,8 @@ export async function handle(req: Request): Promise<Response> {
                 const capabilities = Array.isArray(v.capabilities) ? v.capabilities.filter((x: any) => ['render','image', 'publish', 'browser', 'pos-readonly'].includes(x)) : [];
                 const version = String(v.version || '').slice(0, 50), renderStatus = String(v.renderStatus || '').slice(0, 400);
                 const posStatus = v.posStatus && typeof v.posStatus === 'object' ? { pending: Math.max(0, Math.min(100, Number(v.posStatus.pending) || 0)), photoPending: Math.max(0, Math.min(5000, Number(v.posStatus.photoPending) || 0)), lastSuccess: Number(v.posStatus.lastSuccess) || 0, lastError: String(v.posStatus.lastError || '').slice(0, 250) } : undefined;
-                // Only write when state or the 45s liveness stamp changed; unchanged heartbeats every 15s would burn the Free D1 write quota.
-                if (!old || at - Number(old.lastSeen || 0) >= 45000 || old.status !== 'online' || JSON.stringify(old.capabilities || []) !== JSON.stringify(capabilities) || old.version !== version || old.renderStatus !== renderStatus || JSON.stringify(old.posStatus || null) !== JSON.stringify(posStatus || null))
+                // Only write when state or the 5-minute liveness stamp changed; frequent unchanged heartbeats burn the Free D1 write quota.
+                if (!old || at - Number(old.lastSeen || 0) >= 300000 || old.status !== 'online' || JSON.stringify(old.capabilities || []) !== JSON.stringify(capabilities) || old.version !== version || old.renderStatus !== renderStatus || JSON.stringify(old.posStatus || null) !== JSON.stringify(posStatus || null))
                     await S.sql().prepare('UPDATE records SET data=?,version=version+1,updated_at=? WHERE kind=? AND id=?').bind(JSON.stringify({ ...old, status: 'online', lastSeen: at, capabilities, version, renderStatus, posStatus }), at, 'worker', wid).run();
                 const reports = Array.isArray(v.accounts) ? v.accounts.slice(0, 20).map((a: any) => {
                     const status = ['ready', 'working', 'quota', 'challenge', 'attention', 'offline'].includes(a.status) ? a.status : 'offline';
@@ -438,7 +446,7 @@ export async function handle(req: Request): Promise<Response> {
                 for (const report of reports) {
                     const account: any = byId.get(report.id);
                     if (!account) continue;
-                    if (account.workerId === wid && account.status === report.status && account.paired === report.paired && account.message === report.message && at - Number(account.lastSeen || 0) < 45000) continue;
+                    if (account.workerId === wid && account.status === report.status && account.paired === report.paired && account.message === report.message && at - Number(account.lastSeen || 0) < 900000) continue;
                     Object.assign(account, { workerId: wid, lastSeen: at, status: report.status, paired: report.paired, message: report.message });
                     updates.push(S.sql().prepare('UPDATE records SET data=?,version=version+1,updated_at=? WHERE kind=? AND id=?').bind(JSON.stringify(account), at, 'account', account.id));
                 }

@@ -171,12 +171,26 @@ function create({ ledger, bridge, config, now = Date.now }) {
             return enqueue('prices', 'pos-prices', { prices: p.values, observedAt });
         }
         if (operation === 'inventory') {
-            const products = C.inventory(input, ledger.get('pos-prices') || {});
             // Cache only the allowlisted projection needed to reprice on the next POS price update.
             const raw = input.inventory.filter(p => p && p.webSyncReady !== false).map(p => ({
                 ...Object.fromEntries(['code', 'name', 'type', 'weightLy', 'grossLy', 'gemLy', 'priceSell', 'sellWage', 'wage', 'status', 'applicableStandard', 'supplierAddress', 'producerAddress'].map(k => [k, p[k]])),
                 ...(p.supplier && typeof p.supplier === 'object' ? { supplier: { tccs: p.supplier.tccs, address: p.supplier.address } } : {})
             }));
+            const rawDigest = hash(raw);
+            const livePrices = ledger.get('pos-prices') || {};
+            const prevReprice = ledger.get('pos-reprice-meta') || null;
+            const prevRawDigest = ledger.get('pos-inventory-raw-digest') || '';
+            const priceDelta9999 = Math.abs(Number(livePrices.price_sell_9999 || 0) - Number(prevReprice?.prices?.price_sell_9999 || 0));
+            const shouldReprice = !prevReprice
+                || rawDigest !== prevRawDigest
+                || (now() - Number(prevReprice.at || 0)) >= 3600000
+                || priceDelta9999 >= 50000;
+            const effectivePrices = shouldReprice ? livePrices : (prevReprice.prices || livePrices);
+            if (shouldReprice) {
+                ledger.set('pos-reprice-meta', { at: now(), prices: livePrices });
+            }
+            ledger.set('pos-inventory-raw-digest', rawDigest);
+            const products = C.inventory(input, effectivePrices);
             ledger.set('pos-inventory', raw); ledger.set('pos-skus', products.map(p => p.sku));
             return enqueue('inventory', 'pos-snapshot', { complete: true, products });
         }

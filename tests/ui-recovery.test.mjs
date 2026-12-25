@@ -5,13 +5,13 @@ import { readApiResponse } from '../app/components/api-response.mjs';
 import { savedCart } from '../app/components/public-state.mjs';
 
 test('account login selects a real fresh Windows worker, respects explicit offline selection and disabled accounts', () => {
-    const now = 100000;
-    const workers = [{ id: 'old', lastSeen: 1 }, { id: 'live', lastSeen: 90000 }];
+    const now = 1000000;
+    const workers = [{ id: 'old', lastSeen: 1 }, { id: 'live', lastSeen: 900000 }];
     assert.equal(chooseWorker(workers, '', now).id, 'live');
     assert.equal(chooseWorker(workers, 'old', now).id, 'old');
     assert.equal(isFresh(chooseWorker(workers, 'old', now), now), false);
     assert.equal(chooseWorker(workers.slice(0, 1), '', now), null);
-    assert.equal(isFresh({ lastSeen: 90000, enabled: false }, now), false);
+    assert.equal(isFresh({ lastSeen: 900000, enabled: false }, now), false);
     assert.equal(isFresh({ lastSeen: now + 100000 }, now), false);
 });
 test('repair/reconnect progress uses the newest stage and cannot count old completion twice', () => {

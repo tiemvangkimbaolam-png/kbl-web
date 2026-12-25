@@ -1,6 +1,6 @@
 export function isFresh(row, now = Date.now()) {
     const seen = Number(row?.lastSeen || 0), age = now - seen;
-    return row?.enabled !== false && seen > 0 && age >= -5000 && age < 60000;
+    return row?.enabled !== false && seen > 0 && age >= -5000 && age < 420000;
 }
 export function chooseWorker(workers, requested, now = Date.now()) {
     if (requested) return workers.find(w => w.id === requested) || null;

@@ -53,7 +53,16 @@ async function validated(prepared:any,at:number,c:any){
 }
 export async function processPubler(){
  const cfg=await S.get('publer-config','tiktok');if(!cfg?.enabled||!(await S.settings()).publicationEnabled)return;
- const at=Date.now(),lock='publer:tiktok',stamp=String(at+90000);
+ const at=Date.now();
+ const preRecent=await S.list('publer-delivery',100);
+ const prePending=preRecent.filter(d=>!terminal.includes(d.state?.phase));
+ if(!prePending.length){
+  const prepared=(await S.list('publication-prepared',6)).filter(p=>p.variant==='video'&&publerCandidate(p,cfg.enabledAt,at));
+  let hasCandidate=false;
+  for(const p of prepared){const id=await S.sha(p.storyId+':tiktok:publer');if(!await S.get('publer-delivery',id)){hasCandidate=true;break;}}
+  if(!hasCandidate)return;
+ }else if(prePending[0].state?.phase==='attention'&&prePending[0].state?.operation!=='publish'){return;}
+ const lock='publer:tiktok',stamp=String(at+90000);
  const got=await S.sql().prepare("INSERT INTO records(kind,id,data,created_at,updated_at) VALUES('publishing-lock',?,?,?,?) ON CONFLICT(kind,id) DO UPDATE SET data=excluded.data,updated_at=excluded.updated_at WHERE CAST(records.data AS INTEGER)<? RETURNING id").bind(lock,stamp,at,at,at).first();if(!got)return;
  try{
   const c=await credentials();if(!c?.enabled||!c.accountId)return;

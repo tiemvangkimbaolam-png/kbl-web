@@ -297,4 +297,4 @@ async function tick() {
     renderTick().catch(() => { });
 }
 server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? 'KBL mới đã chạy ở cổng 39878. Không mở thêm bản thứ hai.' : e.message); process.exitCode = 1; });
-server.listen(PORT, '127.0.0.1', () => { console.log('KBL Windows 2.2.1 · ' + config.serverUrl); console.log('Thiết lập: http://127.0.0.1:' + PORT); console.log('Không dùng dữ liệu/phiên công việc của bộ cũ. Đăng nhập AI vẫn nằm trong Chrome.'); refreshRenderTools(); tick(); setInterval(tick, 15000); const posTick = () => { pos.syncLocalSnapshot(); pos.flush().catch(() => {}); pos.syncPhotos().catch(() => {}); }; posTick(); setInterval(posTick, 15000); });
+server.listen(PORT, '127.0.0.1', () => { console.log('KBL Windows 2.2.1 · ' + config.serverUrl); console.log('Thiết lập: http://127.0.0.1:' + PORT); console.log('Không dùng dữ liệu/phiên công việc của bộ cũ. Đăng nhập AI vẫn nằm trong Chrome.'); refreshRenderTools(); tick(); setInterval(tick, 60000); const posTick = () => { pos.syncLocalSnapshot(); pos.flush().catch(() => {}); pos.syncPhotos().catch(() => {}); }; posTick(); setInterval(posTick, 30000); });
